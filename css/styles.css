@@ -216,11 +216,21 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85em;
 /* ---------- Layout ---------- */
 .layout { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); column-gap: var(--sidebar-gap); align-items: start; }
 
-.sidebar { position: relative; align-self: stretch; min-height: 100%; }
-/* the framed cat sits slightly above the first panel row */
+/* The sidebar is one fine stationery frame: the cat at the top (slightly
+   above the first panel row), the section tabs beneath it, open ivory, and
+   the olive branch at the base, level with the bottom of the lower panels. */
+.sidebar {
+  position: relative; align-self: stretch; min-height: 100%;
+  margin-top: -36px;
+  padding: 6px 6px 0;
+  background: rgba(253, 248, 240, .5);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 2px rgba(253, 248, 240, .7), inset 0 0 0 3px var(--line-soft);
+}
 .portrait {
   position: relative; z-index: 1;
-  margin: -36px 0 0;
+  margin: 0;
   padding: 5px;
   background: var(--paper-2);
   border: 1px solid var(--line);
@@ -231,14 +241,37 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85em;
 /* lower sidebar: mostly ivory, with one light olive sprig along the outer edge */
 /* below the cat: the slender wisteria trails down the inside left edge,
    leaving broad ivory beside it; an olive sprig sweeps from the bottom-left corner */
-.sidebar__wisteria { left: -10px; top: 0; margin-top: calc(100% - 20px); width: 62%; opacity: .92; }   /* margin % follows the width, so it starts under the square portrait */
+/* the wisteria hangs along the left edge of the tabs: its branch tucks
+   behind the portrait frame and the blossoms fall beside the rows, outside
+   the icon column (margin % follows the width, so it tracks the square portrait) */
+.sidebar__wisteria { left: -84px; top: 0; margin-top: calc(100% - 52px); width: 150px; opacity: .92; }
+
+/* ---------- Section tabs beneath the cat ----------
+   Five compact rows, about 88% of the cat frame's width, centred under it.
+   Icons sit in one 20px column; the whole row is the link. */
+.side-tabs { position: relative; z-index: 1; width: 88%; margin: 14px auto 0; }
+.side-tabs ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.side-tab {
+  display: flex; align-items: center; gap: 8px;
+  min-height: 32px; padding: 3px 8px 3px 9px;
+  font-size: 14.5px; line-height: 1.15; color: var(--ink); text-decoration: none;
+  background: rgba(252, 246, 236, .94);
+  border: 1px solid var(--line); border-radius: 5px;
+  box-shadow: inset 0 0 0 2px rgba(255, 251, 245, .55);
+}
+.side-tab img { width: 20px; height: 18px; object-fit: contain; flex: none; }
+.side-tab:hover, .side-tab[aria-current] { background: var(--blush-soft); border-color: var(--blush-deep); }
+.side-tab:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 5px; }
+@media (min-width: 1280px) { .side-tab { white-space: nowrap; } }
+/* in-page targets land with a little room above them */
+.panel { scroll-margin-top: 14px; }
 /* bottom corner: one stem rises along the left border, a second trails right
    along the bottom and tapers; a faint bubble and gold flecks sit just above.
    The art layer spans the sidebar, whose bottom is level with the lower
    panel row, so this corner follows the panels as they grow. */
 .sidebar__sprig { width: auto; transform-origin: 50% 100%; opacity: .92; }
-.sidebar__sprig--rise { left: 8px; bottom: 12px; height: 80px; transform: rotate(-5deg); }
-.sidebar__sprig--trail { left: -10px; bottom: 20px; height: 132px; transform: rotate(78deg); opacity: .85; }
+.sidebar__sprig--rise { left: 12px; bottom: 12px; height: 80px; transform: rotate(-5deg); }
+.sidebar__sprig--trail { left: -6px; bottom: 26px; height: 132px; transform: rotate(78deg); opacity: .85; }
 .sidebar__bubble { left: 70px; bottom: 98px; width: 9px; opacity: .55; }
 .sidebar__speck { opacity: .5; }
 .sidebar__speck--1 { left: 42px; bottom: 106px; width: 6px; }
@@ -503,14 +536,14 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
   padding: 12px 64px 96px calc(var(--books-x) + var(--books-w) + 18px);
   min-height: 330px;
 }
-.notes__books { position: absolute !important; left: var(--books-x); bottom: 52px; width: var(--books-w); height: auto; }
+.notes__books { position: absolute !important; left: var(--books-x); bottom: 76px; width: var(--books-w); height: auto; }   /* raised to sit beside the lower folder rows */
 .notes__stem { left: 0; bottom: 4px; height: clamp(200px, 42cqi, 260px); width: auto; transform-origin: 50% 100%; transform: rotate(-4deg); }
 .notes__bubble { opacity: .8; }
 .notes__bubble--1 { left: calc(var(--books-x) + var(--books-w) - 12px); top: 96px; width: 13px; }
 .notes__bubble--2 { left: calc(var(--books-x) + var(--books-w) + 2px); top: 146px; width: 8px; }
 .notes__bubble--3 { right: 16px; top: 34px; width: 13px; }
 .notes__bubble--4 { right: 26px; top: 150px; width: 10px; }
-.notes__bubble--5 { left: calc(var(--books-x) + var(--books-w) * .58); bottom: calc(64px + var(--books-w) * 1.02); width: 9px; }   /* just above the book stack */
+.notes__bubble--5 { left: calc(var(--books-x) + var(--books-w) * .58); bottom: calc(88px + var(--books-w) * 1.02); width: 9px; }   /* just above the book stack */
 /* a loose arc of gold flecks leading from the books toward the shell */
 .notes__speck { opacity: .55; }
 .notes__speck--1 { left: calc(var(--books-x) + var(--books-w) + 40px); bottom: 56px; width: 6px; }
@@ -518,9 +551,9 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
 .notes__speck--3 { left: calc(var(--books-x) + var(--books-w) + 166px); bottom: 62px; width: 5px; }
 /* shell left, starfish right and a little higher, 4–8px apart; the sprig
    rises up the frame beside the folder list with its lower leaves behind them */
-.notes__sprig { right: 4px; bottom: 12px; height: 170px; width: auto; transform: scaleX(-1) rotate(-4deg); transform-origin: 50% 100%; }
-.notes__scallop { right: 80px; bottom: 10px; width: 54px; }
-.notes__starfish { right: 16px; bottom: 20px; width: 60px; transform: rotate(12deg); }
+.notes__sprig { right: 6px; bottom: 12px; height: 200px; width: auto; transform: scaleX(-1) rotate(-4deg); transform-origin: 50% 100%; }   /* taller, behind the pair */
+.notes__scallop { right: 74px; bottom: 10px; width: 54px; }
+.notes__starfish { right: 18px; bottom: 18px; width: 60px; transform: rotate(12deg); }
 
 .folders { list-style: none; margin: 0; padding: 0; max-width: 280px; max-height: 440px; overflow-y: auto; }
 /* rules end within the folder column */
@@ -589,9 +622,13 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
   .masthead { padding: 22px 6px 14px; min-height: 0; }
 
   .layout { grid-template-columns: minmax(0, 1fr); }
-  .sidebar { display: flex; align-items: center; gap: 12px; min-height: 0; }
-  .portrait { margin: 0; width: 120px; flex: none; }
+  /* the cat and the tabs stack: the five tabs wrap into rows beneath it */
+  .sidebar { min-height: 0; margin-top: 0; padding: 0; background: none; border: 0; box-shadow: none; }
+  .portrait { margin: 0 auto; width: 120px; }
   .sidebar .art { display: none; }
+  .side-tabs { width: 100%; margin: 12px 0 2px; }
+  .side-tabs ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .side-tab { min-height: 44px; padding: 4px 12px; white-space: nowrap; }
 }
 
 @media (max-width: 600px) {

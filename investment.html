@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Investment Learning · Komorebi</title>
+  <meta name="description" content="Komorebi: a quiet corner for learning the basics of investing.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=20261204b">
+  <link rel="stylesheet" href="css/mystery.css?v=20261204b">
+  <style>
+    /* Investment Learning: reuses the Daily Case page frame (css/mystery.css) */
+    .inv-body { padding-bottom: 200px; }
+    .inv-hero__icon { width: 46px; height: 46px; margin: 0 auto 4px; display: block; }
+    .inv-intro { max-width: 640px; margin: 0 auto 30px; text-align: center; line-height: 1.65; }
+    .inv-topics { list-style: none; margin: 0 auto; padding: 0; max-width: 880px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 30px 22px; }
+    .inv-topics h3 { margin: 0 0 .35rem; font-family: var(--serif-display); font-size: 1.35rem; font-weight: 600; }
+    .inv-topics p { margin: 0; font-size: .95rem; line-height: 1.55; }
+    .inv-soon { display: inline-block; margin-top: .6rem; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--brown-soft); }
+    .inv-note { max-width: 640px; margin: 30px auto 0; text-align: center; font-size: .85rem; color: var(--brown-soft); }
+    .inv-back { text-align: center; margin-top: 18px; }
+    .inv-back a { color: var(--brown); text-underline-offset: 4px; }
+  </style>
+</head>
+<body class="mystery-page">
+  <div class="m-window">
+    <header class="m-titlebar">
+      <span class="m-titlebar__name">Komorebi</span>
+      <img class="m-titlebar__cat" src="assets/img/mystery/cat-sleeping.png" alt="" aria-hidden="true" width="161" height="39">
+      <a class="m-titlebar__back" href="index.html">← Dashboard</a>
+    </header>
+
+    <div class="m-body inv-body">
+      <div class="m-art" aria-hidden="true">
+        <img class="m-art__wisteria" src="assets/img/mystery/wisteria-lantern.png" alt="">
+        <img class="m-art__blossom" src="assets/img/mystery/blossom-branch.png" alt="">
+        <img class="m-art__pond" src="assets/img/mystery/koi-pond.png" alt="">
+      </div>
+
+      <header class="m-hero">
+        <img class="inv-hero__icon" src="assets/img/nav-investment.svg" alt="">
+        <p class="m-hero__kicker">Komorebi</p>
+        <h1 class="m-hero__title">
+          <img class="m-flourish" src="assets/img/mystery/flourish.png" alt="" aria-hidden="true">
+          <span>Investment Learning</span>
+          <img class="m-flourish m-flourish--r" src="assets/img/mystery/flourish.png" alt="" aria-hidden="true">
+        </h1>
+        <p class="m-hero__meta">A quiet corner for learning the basics, one idea at a time.</p>
+      </header>
+
+      <main>
+        <p class="inv-intro">This page is a starting point. Lessons and notes will collect here as they’re written: short, plain-language explanations of how saving and investing work.</p>
+
+        <ul class="inv-topics">
+          <li class="m-card"><h2 class="m-tab m-tab--small">Lesson 1</h2>
+            <h3>Compound growth</h3>
+            <p>Why returns earned on earlier returns add up over time, and why time matters as much as the amount.</p>
+            <span class="inv-soon">Coming soon</span></li>
+          <li class="m-card"><h2 class="m-tab m-tab--small">Lesson 2</h2>
+            <h3>Spreading risk</h3>
+            <p>What diversification means, and how index funds hold many companies at once.</p>
+            <span class="inv-soon">Coming soon</span></li>
+          <li class="m-card"><h2 class="m-tab m-tab--small">Lesson 3</h2>
+            <h3>Reading a fund factsheet</h3>
+            <p>Fees, holdings and past performance: what each part of a factsheet tells you, and what it doesn’t.</p>
+            <span class="inv-soon">Coming soon</span></li>
+        </ul>
+
+        <p class="inv-note">General learning notes, not personal financial advice.</p>
+        <p class="inv-back"><a href="index.html">← Back to the dashboard</a></p>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

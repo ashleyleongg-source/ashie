@@ -15,6 +15,7 @@ Double-click `index.html`. It opens in any modern browser (Chrome, Safari, Firef
 ```
 index.html               the dashboard
 mystery.html             Komorebi Daily Case, the logic mystery (see below)
+investment.html          Investment Learning, the landing page for the fifth sidebar tab
 css/styles.css           all dashboard styling, including the responsive rules at the bottom
 css/mystery.css          styling for the Daily Case page
 js/config.js             PUZZLE_DESTINATIONS: the four puzzle links
@@ -25,6 +26,26 @@ tests/mystery-tests.html checks every Daily Case (open it in a browser)
 assets/img/              watercolor illustrations, one PNG per piece of art
 assets/img/mystery/      the Daily Case artwork
 ```
+
+## Sidebar tabs
+
+Five small tabs sit under the cat in the sidebar, inside `<nav aria-label="Sections">` in `index.html`:
+
+| Tab | Goes to |
+|---|---|
+| Calendar | `#calendar` |
+| Mini Games | `#puzzles` |
+| The Daily Edit | `#daily-edit` |
+| Study Notes | `#study-notes` |
+| Investment Learning | `investment.html`, which has links back to the dashboard |
+
+To add or rename a tab, copy one `<li>` in that list. Each icon is a 64px image in `assets/img/` (`nav-calendar.png`, `nav-games.png`, `nav-daily.png`, `nav-notes.png`, `nav-investment.svg`) with an empty `alt`, because the label already names the link. On phones the same tabs wrap into rows under the cat, each at least 44px tall.
+
+`investment.html` reuses the Daily Case page frame. Its three lesson cards are placeholders marked "Coming soon": replace the text in each `<li class="m-card">` when a lesson is ready.
+
+## After changing CSS or JS
+
+Every stylesheet and script link ends in a version, such as `css/styles.css?v=20261204b`. Browsers keep old copies of these files, so after you change one, update the version in `index.html`, `mystery.html` and `investment.html` (any new value works, such as today's date). Otherwise visitors may still see the old styling.
 
 ## Changing the puzzle links
 
@@ -174,12 +195,12 @@ Placement follows `Komorebi Dashboard 1.png` and uses mostly the second sheet, w
 
 | Where | Accents |
 |---|---|
-| Sidebar | `accent-wisteria-2` trailing down the inside left edge under the cat. In the bottom-left corner, level with the lower panels: two `accent-seaweed-2` stems, one rising along the left edge and one trailing right along the bottom, plus a faint bubble and three gold flecks |
+| Sidebar | The sidebar has its own thin ivory frame. `accent-wisteria-2` trails down the outer left edge beside the tabs, never across them. Below the tabs the frame stays open, with one faint bubble and three gold flecks. In the bottom-left inner corner: one `accent-seaweed-2` stem rising and one sweeping right along the floor |
 | Calendar | `accent-goldfish` at the upper-left edge (its tail crosses the frame); three small bubbles below it; an upright `accent-seaweed-2` stem growing from the bottom border |
 | Calendar checklist | `accent-coral-2` along its lower edge and `accent-starfish` at its bottom-right corner, in a strip kept clear below the add-task row |
 | Puzzle Shortcuts | in the right margin: `accent-seaweed-2` bending down from the corner, two blue bubbles, two faint gold specks and `accent-shrimp-2` at the bottom right |
 | The Daily Edit | two small `sprig-horizontal` sprigs beside the masthead (one mirrored) |
-| Study Notes | `book-stack.png` low on the left, with a tall `accent-seaweed-2` stem rising behind it from the panel floor. In the lower-right corner: `accent-scallop-2` and a slightly higher, tilted `accent-starfish`, with a sprig rising up the frame behind them. Five single bubbles, plus three gold flecks curving from the books toward the shell |
+| Study Notes | `book-stack.png` on the left, raised a little off the floor, with a tall `accent-seaweed-2` stem rising behind it. In the lower-right corner: `accent-scallop-2` and a tilted `accent-starfish` sitting close together, with a taller sprig rising up the frame behind them. Five single bubbles, plus three gold flecks curving from the books toward the shell |
 
 The rest of the sheet files are in `assets/img/`, ready to swap in.
 

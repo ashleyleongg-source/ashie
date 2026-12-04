@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=20261204b">
 </head>
 <body>
   <!-- Icon sprite (decorative line icons) -->
@@ -66,10 +66,20 @@
 
       <div class="layout">
         <!-- Sidebar -->
-        <aside class="sidebar" aria-label="Portrait">
+        <aside class="sidebar" aria-label="Portrait and sections">
           <figure class="portrait">
             <img src="assets/img/cat-portrait.png" alt="Watercolor of a ginger-and-cream cat gazing up at wisteria" width="210" height="207">
           </figure>
+          <!-- Compact section tabs beneath the cat -->
+          <nav class="side-tabs" aria-label="Sections">
+            <ul>
+              <li><a class="side-tab" href="#calendar"><img src="assets/img/nav-calendar.png" alt=""><span>Calendar</span></a></li>
+              <li><a class="side-tab" href="#puzzles"><img src="assets/img/nav-games.png" alt=""><span>Mini Games</span></a></li>
+              <li><a class="side-tab" href="#daily-edit"><img src="assets/img/nav-daily.png" alt=""><span>The Daily Edit</span></a></li>
+              <li><a class="side-tab" href="#study-notes"><img src="assets/img/nav-notes.png" alt=""><span>Study Notes</span></a></li>
+              <li><a class="side-tab" href="investment.html"><img src="assets/img/nav-investment.svg" alt=""><span>Investment Learning</span></a></li>
+            </ul>
+          </nav>
           <div class="art" aria-hidden="true">
             <img class="accent sidebar__wisteria" src="assets/img/accent-wisteria-2.png" alt="">
             <img class="accent sidebar__speck sidebar__speck--1" src="assets/img/speck-gold.png" alt="">
@@ -175,7 +185,7 @@
             <section class="panel panel--daily" id="daily-edit" aria-labelledby="daily-title">
               <header class="panel__head">
                 <img class="pic panel__icon" src="assets/img/icon-news.png" alt="" aria-hidden="true">
-                <h2 id="daily-title">The Daily Edit <span aria-hidden="true" class="heart">♡</span></h2>
+                <h2 id="daily-title">The Daily Edit</h2>
                 <span class="panel__controls" aria-hidden="true"><span class="wc"><svg class="icon"><use href="#i-min"/></svg></span><span class="wc"><svg class="icon"><use href="#i-x"/></svg></span></span>
               </header>
               <div class="panel__body paper">
@@ -240,8 +250,8 @@
     </form>
   </dialog>
 
-  <script src="js/config.js"></script>
-  <script src="js/daily-edit-data.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/config.js?v=20261204b"></script>
+  <script src="js/daily-edit-data.js?v=20261204b"></script>
+  <script src="js/app.js?v=20261204b"></script>
 </body>
 </html>
