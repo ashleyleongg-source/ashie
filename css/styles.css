@@ -653,3 +653,158 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
   .calendar__main { padding-left: 0; }
   .calendar > .art { display: none; }
 }
+
+/* =====================================================================
+   Fit one screen: short desktop windows
+   Laptop browsers usually leave 650–800px of viewport height. Here the
+   dashboard is sized from the viewport height (100dvh): a slimmer window
+   bar and masthead, then the two panel rows share the remaining height.
+   Rows are flexible tracks with content-sized minimums, so an open note,
+   a long story or browser zoom makes the page taller and scrollable
+   rather than cutting anything off. Checked at 1366 × 768 and 1280 × 720.
+   ===================================================================== */
+.masthead__koi, .masthead__chimes { display: none; }
+
+@media (min-width: 1101px) and (max-height: 1000px) {
+  :root {
+    --gap: 10px;
+    --sidebar-gap: 14px;
+    --sidebar-w: clamp(204px, 15.5%, 224px);
+    --hd: clamp(68px, calc(11dvh + 2px), 104px);   /* masthead band: ≈86px at 768, ≈81px at 720 */
+    --row-pad: 6px;
+  }
+
+  /* window: a thin margin of scene, and the frame fills the viewport */
+  .scene { padding: 10px 1.4% 10px; }
+  /* the top band of the background with the koi and chimes painted out;
+     they return below as cut-outs sized to the shorter masthead */
+  .scene::before { aspect-ratio: auto; bottom: 0; background-image: url("../assets/img/masthead-band.jpg"), var(--bg-art); background-size: 100% auto, 100% auto; background-position: center top, center top; }
+  .scene::after { display: none; }      /* the bottom border sits behind the window frame here */
+  .window { display: flex; flex-direction: column; min-height: calc(100dvh - 20px); }
+  .titlebar { height: 26px; }
+  .titlebar__name { font-size: .92rem; }
+  .toolbar { min-height: 28px; }
+  .toolbar__icons .pic { width: 17px; height: 17px; }
+  .nav-links a { font-size: .86rem; }
+  .window__body { flex: 1; display: flex; flex-direction: column; padding: 0 12px var(--row-pad); }
+
+  /* masthead: the wordmark centred in a shorter band, the koi and chimes inside it */
+  .masthead { min-height: var(--hd); height: var(--hd); }
+  .wordmark { font-size: clamp(2.3rem, 7dvh, 3.2rem); }
+  .masthead__koi, .masthead__chimes { display: block; position: absolute; z-index: 0; height: auto; pointer-events: none; user-select: none; }
+  .masthead__koi { right: calc(var(--hd) * 4.3); top: 4%; height: 92%; width: auto; }
+  .masthead__chimes { right: 1%; top: 0; height: 100%; width: auto; }
+
+  /* layout: the sidebar and the two rows fill the rest of the window */
+  .layout { flex: 1; align-items: stretch; }
+  .dashboard { gap: var(--gap); }
+  .row { flex: 1 1 0; }
+  .row--top { grid-auto-rows: auto; }
+
+  /* sidebar: the portrait scales with the window height; tabs sit right below */
+  .sidebar { margin-top: -26px; padding: 5px 5px 0; }
+  .portrait { width: min(100%, clamp(160px, 27dvh, 212px)); margin: 0 auto; padding: 4px; }
+  .side-tabs { width: 92%; margin-top: 12px; }
+  .side-tabs ul { gap: 5px; }
+  .side-tab { min-height: 30px; font-size: 14px; gap: 7px; padding: 2px 7px 2px 8px; }
+  .side-tab img { width: 18px; height: 17px; }
+  .sidebar__wisteria { margin-top: calc(min(100%, clamp(160px, 27dvh, 212px)) - 52px); width: 132px; left: -76px; }
+  .sidebar__sprig--rise { height: 64px; bottom: 8px; left: 10px; }
+  .sidebar__sprig--trail { height: 112px; bottom: 20px; }
+  .sidebar__bubble { bottom: 78px; }
+  .sidebar__speck--1 { bottom: 86px; }
+  .sidebar__speck--2 { bottom: 62px; }
+  .sidebar__speck--3 { bottom: 74px; }
+
+  /* panels: slimmer title strips and body padding */
+  .panel__head { height: 28px; }
+  .panel__head h2 { font-size: .95rem; }
+  .panel__body { padding: 6px 12px 8px; }
+
+  /* 1. Calendar: shorter day rows, grid and checklist side by side */
+  .calendar { padding-top: 2px; gap: 12px; grid-template-columns: minmax(0, 1fr) minmax(142px, 170px); }
+  .calendar__main { padding-left: 54px; }
+  .calendar__fish { width: 76px; left: -18px; top: 0; }
+  .calendar__bubble--1 { left: 24px; top: 70px; width: 10px; }
+  .calendar__bubble--2 { left: 40px; top: 92px; width: 7px; }
+  .calendar__bubble--3 { left: 20px; top: 112px; width: 9px; }
+  .calendar__sprig { height: 64px; left: 8px; }
+  .calendar__nav { margin-bottom: 2px; }
+  .calendar__nav .icon-btn { width: 24px; height: 24px; }
+  .calendar__weekdays span { padding: .08rem 0; font-size: .7rem; }
+  .day { min-height: clamp(22px, calc(3.9dvh - 3px), 32px); font-size: .82rem; }
+  .day__num { height: 20px; }
+  .checklist { padding: 6px 9px 28px; }
+  .checklist__title { margin-bottom: .15rem; font-size: .92rem; }
+  .checklist__list { max-height: clamp(72px, calc(100dvh - 626px), 190px); }   /* scrolls inside for long lists */
+  .task { font-size: .8rem; }
+  .checklist__add { margin-top: .25rem; }
+  .checklist__add input { height: 24px; }
+  .checklist__coral { width: 30px; bottom: 2px; }
+  .checklist__starfish { width: 34px; right: -7px; bottom: -7px; }
+
+  /* 2. Puzzle Shortcuts: the 2 × 2 tiles with less padding and smaller pictures */
+  .puzzles { padding: 6px 92px 6px 22px; }
+  .puzzle-grid { gap: 8px; max-width: 300px; }
+  .puzzle-tile { padding: 4px 6px 3px; gap: 0; }
+  .tile-art { width: 58px; height: 44px; }
+  .puzzle-tile__label { font-size: .9rem; }
+  .letter-grid { grid-auto-rows: 11px; font-size: 8px; line-height: 11px; }
+  .letter-grid i { width: 11px; }
+  .letter-grid--strands { grid-template-columns: repeat(4, 11px); }
+  .letter-grid--search { grid-template-columns: repeat(5, 11px); }
+  .letter-grid__path { left: 7px; top: 0; width: 44px; height: 44px; }
+  .letter-grid__found { top: 12px; height: 10px; width: 33px; }
+  .tile-art--murdle img { width: 30px; height: 30px; }
+  .clue-card { width: 34px; height: 30px; top: 5px; }
+  .puzzles__twig { height: 80px; top: -12px; }
+  .puzzles__bubble--1 { top: 78px; }
+  .puzzles__bubble--2 { top: 100px; }
+  .puzzles__speck--1 { top: 122px; }
+  .puzzles__shrimp { width: 74px; }
+
+  /* 3. The Daily Edit: a smaller nameplate; each preview keeps its section,
+     headline and the start of its standfirst. "Read the full story" and the
+     source link stay visible, and the illustrations sit at the foot. */
+  .paper { padding: 4px 12px 4px; }
+  .paper__title { font-size: clamp(1.3rem, 4.4cqi, 1.65rem); line-height: 1.05; }
+  .paper__sprig { width: 32px; }
+  .paper__dateline { margin-top: .15rem; padding: .1rem .1rem; letter-spacing: .07em; column-gap: .5rem; }   /* stays on one line down to 1280px */
+  .paper__columns { margin-top: .35rem; }
+  .story__section { margin-bottom: .2rem; font-size: .56rem; }
+  .story__headline { font-size: 1.12rem; margin-bottom: .2rem; }
+  .story__summary { font-size: .74rem; line-height: 1.38; margin-bottom: .2rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+  .story__text:has(.story__body:not([hidden])) .story__summary { display: block; -webkit-line-clamp: none; line-clamp: none; overflow: visible; }
+  .story__art { padding-top: 4px; }
+  .story__img, .story:last-child .story__img { width: auto; max-width: 92%; max-height: clamp(48px, calc(10dvh - 12px), 100px); }
+
+  /* 4. Study Notes: tighter folder rows; smaller book stack and corner art */
+  .notes {
+    --books-w: clamp(104px, 21cqi, 140px);
+    --books-x: clamp(16px, 4cqi, 28px);
+    padding: 8px 56px 44px calc(var(--books-x) + var(--books-w) + 14px);
+    min-height: 0;
+  }
+  .notes__books { bottom: 34px; }
+  .notes__stem { height: clamp(150px, 30cqi, 190px); }
+  .notes__bubble--1 { top: 60px; }
+  .notes__bubble--2 { top: 100px; }
+  .notes__bubble--3 { top: 20px; }
+  .notes__bubble--4 { top: 104px; }
+  .notes__bubble--5 { bottom: calc(44px + var(--books-w) * 1.02); }
+  .notes__speck--1 { bottom: 30px; }
+  .notes__speck--2 { bottom: 44px; }
+  .notes__speck--3 { bottom: 34px; }
+  .notes__sprig { height: 140px; bottom: 8px; }
+  .notes__scallop { width: 42px; right: 58px; bottom: 6px; }
+  .notes__starfish { width: 46px; right: 14px; bottom: 12px; }
+  .folders { max-height: none; }
+  .folder__toggle { min-height: 29px; padding: .1rem .25rem; font-size: .9rem; }
+  .folder__icon { width: 19px; height: 17px; }
+
+  @container (max-width: 560px) {
+    .calendar { grid-template-columns: minmax(0, 1fr) minmax(136px, 160px); }
+    .calendar__main { padding-left: 50px; }
+    .calendar > .art { display: block; }
+  }
+}

@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261204b">
-  <link rel="stylesheet" href="css/mystery.css?v=20261204b">
+  <link rel="stylesheet" href="css/styles.css?v=20261204c">
+  <link rel="stylesheet" href="css/mystery.css?v=20261204c">
   <style>
     /* Investment Learning: reuses the Daily Case page frame (css/mystery.css) */
     .inv-body { padding-bottom: 200px; }
@@ -22,6 +22,8 @@
     .inv-note { max-width: 640px; margin: 30px auto 0; text-align: center; font-size: .85rem; color: var(--brown-soft); }
     .inv-back { text-align: center; margin-top: 18px; }
     .inv-back a { color: var(--brown); text-underline-offset: 4px; }
+    /* short desktop windows: the smaller pond needs less room at the foot */
+    @media (min-width: 1160px) and (max-height: 1000px) { .inv-body { padding-bottom: 140px; } }
   </style>
 </head>
 <body class="mystery-page">

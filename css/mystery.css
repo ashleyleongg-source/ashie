@@ -116,6 +116,7 @@
   gap: 26px 3%;
   align-items: start;
 }
+.m-side { display: contents; }   /* only a real box in short desktop windows (see the end of this file) */
 .m-file { grid-area: file; }
 .m-clues { grid-area: clues; }
 .m-boardcol { grid-area: board; }
@@ -417,4 +418,109 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .m-cell { transition: background-color .12s ease; }
+}
+
+/* =====================================================================
+   Fit one screen: short desktop windows (laptops: 650–800px of viewport)
+   The header collapses into three short lines, the grid's squares are
+   sized from the viewport height as well as the column width, and the
+   case file and clues share one column the height of the grid that
+   scrolls on its own if a long case needs more room. The accusation sits
+   in one row beneath. Corner artwork is scaled first; type and controls
+   keep their sizes. Checked at 1366 × 768 and 1280 × 720.
+   ===================================================================== */
+@media (min-width: 1160px) and (max-height: 1000px) {
+  .mystery-page { display: flow-root; }   /* keeps the window margin inside the full-height body */
+  .m-window { margin: 6px auto; }
+  .m-titlebar { height: 34px; }
+  .m-titlebar__name { font-size: 1.3rem; }
+  .m-titlebar__cat { width: 110px; }
+  .m-titlebar__back { font-size: .98rem; }
+  .m-body { padding: 6px 2.2% 10px 3.4%; }
+
+  .m-art__wisteria { width: 22%; max-width: 330px; }
+  .m-art__blossom { width: 19%; max-width: 290px; }
+  .m-art__pond { width: 12%; max-width: 200px; }
+
+  /* header: label, title, then the date and links on one line */
+  .m-hero { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 1.2rem; margin-bottom: 8px; padding-top: 0; max-width: 900px; }
+  .m-hero__kicker, .m-hero__title, .m-hero__attribution { flex-basis: 100%; }
+  .m-hero__kicker { font-size: .68rem; }
+  .m-hero__title { font-size: clamp(1.7rem, 4.4dvh, 2.3rem); margin: 0; }
+  .m-hero__meta { font-size: 1.08rem; }
+  .m-hero__links { margin-top: 0; font-size: .88rem; }
+  .m-notice { margin: 0 auto 10px; padding: .35rem .8rem; font-size: .88rem; }
+
+  /* main: the side column and the grid share one row; the accusation sits below */
+  .m-main {
+    --msg-hint: 0px; --msg-conflict: 0px; --msg-feedback: 0px;
+    /* everything above, below and around the squares, plus room for any message on show */
+    --board-chrome: calc(384px + var(--msg-hint) + var(--msg-conflict) + var(--msg-feedback));
+    grid-template-areas: "side board" "accuse accuse" "res res";
+    grid-template-rows: auto auto auto;
+    gap: 12px 2.4%;
+    align-items: stretch;
+  }
+  .m-side {
+    grid-area: side;
+    display: flex; flex-direction: column; gap: 20px;
+    contain: size;                  /* the grid sets the row height; this column fits within it */
+    min-height: 100%;
+    overflow-y: auto; overscroll-behavior: contain;
+    padding: 13px 6px 2px 2px;      /* room for the card tabs */
+    scrollbar-width: thin;
+  }
+  .m-card { padding: 20px 16px 12px; }
+  .m-tab { font-size: 1.15rem; }
+  .m-file__story { grid-template-columns: 80px minmax(0, 1fr); gap: 12px; }
+  .m-file__art { width: 80px; }
+  .m-file__story p { font-size: .92rem; line-height: 1.5; }
+  .m-evidence { margin-top: 10px; padding-top: 10px; }
+  .m-evidence__card { min-height: 40px; font-size: 1.05rem; }
+  .m-evidence__card img { width: 26px; height: 26px; }
+  .m-clues__list { gap: 2px; }
+  .m-clues__list li { font-size: .92rem; line-height: 1.4; padding: 3px 6px 3px 2px; }
+  .m-jump { display: none; }       /* the clues sit beside the grid here, so the jump links aren't needed */
+
+  /* grid: squares fit the column width and the window height */
+  .m-boardwrap {
+    --catw: 34px; --labw: 140px; --cath: 34px; --headh: 82px;
+    --cell: clamp(46px, min(calc((100cqi - var(--catw) - var(--labw) - 6px) / var(--n2, 6)), calc((100dvh - var(--board-chrome)) / var(--n2, 6))), 96px);
+  }
+  .m-cat { font-size: 1.25rem; }
+  .m-head { padding: 4px 3px; gap: 2px; font-size: .9rem; }
+  .m-head img { height: 42px; }
+  .m-rowhead { font-size: .9rem; }
+  .m-rowhead img { width: 32px; height: 32px; }
+  .m-gridhelp { margin-top: 4px; font-size: .76rem; }
+  .m-tools { padding: 0 0 2px 10px; }
+  .m-tools__box { padding: 9px 9px 6px; }
+  .m-tools__box .m-tab--small { font-size: .9rem; }
+  .m-tools__buttons { gap: 4px; }
+  .m-tools .m-btn { min-height: 26px; padding: .15rem .55rem; font-size: .8rem; }
+  .m-tools__auto { margin-top: 5px; font-size: .72rem; }
+  /* the explanation stays for screen readers and shows as the label’s tooltip */
+  .m-tools__autohelp { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .m-legend { display: none; }    /* the line under the grid explains the marks; keeps the tools inside their corner */
+
+  /* accusation: one row, labels beside their menus */
+  .m-accuse, .m-resolution { margin-left: 13%; }
+  .m-accuse { padding: 8px 16px 8px 50px; gap: 14px; flex-wrap: nowrap; }
+  .m-accuse__sprig { width: 30px; left: 8px; }
+  .m-accuse__title { font-size: 1.1rem; max-width: 6.5em; }
+  .m-accuse__form { flex-wrap: nowrap; align-items: center; gap: 12px; }
+  .m-field { display: flex; align-items: center; gap: 6px; flex: 1 1 0; min-width: 0; }
+  .m-field span { font-size: 1.05rem; flex: none; }
+  .m-field select { min-height: 34px; padding-top: .2rem; padding-bottom: .2rem; }
+  .m-btn--primary { min-height: 36px; font-size: 1.12rem; padding: .3rem 1.1rem; }
+  /* a hint, a conflict note or the accusation's answer: the squares shrink a
+     little to make room, so the grid and the accusation stay in view */
+  .m-main:has(.m-hintbox:not(:empty)) { --msg-hint: 16px; }
+  .m-main:has(.m-conflicts:not(:empty)) { --msg-conflict: 40px; }
+  .m-main:has(.m-feedback:not(:empty)) { --msg-feedback: 46px; }
+  /* a hint takes the place of the help line beneath the grid */
+  .m-boardcol:has(.m-hintbox:not(:empty)) .m-gridhelp { display: none; }
+  .m-hintbox, .m-conflicts { margin-top: 6px; padding: .35rem .7rem; font-size: .86rem; }
+  .m-feedback { order: 3; padding: .35rem .8rem; font-size: .9rem; }
+  .m-accuse:has(.m-feedback:not(:empty)) { flex-wrap: wrap; }
 }
