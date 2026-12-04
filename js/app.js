@@ -249,7 +249,12 @@
     if (cfg && cfg.url) {
       a.href = cfg.url;
       if (cfg.label) a.querySelector(".puzzle-tile__label").textContent = cfg.label;
-      a.setAttribute("aria-label", (cfg.label || a.textContent.trim()) + " (opens in a new tab)");
+      if (cfg.newTab === false) {
+        a.removeAttribute("target"); a.removeAttribute("rel");
+        a.setAttribute("aria-label", cfg.label || a.textContent.trim());
+      } else {
+        a.setAttribute("aria-label", (cfg.label || a.textContent.trim()) + " (opens in a new tab)");
+      }
     } else {
       a.removeAttribute("href");
       a.setAttribute("aria-disabled", "true");

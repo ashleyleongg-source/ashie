@@ -13,13 +13,17 @@ Double-click `index.html`. It opens in any modern browser (Chrome, Safari, Firef
 ## Files
 
 ```
-index.html               page structure
-css/styles.css           all styling, including the responsive rules at the bottom
+index.html               the dashboard
+mystery.html             Komorebi Daily Case, the logic mystery (see below)
+css/styles.css           all dashboard styling, including the responsive rules at the bottom
+css/mystery.css          styling for the Daily Case page
 js/config.js             PUZZLE_DESTINATIONS: the four puzzle links
 js/daily-edit-data.js    DAILY_EDIT_EDITION: the newspaper content
 js/app.js                calendar, checklist, puzzles, newspaper and notes logic
+js/mystery/              the Daily Case: settings, engine, case files and page logic
+tests/mystery-tests.html checks every Daily Case (open it in a browser)
 assets/img/              watercolor illustrations, one PNG per piece of art
-reference/               the original reference image (not used by the page)
+assets/img/mystery/      the Daily Case artwork
 ```
 
 ## Changing the puzzle links
@@ -28,14 +32,70 @@ Open `js/config.js` and edit the URLs:
 
 ```js
 window.PUZZLE_DESTINATIONS = {
-  murdle:     { label: "Murdle",     url: "https://murdle.com/" },
+  murdle:     { label: "Murdle",     url: "mystery.html", newTab: false },
   sudoku:     { label: "Sudoku",     url: "https://sudoku.com/" },
   strands:    { label: "Strands",    url: "https://www.nytimes.com/games/strands" },
   wordsearch: { label: "Wordsearch", url: "https://thewordsearch.com/" }
 };
 ```
 
-Every link opens in a new tab. If you leave a `url` empty, that tile is disabled.
+Links open in a new tab, except those with `newTab: false`. The Murdle tile opens Komorebi Daily Case in the same tab, and that page links to the official Murdle site. If you leave a `url` empty, that tile is disabled.
+
+## Komorebi Daily Case
+
+`mystery.html` is an original daily logic mystery in the Komorebi garden. Open it from the Murdle tile, or directly.
+
+- **Today's case** is chosen by date. A new case is released at midnight in the time zone set in `js/mystery/config.js` (`Asia/Singapore` now). Everyone who opens the page on the same edition date gets the same case. If the page is open at midnight, a note offers the new case without interrupting the current one.
+- **Practice** is a gentle case for first-time players. **Archive** lists every case published so far. Each case keeps its own progress, so trying another one never touches today's.
+- **Play today's official Murdle ↗** opens murdle.com in a new tab for the official daily puzzle. Its editions and release time are separate from Komorebi's.
+- If no case is scheduled for today, the page says so and offers the most recent case under its real date.
+
+### How to play
+
+Each person was in exactly one place, with exactly one motive. Click, tap or press Space or Enter on a grid square to cycle it through blank → × (ruled out) → ✓ (match). The arrow keys move between squares. With **Auto ×** on, a ✓ rules out the rest of its row and column in that block; Undo takes back the ✓ and its × marks in one step, and marks you placed yourself are never overwritten. Contradicting marks are outlined in red. **Hint** points to a clue or a deduction without filling anything in. Choose Who?, Where? and Why?, then press Check solution. A wrong guess keeps your grid.
+
+Progress (grid marks, undo history, accusation choices, hints used, wrong guesses, solved) is saved in this browser's `localStorage` under `komorebi.mystery.v1`, separately for each case.
+
+### Adding a case
+
+1. Copy a file in `js/mystery/cases/`, for example `2026-12-04-missing-lantern.js`, and name it after its date.
+2. Edit the fields:
+   - `id`: a stable, unique id in lowercase letters and hyphens. Progress is saved under it, so don't change it once the case is published.
+   - `edition`: the release date, `"YYYY-MM-DD"`.
+   - `title`, `difficulty`, `intro`, `resolution`: shown on the page.
+   - `categories`: `people`, `places` and `motives`, each with the same number of `items` (3 now; the grid also handles 4 or 5). Each item has an `id`, a `name`, an optional `art` file from `assets/img/mystery/`, and an optional `note` for the evidence cards.
+   - `clues`: each has display `text` and a `rule` the checker can test: `same` / `different` (two items go together or not), `either` (an item goes with one of several), and `culprit` / `notCulprit` (the culprit's set does or doesn't include an item).
+   - `answer`: `{ who, where, why }`, as item ids.
+3. Add a `<script>` line for the file in **both** `mystery.html` and `tests/mystery-tests.html`, next to the other case files.
+4. Open `tests/mystery-tests.html`. It solves every case by trying every combination, and fails any case whose clues allow more than one solution or whose `answer` doesn't match. It also checks the midnight boundary.
+
+### Changing the schedule
+
+A case's `edition` field is its release date. To move a case, change that date. To skip a day, leave the date empty. The time zone is `timeZone` in `js/mystery/config.js`. The seven dated cases run from 1 to 7 December 2026, and there's one practice case.
+
+### Connecting another source later
+
+The page reads cases through a *provider* (`js/mystery/provider-local.js` explains the shape). For a licensed or publisher-authorised feed, add its own provider file, load it in `mystery.html`, set `provider` in `js/mystery/config.js`, and give it an `attribution`. The page then shows that feed's edition dates and credit line. The official Murdle puzzles aren't copied into this page. They are only linked.
+
+### Daily Case artwork
+
+All of it was cut from `Murdle Mockup.png` as transparent PNGs in `assets/img/mystery/`. To replace one, save a new transparent PNG under the same name.
+
+| File | Where it appears |
+|---|---|
+| `cat-sleeping.png` | title bar, beside "Komorebi" |
+| `wisteria-lantern.png` | upper-left corner: wisteria with the amber lantern |
+| `blossom-branch.png` | upper-right corner |
+| `flourish.png` | either side of the case title (one is mirrored) |
+| `koi-pond.png` | lower-left corner, beside the accusation; also the Koi Pond item |
+| `pavilion.png` | Case File illustration; also the Pavilion item |
+| `sprig-blossom.png`, `torii.png`, `fan.png` | the People, Places and Motives evidence cards; also the Cherry Walk, Garden Gate and fan motives |
+| `maple-leaves.png` | the empty corner of the grid, above the grid tools; also the Maple Grove item |
+| `sprig-small.png` | the left end of the accusation bar |
+| `lantern-*.png`, `place-*.png`, `post-lantern.png`, `ribbon.png` | item pictures beside the names in the grid and evidence cards (each case file chooses its own) |
+| `bullet-blossom.png`, `place-stone-lantern.png` | not currently placed, ready for new cases |
+
+Positions and sizes are in the "Artwork" block of `css/mystery.css`.
 
 ## Updating The Daily Edit
 

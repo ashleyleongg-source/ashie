@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Komorebi Daily Case · checks</title>
+  <style>
+    body { font: 15px/1.5 Georgia, serif; color: #4a3a2f; background: #fcf7ef; margin: 2rem auto; max-width: 860px; padding: 0 1rem; }
+    h1 { font-weight: 500; }
+    table { border-collapse: collapse; width: 100%; margin-bottom: 2rem; }
+    th, td { text-align: left; border-bottom: 1px solid #ddd0c2; padding: .4rem .5rem; vertical-align: top; }
+    .pass { color: #4f7a45; font-weight: 600; }
+    .fail { color: #9b4a44; font-weight: 600; }
+    #summary { font-size: 1.1rem; }
+  </style>
+</head>
+<body>
+  <h1>Komorebi Daily Case · checks</h1>
+  <p>Open this page after adding or editing a case. Every bundled case must have exactly one solution, and its answer must match it.</p>
+  <p id="summary" role="status"></p>
+  <h2>Cases</h2>
+  <table><thead><tr><th>Edition</th><th>Case</th><th>Solutions</th><th>Result</th></tr></thead><tbody id="cases"></tbody></table>
+  <h2>Edition dates</h2>
+  <table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody id="dates"></tbody></table>
+
+  <script src="../js/mystery/config.js"></script>
+  <script src="../js/mystery/engine.js"></script>
+  <script src="../js/mystery/provider-local.js"></script>
+  <script src="../js/mystery/cases/practice-misplaced-fan.js"></script>
+  <script src="../js/mystery/cases/2026-12-01-silent-wind-chime.js"></script>
+  <script src="../js/mystery/cases/2026-12-02-borrowed-brush.js"></script>
+  <script src="../js/mystery/cases/2026-12-03-empty-koi-bowl.js"></script>
+  <script src="../js/mystery/cases/2026-12-04-missing-lantern.js"></script>
+  <script src="../js/mystery/cases/2026-12-05-spilled-tea.js"></script>
+  <script src="../js/mystery/cases/2026-12-06-unsigned-haiku.js"></script>
+  <script src="../js/mystery/cases/2026-12-07-moonlit-footprints.js"></script>
+  <script>
+    (function () {
+      var M = KomorebiMystery, results = [], fails = 0;
+      function row(tbody, cells, ok) {
+        var tr = document.createElement("tr");
+        cells.forEach(function (c, i) {
+          var td = document.createElement("td"); td.textContent = c;
+          if (i === cells.length - 1) td.className = ok ? "pass" : "fail";
+          tr.appendChild(td);
+        });
+        document.getElementById(tbody).appendChild(tr);
+        if (!ok) fails++;
+      }
+      // 1. Cases
+      var ids = {};
+      M.cases.forEach(function (c) {
+        var errs = M.validate(c);
+        if (ids[c.id]) errs.push("duplicate case id");
+        ids[c.id] = true;
+        var n = errs.length && /solutions/.test(errs.join()) ? "" : String(M.solveAll(c).length);
+        results.push({ id: c.id, errors: errs });
+        row("cases", [c.practice ? "practice" : c.edition, c.title, n, errs.length ? errs.join("; ") : "OK"], !errs.length);
+      });
+      var dates = M.cases.filter(function (c) { return !c.practice; }).map(function (c) { return c.edition; });
+      row("cases", ["—", "Edition dates are unique", "", new Set(dates).size === dates.length ? "OK" : "two cases share a date"], new Set(dates).size === dates.length);
+
+      // 2. Edition dates around midnight in Asia/Singapore (UTC+8)
+      var tz = "Asia/Singapore";
+      [
+        ["23:59:59 on 4 Dec in Singapore is still the 4 December edition", "2026-12-04T15:59:59Z", "2026-12-04"],
+        ["00:00:00 on 5 Dec in Singapore is the 5 December edition", "2026-12-04T16:00:00Z", "2026-12-05"],
+        ["Late evening on 4 Dec in London (already 5 Dec in Singapore) gets 5 Dec", "2026-12-04T22:30:00Z", "2026-12-05"],
+        ["Morning of 4 Dec in Singapore gets 4 Dec", "2026-12-04T01:00:00Z", "2026-12-04"]
+      ].forEach(function (t) {
+        var got = M.editionDate(new Date(t[1]), tz);
+        row("dates", [t[0] + " (" + t[1] + ")", got === t[2] ? "OK · " + got : "got " + got + ", expected " + t[2]], got === t[2]);
+      });
+      var ms = M.msUntilNextEdition(new Date("2026-12-04T15:59:00Z"), tz);
+      row("dates", ["One minute before Singapore midnight, the next case is 60 s away", ms === 60000 ? "OK · " + ms + " ms" : "got " + ms + " ms"], ms === 60000);
+      var p = M.providers.local;
+      var latest = p.latestEdition("2026-12-04");
+      row("dates", ["On 4 Dec the newest published case is 4 Dec", latest && latest.edition === "2026-12-04" ? "OK" : "got " + (latest && latest.edition)], latest && latest.edition === "2026-12-04");
+      var arch = p.listEditions("2026-12-04").map(function (c) { return c.edition; });
+      row("dates", ["The archive on 4 Dec hides later editions", arch.indexOf("2026-12-05") === -1 ? "OK · " + arch.join(", ") : "shows future cases"], arch.indexOf("2026-12-05") === -1);
+      var fallback = p.latestEdition("2026-12-20");
+      row("dates", ["After the last scheduled case, the latest one is offered", fallback ? "OK · " + fallback.edition : "none"], !!fallback);
+
+      document.getElementById("summary").textContent = fails ? fails + " check(s) failed." : "All checks passed.";
+      document.getElementById("summary").className = fails ? "fail" : "pass";
+      window.__mysteryChecks = { fails: fails, results: results };
+    })();
+  </script>
+</body>
+</html>

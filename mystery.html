@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Komorebi Daily Case</title>
+  <meta name="description" content="Komorebi Daily Case: an original logic mystery, new every day.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/mystery.css">
+</head>
+<body class="mystery-page">
+  <a class="skip-link" href="#board">Skip to the grid</a>
+
+  <div class="m-window">
+    <!-- Title bar: wordmark, sleeping cat, back link -->
+    <header class="m-titlebar">
+      <span class="m-titlebar__name">Komorebi</span>
+      <img class="m-titlebar__cat" src="assets/img/mystery/cat-sleeping.png" alt="" aria-hidden="true" width="161" height="39">
+      <a class="m-titlebar__back" id="back-link" href="index.html#puzzles">← Dashboard</a>
+    </header>
+
+    <div class="m-body">
+      <!-- Watercolour artwork (decorative, behind the content) -->
+      <div class="m-art" aria-hidden="true">
+        <img class="m-art__wisteria" src="assets/img/mystery/wisteria-lantern.png" alt="">
+        <img class="m-art__blossom" src="assets/img/mystery/blossom-branch.png" alt="">
+        <img class="m-art__pond" src="assets/img/mystery/koi-pond.png" alt="">
+      </div>
+
+      <!-- Header -->
+      <header class="m-hero">
+        <p class="m-hero__kicker" id="case-kicker">Komorebi Daily Case</p>
+        <h1 class="m-hero__title">
+          <img class="m-flourish" src="assets/img/mystery/flourish.png" alt="" aria-hidden="true">
+          <span id="case-title">Loading today’s case…</span>
+          <img class="m-flourish m-flourish--r" src="assets/img/mystery/flourish.png" alt="" aria-hidden="true">
+        </h1>
+        <p class="m-hero__meta" id="case-meta"></p>
+        <p class="m-hero__attribution" id="case-attribution" hidden></p>
+        <nav class="m-hero__links" aria-label="Cases">
+          <a id="link-today" href="mystery.html" hidden>Today’s case</a>
+          <a id="link-practice" href="mystery.html?case=practice">Practice</a>
+          <button type="button" class="m-linkbtn" id="link-archive" aria-haspopup="dialog">Archive</button>
+          <a id="link-official" href="https://murdle.com/" target="_blank" rel="noopener noreferrer">Play today’s official Murdle ↗</a>
+        </nav>
+      </header>
+
+      <div class="m-notice" id="notice" role="status" hidden></div>
+
+      <main class="m-main" id="main">
+        <!-- Case file -->
+        <section class="m-card m-file" aria-labelledby="file-title">
+          <h2 class="m-tab" id="file-title">Case File</h2>
+          <div class="m-file__story">
+            <img class="m-file__art" src="assets/img/mystery/pavilion.png" alt="" aria-hidden="true">
+            <p id="case-intro"></p>
+          </div>
+          <div class="m-evidence">
+            <div class="m-evidence__cards">
+              <button type="button" class="m-evidence__card m-evidence__card--people" data-cat="people" aria-expanded="false" aria-controls="evidence-panel">
+                <img src="assets/img/mystery/sprig-blossom.png" alt="" aria-hidden="true"><span>People</span></button>
+              <button type="button" class="m-evidence__card m-evidence__card--places" data-cat="places" aria-expanded="false" aria-controls="evidence-panel">
+                <img src="assets/img/mystery/torii.png" alt="" aria-hidden="true"><span>Places</span></button>
+              <button type="button" class="m-evidence__card m-evidence__card--motives" data-cat="motives" aria-expanded="false" aria-controls="evidence-panel">
+                <img src="assets/img/mystery/fan.png" alt="" aria-hidden="true"><span>Motives</span></button>
+            </div>
+            <div class="m-evidence__panel" id="evidence-panel" role="region" aria-label="Evidence" hidden></div>
+          </div>
+        </section>
+
+        <!-- Clues -->
+        <section class="m-card m-clues" id="clues" aria-labelledby="clues-title" tabindex="-1">
+          <h2 class="m-tab" id="clues-title">Clues</h2>
+          <ol class="m-clues__list" id="clue-list"></ol>
+          <p class="m-jump"><a href="#board">↑ Back to the grid</a></p>
+        </section>
+
+        <!-- Deduction grid -->
+        <section class="m-boardcol" aria-labelledby="board-title">
+          <h2 class="visually-hidden" id="board-title">Deduction grid</h2>
+          <p class="m-jump m-jump--board"><a href="#clues">Jump to clues ↓</a></p>
+          <div class="m-boardwrap">
+            <div class="m-scroll" id="board-scroll">
+              <div class="m-board" id="board" role="group" aria-label="Deduction grid" aria-describedby="grid-help" tabindex="-1"></div>
+            </div>
+            <div class="m-tools" id="tools">
+              <img class="m-tools__maple" src="assets/img/mystery/maple-leaves.png" alt="" aria-hidden="true">
+              <div class="m-tools__box">
+                <h3 class="m-tab m-tab--small">Grid tools</h3>
+                <div class="m-tools__buttons">
+                  <button type="button" class="m-btn" id="btn-undo">Undo</button>
+                  <button type="button" class="m-btn" id="btn-clear">Clear grid</button>
+                  <button type="button" class="m-btn m-btn--hint" id="btn-hint">Hint</button>
+                </div>
+                <label class="m-tools__auto"><input type="checkbox" id="auto-rule"> Auto ×: a ✓ rules out the rest of its row and column</label>
+                <ul class="m-legend" aria-label="Legend">
+                  <li><span class="m-legend__cell" aria-hidden="true"></span> blank</li>
+                  <li><span class="m-legend__cell" aria-hidden="true"><span class="m-mark m-mark--o">✓</span></span> match</li>
+                  <li><span class="m-legend__cell" aria-hidden="true"><span class="m-mark m-mark--x">×</span></span> ruled out</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <p class="m-gridhelp" id="grid-help">Click, tap or press Space to cycle a square: blank → × → ✓. Arrow keys move between squares.</p>
+          <p class="m-hintbox" id="hint-box" role="status" aria-live="polite"></p>
+          <p class="m-conflicts" id="conflicts" role="status" aria-live="polite"></p>
+        </section>
+
+        <!-- Accusation -->
+        <section class="m-card m-accuse" aria-labelledby="accuse-title">
+          <img class="m-accuse__sprig" src="assets/img/mystery/sprig-small.png" alt="" aria-hidden="true">
+          <h2 class="m-tab m-accuse__title" id="accuse-title">Make an Accusation</h2>
+          <form class="m-accuse__form" id="accuse-form" novalidate>
+            <label class="m-field"><span>Who?</span>
+              <select id="acc-who" name="who" required><option value="">— Select a person —</option></select></label>
+            <label class="m-field"><span>Where?</span>
+              <select id="acc-where" name="where" required><option value="">— Select a place —</option></select></label>
+            <label class="m-field"><span>Why?</span>
+              <select id="acc-why" name="why" required><option value="">— Select a motive —</option></select></label>
+            <button type="submit" class="m-btn m-btn--primary" id="btn-check">Check solution</button>
+          </form>
+          <p class="m-feedback" id="feedback" role="status" aria-live="polite"></p>
+        </section>
+
+        <!-- Resolution (shown once solved) -->
+        <section class="m-card m-resolution" id="resolution" aria-labelledby="resolution-title" tabindex="-1" hidden>
+          <h2 class="m-tab" id="resolution-title">Case closed</h2>
+          <p class="m-resolution__answer" id="resolution-answer"></p>
+          <p id="resolution-text"></p>
+          <p class="m-resolution__stats" id="resolution-stats"></p>
+        </section>
+      </main>
+
+      <p class="visually-hidden" id="cell-status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <!-- Archive -->
+  <dialog class="m-dialog" id="archive" aria-labelledby="archive-title">
+    <h2 id="archive-title">Archive</h2>
+    <p class="m-dialog__note">Every Komorebi case published so far. Each one keeps its own progress.</p>
+    <ul class="m-archive" id="archive-list"></ul>
+    <form method="dialog"><button class="m-btn">Close</button></form>
+  </dialog>
+
+  <noscript><p class="m-noscript">The Daily Case needs JavaScript to run.</p></noscript>
+
+  <script src="js/mystery/config.js"></script>
+  <script src="js/mystery/engine.js"></script>
+  <script src="js/mystery/provider-local.js"></script>
+  <!-- Case files: one per edition. Add a new file here to publish it. -->
+  <script src="js/mystery/cases/practice-misplaced-fan.js"></script>
+  <script src="js/mystery/cases/2026-12-01-silent-wind-chime.js"></script>
+  <script src="js/mystery/cases/2026-12-02-borrowed-brush.js"></script>
+  <script src="js/mystery/cases/2026-12-03-empty-koi-bowl.js"></script>
+  <script src="js/mystery/cases/2026-12-04-missing-lantern.js"></script>
+  <script src="js/mystery/cases/2026-12-05-spilled-tea.js"></script>
+  <script src="js/mystery/cases/2026-12-06-unsigned-haiku.js"></script>
+  <script src="js/mystery/cases/2026-12-07-moonlit-footprints.js"></script>
+  <script src="js/mystery/app.js"></script>
+</body>
+</html>
