@@ -15,16 +15,22 @@ Double-click `index.html`. It opens in any modern browser (Chrome, Safari, Firef
 ```
 index.html               the dashboard
 mystery.html             Komorebi Daily Case, the logic mystery (see below)
+sudoku.html              Komorebi Sudoku, a new puzzle every day (see below)
 investment.html          Investment Learning, the landing page for the fifth sidebar tab
 css/styles.css           all dashboard styling, including the responsive rules at the bottom
 css/mystery.css          styling for the Daily Case page
+css/sudoku.css           styling for the Sudoku page
 js/config.js             PUZZLE_DESTINATIONS: the four puzzle links
 js/daily-edit-data.js    DAILY_EDIT_EDITION: the newspaper content
 js/app.js                calendar, checklist, puzzles, newspaper and notes logic
 js/mystery/              the Daily Case: settings, engine, case files and page logic
+js/sudoku/puzzles.js     Sudoku settings, edition dates and the daily puzzle source
+js/sudoku/app.js         the Sudoku page: board, keypad, notes, undo, saving
 tests/mystery-tests.html checks every Daily Case (open it in a browser)
+tests/sudoku-tests.html  checks the Sudoku boards and edition dates
 assets/img/              watercolor illustrations, one PNG per piece of art
 assets/img/mystery/      the Daily Case artwork
+assets/img/sudoku/       the Sudoku page border artwork
 ```
 
 ## Sidebar tabs
@@ -45,7 +51,7 @@ To add or rename a tab, copy one `<li>` in that list. Each icon is a 64px image 
 
 ## After changing CSS or JS
 
-Every stylesheet and script link ends in a version, such as `css/styles.css?v=20261206a`. Browsers keep old copies of these files, so after you change one, update the version in `index.html`, `mystery.html` and `investment.html` (any new value works, such as today's date). Otherwise visitors may still see the old styling.
+Every stylesheet and script link ends in a version, such as `css/styles.css?v=20261206b`. Browsers keep old copies of these files, so after you change one, update the version in `index.html`, `mystery.html` and `investment.html` (any new value works, such as today's date). Otherwise visitors may still see the old styling.
 
 ## Fitting one screen on a laptop
 
@@ -76,13 +82,35 @@ Open `js/config.js` and edit the URLs:
 ```js
 window.PUZZLE_DESTINATIONS = {
   murdle:     { label: "Murdle",     url: "mystery.html", newTab: false },
-  sudoku:     { label: "Sudoku",     url: "https://sudoku.com/" },
+  sudoku:     { label: "Sudoku",     url: "sudoku.html", newTab: false },
   strands:    { label: "Strands",    url: "https://www.nytimes.com/games/strands" },
   wordsearch: { label: "Wordsearch", url: "https://thewordsearch.com/" }
 };
 ```
 
-Links open in a new tab, except those with `newTab: false`. The Murdle tile opens Komorebi Daily Case in the same tab, and that page links to the official Murdle site. If you leave a `url` empty, that tile is disabled.
+Links open in a new tab, except those with `newTab: false`. The Murdle tile opens Komorebi Daily Case and the Sudoku tile opens Komorebi Sudoku, both in the same tab. The Murdle page links to the official Murdle site. If you leave a `url` empty, that tile is disabled.
+
+## Komorebi Sudoku
+
+`sudoku.html` is a daily Sudoku. Open it from the Sudoku tile on the dashboard, or directly. "← Dashboard" goes back. All links are relative, so the page works at `/ashie/` on GitHub Pages and from a local folder.
+
+**Playing.** Click or tap a square, then type 1–9 or use the Numbers keypad. Arrow keys move around the board, which is a single Tab stop. Backspace, Delete or Erase clears a square. The pencil (or N) switches Notes on: digits then go in as small candidates, and a final number clears them. Undo (or Ctrl/⌘+Z) steps back through every change, including notes a number cleared. Check puzzle says whether any filled number is wrong, without showing which. When the last square is filled, the page checks it automatically.
+
+**A new puzzle every day.** The edition changes at midnight in Singapore (`timeZone: "Asia/Singapore"` in `SUDOKU_CONFIG`, at the top of `js/sudoku/puzzles.js`), whatever time zone the player is in. The date comes from `Intl.DateTimeFormat` with that time zone. If midnight passes while the page is open, the page shows "New daily puzzle available" with a button to open it, and keeps the current board until the player switches. An untouched board moves on by itself. The page checks when the window regains focus, when the tab becomes visible, and at midnight.
+
+Earlier days are at `sudoku.html?date=YYYY-MM-DD` (the "Previous day" link), from `firstEdition` up to today.
+
+**Where the puzzles come from** (`js/sudoku/puzzles.js`), in this order:
+
+1. `PINNED`: boards fixed by date, as 81 digits with `0` for blanks.
+2. The generator for that date in `GENERATORS`. It is seeded from the date alone (never `Math.random`), so every browser builds the same board. To change the generator, add a new version with a `from` date in the future, and leave the old one alone, so published boards stay the same.
+3. `FALLBACKS`: two checked boards, used only if a generated board fails its checks. The page then shows a "Reused board" label.
+
+Every board is checked before it's shown: 81 cells, no repeated digit, exactly one solution, and solvable with naked and hidden singles alone. That last check is what makes it Easy, which is the only difficulty for now. `tests/sudoku-tests.html` runs these checks on two years of dates and tests the midnight change.
+
+**Saving.** Progress is saved in this browser under `komorebi.sudoku.v1`, one record per puzzle (for example `v1:2026-12-06`): the numbers, notes, whether it's solved, and the undo history. A new day starts with a fresh board, and earlier days keep their progress.
+
+**Artwork.** The border is six transparent pieces in `assets/img/sudoku/`, cut from the Sudoku mockup with the board, keypad and lettering areas erased: `wisteria-chime.png`, `wisteria-top.png`, `blossom-right.png`, `morning-glory.png`, `petals-base.png` and `shell-starfish.png`. `cat-branch.png` is the cat on its blossom branch in the title bar. The pieces sit in a decorative layer behind the page and share one scale (`--u` in `css/sudoku.css`), set from the window height on desktop and fixed on phones. At 1366 × 768 and 1280 × 720 the whole page fits without scrolling. On phones, the keypad and tools move under the board and the page scrolls.
 
 ## Komorebi Daily Case
 

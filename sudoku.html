@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sudoku · Komorebi</title>
+  <meta name="description" content="Komorebi Sudoku: a new daily puzzle at midnight in Singapore.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=20261206b">
+  <link rel="stylesheet" href="css/sudoku.css?v=20261206b">
+</head>
+<body class="sudoku-page">
+  <a class="skip-link" href="#board">Skip to the puzzle</a>
+
+  <div class="s-window">
+    <!-- Title bar: wordmark, the cat asleep on a blossom branch, window marks -->
+    <header class="s-titlebar">
+      <span class="s-titlebar__name">Komorebi</span>
+      <img class="s-titlebar__cat" src="assets/img/sudoku/cat-branch.png" alt="" aria-hidden="true" width="260" height="84">
+      <span class="s-wc" aria-hidden="true"><i></i><i></i><i></i></span>
+    </header>
+
+    <div class="s-body">
+      <!-- Watercolour border: a decorative layer behind everything (assets/img/sudoku/) -->
+      <div class="s-art" aria-hidden="true">
+        <img class="s-art__wisteria" src="assets/img/sudoku/wisteria-chime.png" alt="">
+        <img class="s-art__top" src="assets/img/sudoku/wisteria-top.png" alt="">
+        <img class="s-art__top s-art__top--2" src="assets/img/sudoku/wisteria-top.png" alt="">
+        <img class="s-art__blossom" src="assets/img/sudoku/blossom-right.png" alt="">
+        <img class="s-art__glory" src="assets/img/sudoku/morning-glory.png" alt="">
+        <img class="s-art__petals" src="assets/img/sudoku/petals-base.png" alt="">
+        <img class="s-art__shell" src="assets/img/sudoku/shell-starfish.png" alt="">
+      </div>
+
+      <a class="s-back" href="index.html#puzzles">← Dashboard</a>
+
+      <main class="s-main">
+        <header class="s-head">
+          <h1 class="s-title">Sudoku</h1>
+          <span class="s-divider" aria-hidden="true"></span>
+          <p class="s-rules">Fill the grid so each row, column, and 3 × 3 box contains the numbers 1 through 9.</p>
+          <p class="s-edition">
+            <span id="edition-date">Loading today’s puzzle…</span>
+            <span class="s-dot" aria-hidden="true">·</span>
+            <span class="s-badge" id="edition-level">Easy</span>
+            <span class="s-badge s-badge--solved" id="edition-solved" hidden>Solved</span>
+            <span class="s-badge s-badge--reused" id="edition-reused" hidden title="This day's board couldn't be generated, so a saved board is shown again">Reused board</span>
+            <span class="s-edition__links">
+              <a id="link-prev" href="sudoku.html" hidden>Previous day</a>
+              <a id="link-today" href="sudoku.html" hidden>Today’s puzzle</a>
+            </span>
+          </p>
+          <div class="s-notice" id="new-edition" role="status" hidden>
+            <span>New daily puzzle available</span>
+            <a class="s-notice__btn" href="sudoku.html">Open today’s puzzle</a>
+          </div>
+        </header>
+
+        <div class="s-play">
+          <div class="s-board" id="board" role="grid" aria-label="Sudoku grid, 9 by 9" aria-describedby="board-help"></div>
+          <p class="visually-hidden" id="board-help">Arrow keys move between squares. Type 1 to 9 to fill a square, N to switch notes on or off, and Backspace to erase.</p>
+
+          <span class="s-vrule" aria-hidden="true"></span>
+
+          <section class="s-panel" aria-labelledby="numbers-title">
+            <h2 class="s-panel__title" id="numbers-title">
+              <img src="assets/img/sprig-horizontal.png" alt="" aria-hidden="true">
+              <span>Numbers</span>
+              <img class="s-flip" src="assets/img/sprig-horizontal.png" alt="" aria-hidden="true">
+            </h2>
+            <div class="s-keypad" id="keypad" role="group" aria-label="Numbers">
+              <button type="button" class="s-key" data-digit="1">1</button>
+              <button type="button" class="s-key" data-digit="2">2</button>
+              <button type="button" class="s-key" data-digit="3">3</button>
+              <button type="button" class="s-key" data-digit="4">4</button>
+              <button type="button" class="s-key" data-digit="5">5</button>
+              <button type="button" class="s-key" data-digit="6">6</button>
+              <button type="button" class="s-key" data-digit="7">7</button>
+              <button type="button" class="s-key" data-digit="8">8</button>
+              <button type="button" class="s-key" data-digit="9">9</button>
+            </div>
+            <div class="s-tools">
+              <button type="button" class="s-tool" id="btn-notes" aria-pressed="false" title="Notes (N)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.6L15.6 5a2 2 0 012.8 0l.6.6a2 2 0 010 2.8L8.6 18.8 4 20z M13.8 6.8l3.4 3.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                <span class="visually-hidden">Notes</span>
+              </button>
+              <button type="button" class="s-tool" id="btn-undo" title="Undo (Ctrl+Z)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.5L4.5 10.5l4 4 M4.8 10.5h9.2a5 5 0 010 10h-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span class="visually-hidden">Undo</span>
+              </button>
+            </div>
+            <div class="s-tools s-tools--text">
+              <button type="button" class="s-textbtn" id="btn-erase">Erase</button>
+              <span class="s-dot" aria-hidden="true">·</span>
+              <button type="button" class="s-textbtn" id="btn-check">Check puzzle</button>
+            </div>
+            <p class="s-status" id="status" role="status" aria-live="polite"></p>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <noscript><p class="s-noscript">The Sudoku needs JavaScript to run.</p></noscript>
+
+  <script src="js/sudoku/puzzles.js?v=20261206b"></script>
+  <script src="js/sudoku/app.js?v=20261206b"></script>
+</body>
+</html>

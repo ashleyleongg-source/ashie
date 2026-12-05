@@ -9,7 +9,7 @@
  */
 window.PUZZLE_DESTINATIONS = {
   murdle:     { label: "Murdle",     url: "mystery.html", newTab: false },   // Komorebi Daily Case; the page links to the official site
-  sudoku:     { label: "Sudoku",     url: "https://sudoku.com/" },
+  sudoku:     { label: "Sudoku",     url: "sudoku.html", newTab: false },  // Komorebi daily Sudoku (sudoku.html)
   strands:    { label: "Strands",    url: "https://www.nytimes.com/games/strands" },
   wordsearch: { label: "Wordsearch", url: "https://thewordsearch.com/" }
 };

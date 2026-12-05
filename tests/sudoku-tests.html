@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Komorebi Sudoku · checks</title>
+  <style>
+    body { font: 15px/1.5 Georgia, serif; color: #4a3a2f; background: #fcf7ef; margin: 2rem auto; max-width: 860px; padding: 0 1rem; }
+    h1 { font-weight: 500; }
+    table { border-collapse: collapse; width: 100%; margin-bottom: 2rem; }
+    th, td { text-align: left; border-bottom: 1px solid #ddd0c2; padding: .4rem .5rem; vertical-align: top; }
+    .pass { color: #4f7a45; font-weight: 600; }
+    .fail { color: #9b4a44; font-weight: 600; }
+    #summary { font-size: 1.1rem; }
+  </style>
+</head>
+<body>
+  <h1>Komorebi Sudoku · checks</h1>
+  <p>Open this page after changing <code>js/sudoku/puzzles.js</code>. It checks two years of daily boards, the fallback boards and the midnight change in Singapore.</p>
+  <p id="summary" role="status">Running…</p>
+  <table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table>
+
+  <script src="../js/sudoku/puzzles.js"></script>
+  <script>
+    (function () {
+      var S = KomorebiSudoku, fails = 0, tbody = document.getElementById("rows");
+      function row(name, ok, detail) {
+        if (!ok) fails++;
+        var tr = document.createElement("tr");
+        tr.innerHTML = "<td></td><td></td>";
+        tr.children[0].textContent = name;
+        tr.children[1].textContent = (ok ? "OK" : "FAIL") + (detail ? " · " + detail : "");
+        tr.children[1].className = ok ? "pass" : "fail";
+        tbody.appendChild(tr);
+      }
+
+      // edition dates in Singapore, whatever this browser's time zone
+      row("23:59:59 on 5 Dec in Singapore is the 5 December edition", S.editionDate(new Date("2026-12-05T15:59:59Z")) === "2026-12-05");
+      row("00:00:00 on 6 Dec in Singapore is the 6 December edition", S.editionDate(new Date("2026-12-05T16:00:00Z")) === "2026-12-06");
+      row("Midnight is 1 second after 23:59:59", S.msUntilNextEdition(new Date("2026-12-05T15:59:59Z")) === 1000);
+      row("Month and year roll over", S.addDays("2026-12-31", 1) === "2027-01-01" && S.addDays("2027-03-01", -1) === "2027-02-28");
+      row("This browser's time zone", true, Intl.DateTimeFormat().resolvedOptions().timeZone);
+
+      // fallbacks
+      S.FALLBACKS.forEach(function (b, i) {
+        var v = S.validate(b);
+        row("Fallback " + (i + 1) + " is valid and Easy", v.ok && v.difficulty === "Easy", v.ok ? v.givenCount + " givens" : v.reason);
+      });
+      Object.keys(S.PINNED).forEach(function (d) {
+        var v = S.validate(S.PINNED[d]);
+        row("Pinned board " + d + " is valid", v.ok, v.ok ? v.difficulty : v.reason);
+      });
+
+      // two years of daily boards
+      var start = window.SUDOKU_CONFIG.firstEdition, days = 731, bad = [], fallback = [], seen = {}, dupes = 0, t0 = performance.now(), slowest = 0;
+      for (var i = 0; i < days; i++) {
+        var d = S.addDays(start, i), a = performance.now();
+        var p = S.puzzleFor(d);
+        slowest = Math.max(slowest, performance.now() - a);
+        var v = S.validate(p.givens);
+        if (!v.ok || v.solution !== p.solution || v.difficulty !== "Easy") bad.push(d);
+        if (p.source === "fallback") fallback.push(d);
+        if (seen[p.givens]) dupes++; seen[p.givens] = true;
+      }
+      row(days + " daily boards from " + start + " each have one solution and are Easy", !bad.length, bad.length ? "failed: " + bad.slice(0, 5).join(", ") : Math.round(performance.now() - t0) + " ms in all, slowest " + slowest.toFixed(1) + " ms");
+      row("No daily board needed a fallback", !fallback.length, fallback.join(", "));
+      row("No two days share a board", !dupes, dupes ? dupes + " repeats" : "");
+
+      // the same date always gives the same board (fresh generation, not the cache)
+      var g1 = S.GENERATORS[0].generate("2026-12-06"), g2 = S.GENERATORS[0].generate("2026-12-06");
+      row("The same date builds the same board", g1 === g2 && g1 === S.puzzleFor("2026-12-06").givens);
+      row("The next day builds a different board", S.puzzleFor("2026-12-07").givens !== S.puzzleFor("2026-12-06").givens);
+
+      document.getElementById("summary").textContent = fails ? fails + " check(s) failed." : "All checks passed.";
+      document.getElementById("summary").className = fails ? "fail" : "pass";
+    })();
+  </script>
+</body>
+</html>
