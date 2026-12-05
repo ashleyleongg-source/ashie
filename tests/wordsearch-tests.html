@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Komorebi Wordsearch · checks</title>
+  <style>
+    body { font: 15px/1.5 Georgia, serif; color: #4a3a2f; background: #fcf7ef; margin: 2rem auto; max-width: 860px; padding: 0 1rem; }
+    h1 { font-weight: 500; }
+    table { border-collapse: collapse; width: 100%; margin-bottom: 2rem; }
+    th, td { text-align: left; border-bottom: 1px solid #ddd0c2; padding: .4rem .5rem; vertical-align: top; }
+    .pass { color: #4f7a45; font-weight: 600; }
+    .fail { color: #9b4a44; font-weight: 600; }
+    #summary { font-size: 1.1rem; }
+  </style>
+</head>
+<body>
+  <h1>Komorebi Wordsearch · checks</h1>
+  <p>Open this page after changing <code>js/wordsearch/themes.js</code> or <code>js/wordsearch/generator.js</code>. It checks every theme, the bundled boards and 500 newly built boards.</p>
+  <p id="summary" role="status">Running…</p>
+  <table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table>
+
+  <script src="../js/wordsearch/themes.js"></script>
+  <script src="../js/wordsearch/generator.js"></script>
+  <script>
+    (function () {
+      var W = KomorebiWordsearch, CFG = WORDSEARCH_CONFIG, fails = 0, tbody = document.getElementById("rows");
+      function row(name, ok, detail) {
+        if (!ok) fails++;
+        var tr = document.createElement("tr");
+        tr.innerHTML = "<td></td><td></td>";
+        tr.children[0].textContent = name;
+        tr.children[1].textContent = (ok ? "OK" : "FAIL") + (detail ? " · " + detail : "");
+        tr.children[1].className = ok ? "pass" : "fail";
+        tbody.appendChild(tr);
+      }
+
+      // themes
+      Object.keys(CFG.themes).forEach(function (key) {
+        var t = CFG.themes[key], c = W.checkTheme(t);
+        row("Theme “" + key + "”: unique words that fit a " + t.size + " × " + t.size + " board", c.ok, c.ok ? c.words.length + " words" : c.problems.join(" "));
+      });
+      row("The theme New puzzle uses exists", !!CFG.themes[CFG.theme], CFG.theme);
+      row("A repeated word is refused", !W.checkTheme({ size: 10, words: ["coral", "Coral", "reef"] }).ok);
+      row("A word longer than the board is refused", !W.checkTheme({ size: 6, words: ["jellyfish", "reef"] }).ok);
+      row("A word inside another is refused", !W.checkTheme({ size: 10, words: ["shell", "seashell", "reef"] }).ok);
+      row("Words are normalised to A–Z", W.normalise("Sea horse!") === "SEAHORSE");
+
+      // bundled boards
+      Object.keys(window.WORDSEARCH_FALLBACKS || {}).forEach(function (key) {
+        var fb = WORDSEARCH_FALLBACKS[key], v = W.validatePuzzle(fb), c = W.checkTheme(CFG.themes[key]);
+        var sameWords = c.ok && fb.words.map(function (e) { return e.word; }).join() === c.words.join();
+        row("Bundled board for “" + key + "” is valid and uses the theme's words", v.ok && sameWords, v.ok ? "" : v.problems.join(" "));
+      });
+
+      // tampering is caught
+      var p = W.generate(CFG.theme, "check-1"), bad = JSON.parse(JSON.stringify(p));
+      var cells = W.pathCells(bad.words[0].path), rc = cells[1];
+      bad.grid[rc[0]] = bad.grid[rc[0]].slice(0, rc[1]) + (bad.grid[rc[0]][rc[1]] === "Q" ? "Z" : "Q") + bad.grid[rc[0]].slice(rc[1] + 1);
+      row("A changed letter on a word's path is caught", !W.validatePuzzle(bad).ok);
+      bad = JSON.parse(JSON.stringify(p)); bad.words[0].path = [0, 0, 1, 3];
+      row("A path that isn't straight is caught", !W.validatePuzzle(bad).ok);
+
+      // many new boards
+      var n = 500, failed = [], invalid = [], dirs = [0, 0, 0, 0, 0, 0, 0, 0], crossings = 0, t0 = performance.now(), slowest = 0;
+      for (var i = 0; i < n; i++) {
+        var a = performance.now(), b = W.generate(CFG.theme, "check-" + i);
+        slowest = Math.max(slowest, performance.now() - a);
+        if (!b) { failed.push(i); continue; }
+        var v = W.validatePuzzle(b);
+        if (!v.ok) invalid.push(i + ": " + v.problems[0]);
+        var used = {};
+        b.words.forEach(function (e) {
+          var dr = Math.sign(e.path[2] - e.path[0]), dc = Math.sign(e.path[3] - e.path[1]);
+          W.DIRS.forEach(function (d, k) { if (d[0] === dr && d[1] === dc) dirs[k]++; });
+          W.pathCells(e.path).forEach(function (rc) { var key = rc.join(); if (used[key]) crossings++; used[key] = true; });
+        });
+      }
+      row(n + " new boards built", !failed.length, failed.length ? failed.length + " failed" : Math.round(performance.now() - t0) + " ms in all, slowest " + slowest.toFixed(1) + " ms");
+      row("Each has every word once, on its recorded path", !invalid.length, invalid.slice(0, 3).join("; "));
+      var names = ["across", "down", "down-right", "up-right", "backwards", "up", "up-left", "down-left"];
+      row("Words run in all eight directions", dirs.every(function (d) { return d > n; }), names.map(function (nm, k) { return nm + " " + dirs[k]; }).join(", "));
+      row("Words share letters where they cross", crossings > n, (crossings / n).toFixed(1) + " shared letters a board");
+
+      // determinism and variety
+      row("The same seed builds the same board", JSON.stringify(W.generate(CFG.theme, "abc")) === JSON.stringify(W.generate(CFG.theme, "abc")));
+      row("Different seeds build different boards", W.generate(CFG.theme, "abc").grid.join() !== W.generate(CFG.theme, "abd").grid.join());
+
+      document.getElementById("summary").textContent = fails ? fails + " check(s) failed." : "All checks passed.";
+      document.getElementById("summary").className = fails ? "fail" : "pass";
+    })();
+  </script>
+</body>
+</html>

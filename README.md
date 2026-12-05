@@ -16,21 +16,28 @@ Double-click `index.html`. It opens in any modern browser (Chrome, Safari, Firef
 index.html               the dashboard
 mystery.html             Komorebi Daily Case, the logic mystery (see below)
 sudoku.html              Komorebi Sudoku, a new puzzle every day (see below)
+wordsearch.html          Komorebi Wordsearch, Under the Sea (see below)
 investment.html          Investment Learning, the landing page for the fifth sidebar tab
 css/styles.css           all dashboard styling, including the responsive rules at the bottom
 css/mystery.css          styling for the Daily Case page
 css/sudoku.css           styling for the Sudoku page
+css/wordsearch.css       styling for the Wordsearch page
 js/config.js             PUZZLE_DESTINATIONS: the four puzzle links
 js/daily-edit-data.js    DAILY_EDIT_EDITION: the newspaper content
 js/app.js                calendar, checklist, puzzles, newspaper and notes logic
 js/mystery/              the Daily Case: settings, engine, case files and page logic
 js/sudoku/puzzles.js     Sudoku settings, edition dates and the daily puzzle source
 js/sudoku/app.js         the Sudoku page: board, keypad, notes, undo, saving
+js/wordsearch/themes.js  Wordsearch settings, themes (word lists) and the bundled board
+js/wordsearch/generator.js  builds and checks Wordsearch boards (no drawing)
+js/wordsearch/app.js     the Wordsearch page: grid, selection, word bank, saving
 tests/mystery-tests.html checks every Daily Case (open it in a browser)
 tests/sudoku-tests.html  checks the Sudoku boards and edition dates
+tests/wordsearch-tests.html checks the Wordsearch themes and 500 new boards
 assets/img/              watercolor illustrations, one PNG per piece of art
 assets/img/mystery/      the Daily Case artwork
 assets/img/sudoku/       the Sudoku page border artwork
+assets/img/wordsearch/   the Wordsearch page border artwork
 ```
 
 ## Sidebar tabs
@@ -51,7 +58,7 @@ To add or rename a tab, copy one `<li>` in that list. Each icon is a 64px image 
 
 ## After changing CSS or JS
 
-Every stylesheet and script link ends in a version, such as `css/styles.css?v=20261206b`. Browsers keep old copies of these files, so after you change one, update the version in `index.html`, `mystery.html` and `investment.html` (any new value works, such as today's date). Otherwise visitors may still see the old styling.
+Every stylesheet and script link ends in a version, such as `css/styles.css?v=20261206c`. Browsers keep old copies of these files, so after you change one, update the version in `index.html`, `mystery.html`, `investment.html`, `sudoku.html` and `wordsearch.html` (any new value works, such as today's date). Otherwise visitors may still see the old styling.
 
 ## Fitting one screen on a laptop
 
@@ -84,11 +91,11 @@ window.PUZZLE_DESTINATIONS = {
   murdle:     { label: "Murdle",     url: "mystery.html", newTab: false },
   sudoku:     { label: "Sudoku",     url: "sudoku.html", newTab: false },
   strands:    { label: "Strands",    url: "https://www.nytimes.com/games/strands" },
-  wordsearch: { label: "Wordsearch", url: "https://thewordsearch.com/" }
+  wordsearch: { label: "Wordsearch", url: "wordsearch.html", newTab: false }
 };
 ```
 
-Links open in a new tab, except those with `newTab: false`. The Murdle tile opens Komorebi Daily Case and the Sudoku tile opens Komorebi Sudoku, both in the same tab. The Murdle page links to the official Murdle site. If you leave a `url` empty, that tile is disabled.
+Links open in a new tab, except those with `newTab: false`. The Murdle tile opens Komorebi Daily Case, the Sudoku tile opens Komorebi Sudoku and the Wordsearch tile opens Komorebi Wordsearch, all in the same tab. The Murdle page links to the official Murdle site. If you leave a `url` empty, that tile is disabled.
 
 ## Komorebi Sudoku
 
@@ -111,6 +118,35 @@ Every board is checked before it's shown: 81 cells, no repeated digit, exactly o
 **Saving.** Progress is saved in this browser under `komorebi.sudoku.v1`, one record per puzzle (for example `v1:2026-12-06`): the numbers, notes, whether it's solved, and the undo history. A new day starts with a fresh board, and earlier days keep their progress.
 
 **Artwork.** The border is six transparent pieces in `assets/img/sudoku/`, cut from the Sudoku mockup with the board, keypad and lettering areas erased: `wisteria-chime.png`, `wisteria-top.png`, `blossom-right.png`, `morning-glory.png`, `petals-base.png` and `shell-starfish.png`. `cat-branch.png` is the cat on its blossom branch in the title bar. The pieces sit in a decorative layer behind the page and share one scale (`--u` in `css/sudoku.css`), set from the window height on desktop and fixed on phones. At 1366 × 768 and 1280 × 720 the whole page fits without scrolling. On phones, the keypad and tools move under the board and the page scrolls.
+
+## Komorebi Wordsearch
+
+`wordsearch.html` is a word search on a 14 × 14 grid. Open it from the Wordsearch tile on the dashboard, or directly. "← Dashboard" goes back. All links are relative, so it works at `/ashie/` on GitHub Pages and from a local folder.
+
+**Playing.** Words run horizontally, vertically or diagonally, forwards or backwards. To mark one:
+
+- **Drag** from its first or last letter to the other end. The line snaps to the nearest straight or 45° direction and shows in pale blush with a rose edge until you let go.
+- **Tap** one end, then the other. Tap the first letter again, press Esc or use "Cancel selection" to start over. With a mouse, the line follows the pointer after the first click.
+- **Keyboard:** the grid is one Tab stop. The arrow keys move (Home and End go to the start or end of a row, Page Up and Page Down to the top or bottom). Press Enter or Space on the first letter, move to the last and press Enter or Space again. Esc cancels. Screen readers hear each letter with its row and column.
+
+A found word gets a watercolour wash behind its letters and is struck through in the Word Bank, and the counter goes up. Washes can cross, and the letters stay on top. A wrong line or a word already found clears the selection, and a short message says why. At 20 / 20 the counter becomes "All 20 found", and the finished grid stays on screen.
+
+**New puzzle** builds a different board from the same theme. If you've found some words and haven't finished, it asks first. Once a board is finished, it builds the next one straight away.
+
+**Saving.** The board and the words found are saved in this browser under `komorebi.wordsearch.v1`, separate from Sudoku and the Daily Case. Reloading picks up the same board, with the highlights redrawn from the saved paths.
+
+**Themes and word lists** live in `js/wordsearch/themes.js`. Each theme has a title, a board size and a word list. Words are matched as the letters A–Z, so case and spaces don't matter, and the Word Bank lists them alphabetically. Before building, the page checks that the words are unique, have at least 3 letters, fit the board and don't sit inside one another (CLAM inside CLAMSHELL could never have a single path). To add a theme, add an entry and set `theme` to its key. The bank shows the words in two columns, so 20 words make two columns of ten.
+
+**How boards are built** (`js/wordsearch/generator.js`, which only builds and checks; `app.js` draws):
+
+1. The longest words go first. For each word it lists every straight path that fits, in all eight directions, where any letters already on the board agree. It picks from the direction used least so far, at random, and sometimes prefers a path that crosses another word.
+2. If a word has nowhere to go, it starts the board again, up to 80 times.
+3. The empty squares are filled with random letters. It then scans the whole board in all eight directions. If a word turns up a second time by chance, it changes the stray letters causing it. A word and its reverse on the same squares count as one.
+4. The finished puzzle is saved as data: an ID (theme and seed, such as `under-the-sea:k3x9q1`), the theme, the grid, and each word's path as `[first row, first column, last row, last column]`, counting from 0. It is checked again before it's used: each path spells its word, and each word appears exactly once.
+
+The same theme and seed always build the same board. If no board can be built, the page uses the finished board bundled in `themes.js` (`WORDSEARCH_FALLBACKS`), which is checked the same way. `tests/wordsearch-tests.html` checks the themes, the bundled board and 500 new boards. Each board takes a few milliseconds.
+
+**Artwork.** The border is seven transparent pieces in `assets/img/wordsearch/`, cut from the Wordsearch mockup with its grid and lettering erased: `top.png` (wisteria along the top), `left.png` (hanging wisteria and the jellyfish), `coral.png`, `trail.png` (foliage along the bottom), `koi.png`, `grass.png` and `shore.png` (the starfish and pearl shell among sea grass). The cat in the title bar reuses `assets/img/sudoku/cat-branch.png`. The pieces share one scale (`--u` in `css/wordsearch.css`), as on the Sudoku page, and sit behind the page with `pointer-events: none`. The grid is sized from the window's height and width. At 1366 × 768 and 1280 × 720 the whole frame fits without scrolling, with the grid at about 500px and 456px. On phones, the Word Bank moves under the grid in two columns, the artwork is about a third of its size, and the page scrolls.
 
 ## Komorebi Daily Case
 

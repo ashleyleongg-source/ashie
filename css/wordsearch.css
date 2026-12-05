@@ -1,0 +1,286 @@
+/* =====================================================================
+   Komorebi Wordsearch (wordsearch.html)
+   Builds on css/styles.css (colours, fonts, grain, focus rings).
+   Composition follows "Wordsearch Mockup.png" (1536 × 1024): oat-milk paper
+   in a thin rounded double frame, a blush title bar with the cat asleep on
+   its blossom branch, wisteria along the upper left, the rose jellyfish in
+   the left margin, coral in the lower-left corner, two koi at the upper
+   right and the starfish and pearl shell among sea grass at the lower right.
+   The letter grid sits left of centre with the Word Bank to its right.
+
+   The border artwork (assets/img/wordsearch/) was cut from the mockup in
+   seven pieces that overlap a little and fade into each other. They all scale by one unit, --u = one mockup pixel, so the
+   pieces keep their proportions to each other: --u follows the window
+   height on desktop and is fixed on phones.
+   ===================================================================== */
+
+.ws-page {
+  --w-paper: #fdeed5;               /* the mockup's paper; the art was cut against it */
+  --w-ink: #3d271c;                 /* letters */
+  --w-thin: #dccab6;                /* lines between letters */
+  --w-frame: #6d4c39;               /* the grid's outer line */
+  --w-cell: rgba(255, 251, 243, .95);
+  --u: min(calc((100dvh - 46px) / 960), calc(100vw / 1536));
+  display: flow-root;               /* keeps the window's margin inside the page */
+  color: var(--ink);
+  background: var(--w-paper) var(--grain);
+}
+
+/* ---------- Window ---------- */
+.w-window {
+  position: relative;
+  max-width: 1536px;
+  margin: 6px auto;
+  border: 1px solid var(--taupe);
+  border-radius: 14px;
+  box-shadow: 0 0 0 3px var(--w-paper), 0 0 0 4px rgba(150, 120, 98, .55), 0 6px 22px rgba(110, 80, 60, .06);
+  background:
+    var(--grain),
+    radial-gradient(ellipse 70% 60% at 45% 50%, rgba(255, 250, 240, .6), rgba(255, 250, 240, 0) 75%),
+    var(--w-paper);
+  overflow: hidden;
+}
+.w-titlebar {
+  position: relative; z-index: 3;
+  display: flex; align-items: center;
+  height: 38px; padding: 0 12px 0 22px;
+  background: var(--grain), linear-gradient(#fae3de, #f6d9d3);
+  border-bottom: 1px solid var(--taupe);
+  border-radius: 13px 13px 0 0;
+}
+.w-titlebar__name { font-family: var(--serif-display); font-style: italic; font-weight: 500; font-size: 1.45rem; line-height: 1; color: #3f2c22; }
+/* the cat lies on its branch across the bottom edge of the bar */
+.w-titlebar__cat { position: absolute; right: 176px; top: -1px; width: 214px; height: auto; pointer-events: none; }
+
+.w-body { position: relative; isolation: isolate; min-height: calc(100dvh - 12px - 41px); }   /* margins, title bar and frame */
+
+/* ---------- Artwork layer ---------- */
+.w-art { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.w-art img { position: absolute; display: block; height: auto; max-width: none; user-select: none; pointer-events: none; }
+.w-art__top { left: 0; top: 0; width: calc(1198 * var(--u)); }
+.w-art__left { left: 0; top: calc(111 * var(--u)); width: calc(288 * var(--u)); }
+.w-art__coral { left: 0; bottom: 0; width: calc(328 * var(--u)); }
+.w-art__trail { left: calc(288 * var(--u)); bottom: 0; width: calc(785 * var(--u)); }
+.w-art__koi { right: calc(19 * var(--u)); top: calc(63 * var(--u)); width: calc(360 * var(--u)); }
+.w-art__grass { right: 0; top: calc(331 * var(--u)); width: calc(107 * var(--u)); }
+.w-art__shore { right: 0; bottom: 0; width: calc(469 * var(--u)); }
+
+/* ---------- Dashboard link ---------- */
+.w-back {
+  position: absolute; z-index: 2; top: 12px; right: 18px;
+  padding: .28rem .9rem; font-size: 1rem; color: var(--w-ink); text-decoration: none;
+  background: rgba(255, 250, 242, .9); border: 1px solid #8f735f; border-radius: 6px;
+}
+.w-back:hover { background: var(--blush-soft); }
+
+/* ---------- Main: heading over the grid, Word Bank beside it ---------- */
+.w-main {
+  /* square, sized by the height left under the heading and above the bottom
+     artwork, and by the width left beside the left artwork and the bank */
+  --bank: clamp(300px, 25vw, 380px);
+  --gap: clamp(40px, 6vw, 92px);
+  --board: clamp(280px, min(calc(100dvh - 53px - 150px - 118 * var(--u)), calc(100vw - 12px - 290 * var(--u) - var(--bank) - var(--gap) - 110 * var(--u))), 640px);
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--board) var(--bank);
+  grid-template-rows: auto var(--board);   /* the bank can never make the page taller than the grid */
+  column-gap: var(--gap);
+  width: fit-content;
+  margin: 0 0 0 calc(290 * var(--u));
+  padding: 16px 0 calc(118 * var(--u));
+}
+
+.w-head { position: relative; isolation: isolate; grid-column: 1 / -1; justify-self: start; margin-bottom: 14px; }
+/* a soft ivory wash keeps the hanging wisteria from crowding the heading */
+.w-head::before {
+  content: ""; position: absolute; z-index: -1; inset: -14px -40px -8px -30px;
+  background: radial-gradient(closest-side, rgba(254, 241, 220, .9) 60%, rgba(254, 241, 220, 0));
+}
+.w-title { margin: 0; font-family: var(--serif-display); font-weight: 700; font-size: 2.7rem; line-height: 1; color: var(--w-ink); letter-spacing: .005em; }
+.w-divider {
+  display: block; position: relative; width: 250px; height: 1px; margin: 9px 0 7px;
+  background: rgba(120, 92, 72, .55);
+}
+.w-divider::after {
+  content: ""; position: absolute; left: 50%; top: -3px; width: 6px; height: 6px; transform: translateX(-50%) rotate(45deg);
+  background: #b79a7c;
+}
+.w-theme { margin: 0; font-family: var(--serif-display); font-style: italic; font-weight: 500; font-size: 1.55rem; line-height: 1.15; color: #3f2c22; }
+.w-rules { margin: 3px 0 0; font-style: italic; font-size: .98rem; line-height: 1.4; color: #3f2c22; }
+
+/* ---------- Letter grid ---------- */
+.w-boardwrap {
+  position: relative; grid-column: 1; grid-row: 2;
+  width: var(--board); height: var(--board);
+  border: 2px solid var(--w-frame); border-radius: 3px;
+  background: var(--w-cell);
+  box-shadow: 0 2px 10px rgba(110, 80, 60, .06);
+}
+.w-marks { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: multiply; pointer-events: none; overflow: visible; }
+.w-board {
+  --cell: calc((var(--board) - 4px) / var(--n, 14));
+  position: absolute; inset: 0;
+  display: grid; grid-template-rows: repeat(var(--n, 14), 1fr);
+  touch-action: none;                /* a drag on the grid selects letters instead of scrolling */
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.w-row { display: grid; grid-template-columns: repeat(var(--n, 14), 1fr); }
+.w-cell {
+  display: flex; align-items: center; justify-content: center;
+  min-width: 0; min-height: 0;
+  border-right: 1px solid var(--w-thin); border-bottom: 1px solid var(--w-thin);
+  font-family: var(--serif); font-weight: 500; font-size: calc(var(--cell) * .52); line-height: 1; color: var(--w-ink);
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+.w-cell:last-child { border-right: 0; }
+.w-row:last-child .w-cell { border-bottom: 0; }
+.w-cell:focus-visible { box-shadow: inset 0 0 0 2px var(--focus); border-radius: 3px; }
+.w-board.is-done .w-cell { cursor: default; }
+.w-board.is-done .w-cell:not(.is-found) { color: #9a877a; }   /* the found words stand out on a finished board */
+
+/* found words: soft watercolour washes, slightly uneven, deepening where they cross */
+.w-mark { fill: none; stroke-width: .74; stroke-linecap: round; opacity: .66; filter: url(#w-wash); }
+/* the word being chosen: pale blush with a fine rose edge, so it reads apart from found words */
+.w-sel__edge { fill: none; stroke: #c98a82; stroke-width: .80; stroke-linecap: round; }
+.w-sel__fill { fill: none; stroke: #fbe1dc; stroke-width: .70; stroke-linecap: round; }
+.w-sel__dot { fill: #fbe1dc; stroke: #c98a82; stroke-width: .05; }
+
+/* ---------- Word Bank ---------- */
+.w-bank {
+  grid-column: 2; grid-row: 2; align-self: start;
+  position: relative; isolation: isolate;
+  display: flex; flex-direction: column; align-items: center;
+  padding-top: calc(var(--board) * .03);
+}
+/* a soft ivory wash keeps the edge artwork from showing behind the words on narrower windows */
+.w-bank::before {
+  content: ""; position: absolute; z-index: -1; inset: -16px -34px -10px;
+  background: radial-gradient(closest-side, rgba(254, 240, 218, .96) 72%, rgba(254, 240, 218, 0));
+}
+.w-bank__title {
+  display: flex; align-items: center; gap: .6rem; margin: 0;
+  font-family: var(--serif-display); font-style: italic; font-weight: 500; font-size: 2rem; line-height: 1; color: var(--w-ink);
+}
+.w-bank__title img { width: 44px; height: auto; opacity: .9; transform: scaleX(-1); }
+.w-bank__title img.w-flip { transform: none; }
+.w-count { margin: 6px 0 0; font-size: .82rem; letter-spacing: .04em; color: var(--ink-soft); }
+.w-count[hidden] { display: none; }
+.w-words {
+  --rows: 10;
+  display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rows), auto); grid-template-columns: auto auto;
+  column-gap: clamp(30px, 3.4vw, 56px);
+  margin: calc(var(--board) * .03) 0 0; padding: 0; list-style: none;
+  /* the fine rule between the two columns */
+  background: linear-gradient(rgba(120, 92, 72, .45), rgba(120, 92, 72, .45)) center / 1px 100% no-repeat;
+}
+.w-words li { position: relative; padding: 0 2px; }
+.w-words li:nth-child(-n + 10) { margin-right: 6px; }
+.w-word {
+  position: relative; display: inline-block;
+  font-family: var(--serif); font-size: clamp(.92rem, calc(var(--board) * .038), 1.3rem); line-height: 1.56; letter-spacing: .05em; color: var(--w-ink);
+}
+/* found: struck through with a blush watercolour line */
+.w-words li.is-found .w-word { color: #9c8576; }
+.w-words li.is-found .w-word::after {
+  content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: 2px;
+  background: linear-gradient(90deg, rgba(225, 140, 132, .55), #e38e86 20%, #e7958d 80%, rgba(225, 140, 132, .5));
+  border-radius: 2px; transform: rotate(-1.5deg);
+}
+
+.w-done {
+  margin: 4px 0 -2px; padding: .12rem .85rem; font-size: .84rem; text-align: center;
+  color: #3f6233; background: rgba(229, 238, 219, .9); border: 1px solid #b7c9a3; border-radius: 999px;
+}
+.w-done[hidden] { display: none; }
+
+.w-new {
+  display: inline-flex; align-items: center; gap: .6rem;
+  margin-top: calc(var(--board) * .045); padding: .5rem 1.6rem .5rem 1.2rem;
+  font: inherit; font-size: 1.05rem; color: var(--w-ink);
+  background: rgba(255, 250, 242, .92); border: 1px solid #8f735f; border-radius: 10px; cursor: pointer;
+  box-shadow: inset 0 -2px 0 rgba(143, 115, 95, .1);
+}
+.w-new svg { width: 24px; height: 24px; }
+.w-new:hover { background: var(--blush-soft); }
+.w-new[hidden] { display: none; }
+
+.w-confirm {
+  margin-top: calc(var(--board) * .035); max-width: 300px; padding: .55rem .8rem .6rem;
+  font-size: .88rem; line-height: 1.35; text-align: center;
+  background: rgba(255, 250, 242, .97); border: 1px solid var(--blush-deep); border-radius: 8px;
+}
+.w-confirm[hidden] { display: none; }
+.w-confirm p { margin: 0 0 .45rem; }
+.w-confirm__btns { display: flex; justify-content: center; gap: .5rem; }
+.w-confirm button { padding: .25rem .8rem; font: inherit; font-size: .86rem; border-radius: 5px; cursor: pointer; }
+.w-confirm__yes { color: #fff8f2; background: #a85a52; border: 1px solid #a85a52; }
+.w-confirm__yes:hover { background: #954b44; }
+.w-confirm__no { color: var(--w-ink); background: #fffaf1; border: 1px solid #8f735f; }
+.w-confirm__no:hover { background: var(--blush-soft); }
+
+/* feedback hangs under the button, out of the flow, so it never moves the bank */
+.w-feedback { position: absolute; top: 100%; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; margin-top: 8px; }
+.w-status { margin: 0; max-width: 300px; font-size: .86rem; line-height: 1.3; text-align: center; color: var(--ink-soft); }
+.w-status.is-good { color: #3f6233; }
+.w-status.is-bad { color: #8e4841; }
+.w-status.is-quiet { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* read out, not shown */
+.w-cancel {
+  margin-top: 2px; padding: .1rem .35rem; font: inherit; font-size: .82rem; color: var(--ink-soft);
+  background: none; border: 0; cursor: pointer;
+  text-decoration: underline; text-decoration-color: rgba(111, 94, 81, .35); text-underline-offset: 3px;
+}
+.w-cancel:hover { color: var(--w-ink); }
+.w-cancel[hidden] { display: none; }
+.w-noscript { text-align: center; padding: 2rem; }
+
+/* ---------- Short desktop windows (laptops): slimmer chrome ---------- */
+@media (min-width: 900px) and (max-height: 1000px) {
+  .w-titlebar { height: 34px; }
+  .w-titlebar__name { font-size: 1.3rem; }
+  .w-titlebar__cat { width: 200px; top: -4px; right: 160px; }
+  .w-back { top: 8px; font-size: .92rem; padding: .2rem .75rem; }
+  .w-body { min-height: calc(100dvh - 12px - 37px); }
+  .w-main {
+    --board: clamp(280px, min(calc(100dvh - 49px - 136px - 112 * var(--u)), calc(100vw - 12px - 290 * var(--u) - var(--bank) - var(--gap) - 110 * var(--u))), 640px);
+    padding: 10px 0 calc(112 * var(--u));
+  }
+  .w-head { margin-bottom: 10px; }
+  .w-title { font-size: 2.4rem; }
+  .w-divider { margin: 6px 0 5px; }
+  .w-theme { font-size: 1.4rem; }
+  .w-rules { margin-top: 1px; font-size: .92rem; }
+  .w-bank__title { font-size: 1.8rem; }
+}
+
+/* ---------- Narrow windows and phones: the bank under the grid ---------- */
+@media (max-width: 899px) {
+  .ws-page { --u: .34px; }          /* the border artwork at about a third of its size */
+  .w-window { margin: 0; border-radius: 0; border-left: 0; border-right: 0; box-shadow: none; }
+  .w-titlebar { border-radius: 0; padding-left: 14px; }
+  .w-titlebar__cat { right: 104px; width: 150px; }
+  .w-body { min-height: 0; }
+  .w-back { top: 10px; right: 12px; font-size: .9rem; }
+  .w-main {
+    --board: min(calc(100vw - 20px), 560px);
+    --gap: 0px;
+    grid-template-columns: var(--board);
+    width: auto; max-width: var(--board);
+    margin: 0 auto;
+    padding: 58px 0 calc(290 * var(--u) + 60px);   /* room for the feedback under New puzzle */
+  }
+  .w-head { text-align: center; }
+  .w-title { font-size: 2.3rem; }
+  .w-divider { margin-left: auto; margin-right: auto; width: 190px; }
+  .w-theme { font-size: 1.35rem; }
+  .w-rules { font-size: .92rem; }
+  .w-bank { grid-column: 1; grid-row: 3; margin-top: 18px; padding-top: 0; }
+  .w-bank::before { inset: -10px -6px; }
+  .w-bank__title { font-size: 1.6rem; }
+  .w-word { font-size: 1rem; line-height: 1.6; }
+  .w-new { margin-top: 14px; }
+}
+@media (max-width: 360px) {
+  .w-words { column-gap: 22px; }
+  .w-word { font-size: .92rem; letter-spacing: .03em; }
+}

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wordsearch · Komorebi</title>
+  <meta name="description" content="Komorebi Wordsearch: find the hidden words, under the sea.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=20261206c">
+  <link rel="stylesheet" href="css/wordsearch.css?v=20261206c">
+</head>
+<body class="ws-page">
+  <a class="skip-link" href="#board">Skip to the puzzle</a>
+
+  <div class="w-window">
+    <!-- Title bar: wordmark and the cat asleep on a blossom branch -->
+    <header class="w-titlebar">
+      <span class="w-titlebar__name">Komorebi</span>
+      <img class="w-titlebar__cat" src="assets/img/sudoku/cat-branch.png" alt="" aria-hidden="true" width="260" height="84">
+    </header>
+
+    <div class="w-body">
+      <!-- Watercolour border: decorative layers behind everything (assets/img/wordsearch/) -->
+      <div class="w-art" aria-hidden="true">
+        <img class="w-art__top" src="assets/img/wordsearch/top.png" alt="">
+        <img class="w-art__left" src="assets/img/wordsearch/left.png" alt="">
+        <img class="w-art__coral" src="assets/img/wordsearch/coral.png" alt="">
+        <img class="w-art__trail" src="assets/img/wordsearch/trail.png" alt="">
+        <img class="w-art__koi" src="assets/img/wordsearch/koi.png" alt="">
+        <img class="w-art__grass" src="assets/img/wordsearch/grass.png" alt="">
+        <img class="w-art__shore" src="assets/img/wordsearch/shore.png" alt="">
+      </div>
+
+      <a class="w-back" href="index.html#puzzles">← Dashboard</a>
+
+      <main class="w-main">
+        <header class="w-head">
+          <h1 class="w-title">Wordsearch</h1>
+          <span class="w-divider" aria-hidden="true"></span>
+          <p class="w-theme" id="theme-title">Under the Sea</p>
+          <p class="w-rules">Find the hidden words horizontally, vertically, or diagonally, forwards or backwards.</p>
+        </header>
+
+        <div class="w-boardwrap" id="boardwrap">
+          <!-- highlights sit under the letters; drawn in board units, so they follow any resize -->
+          <svg class="w-marks" id="marks" aria-hidden="true" focusable="false"></svg>
+          <div class="w-board" id="board" role="grid" aria-label="Letter grid" aria-describedby="board-help"></div>
+        </div>
+        <p class="visually-hidden" id="board-help">Arrow keys move between letters. Press Enter or Space on the first letter of a word, move to its last letter and press Enter or Space again. Escape cancels.</p>
+
+        <section class="w-bank" aria-labelledby="bank-title">
+          <h2 class="w-bank__title" id="bank-title">
+            <img src="assets/img/sprig-horizontal.png" alt="" aria-hidden="true">
+            <span>Word Bank</span>
+            <img class="w-flip" src="assets/img/sprig-horizontal.png" alt="" aria-hidden="true">
+          </h2>
+          <p class="w-count" id="count">0 / 20 found</p>
+          <p class="w-done" id="done" hidden>All 20 found · the sea is clear!</p>
+          <ul class="w-words" id="words"></ul>
+
+          <button type="button" class="w-new" id="btn-new">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 8.5A8 8 0 005.2 7.6M4.5 15.5a8 8 0 0014.3.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M5 3.8v4.1h4.1M19 20.2v-4.1h-4.1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>New puzzle</span>
+          </button>
+
+          <div class="w-confirm" id="confirm" role="group" aria-labelledby="confirm-text" hidden>
+            <p id="confirm-text">Start a new board? The words found on this one will be cleared.</p>
+            <div class="w-confirm__btns">
+              <button type="button" class="w-confirm__yes" id="confirm-yes">New board</button>
+              <button type="button" class="w-confirm__no" id="confirm-no">Keep playing</button>
+            </div>
+          </div>
+
+          <div class="w-feedback">
+            <p class="w-status" id="status" role="status" aria-live="polite"></p>
+            <button type="button" class="w-cancel" id="btn-cancel" hidden>Cancel selection</button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <noscript><p class="w-noscript">The Wordsearch needs JavaScript to run.</p></noscript>
+
+  <script src="js/wordsearch/themes.js?v=20261206c"></script>
+  <script src="js/wordsearch/generator.js?v=20261206c"></script>
+  <script src="js/wordsearch/app.js?v=20261206c"></script>
+</body>
+</html>
