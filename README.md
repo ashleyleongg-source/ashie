@@ -17,11 +17,13 @@ index.html               the dashboard
 mystery.html             Komorebi Daily Case, the logic mystery (see below)
 sudoku.html              Komorebi Sudoku, a new puzzle every day (see below)
 wordsearch.html          Komorebi Wordsearch, Under the Sea (see below)
+strands.html             Komorebi Strands, a new themed board every day (see below)
 investment.html          Investment Learning, the landing page for the fifth sidebar tab
 css/styles.css           all dashboard styling, including the responsive rules at the bottom
 css/mystery.css          styling for the Daily Case page
 css/sudoku.css           styling for the Sudoku page
 css/wordsearch.css       styling for the Wordsearch page
+css/strands.css          styling for the Strands page
 js/config.js             PUZZLE_DESTINATIONS: the four puzzle links
 js/daily-edit-data.js    DAILY_EDIT_EDITION: the newspaper content
 js/app.js                calendar, checklist, puzzles, newspaper and notes logic
@@ -31,13 +33,21 @@ js/sudoku/app.js         the Sudoku page: board, keypad, notes, undo, saving
 js/wordsearch/themes.js  Wordsearch settings, themes (word lists) and the bundled board
 js/wordsearch/generator.js  builds and checks Wordsearch boards (no drawing)
 js/wordsearch/app.js     the Wordsearch page: grid, selection, word bank, saving
+js/strands/puzzle.js     Strands settings, Singapore dates and the board checks
+js/strands/editions.js   the dated Strands editions (generated; don't edit by hand)
+js/strands/app.js        the Strands page: board, paths, hint, saving
+tools/strands-source.js  the Strands word lists, one entry per day
+tools/build-strands.js   lays the word lists out on boards and writes editions.js
+tools/check-strands.js   checks every Strands edition
 tests/mystery-tests.html checks every Daily Case (open it in a browser)
 tests/sudoku-tests.html  checks the Sudoku boards and edition dates
 tests/wordsearch-tests.html checks the Wordsearch themes and 500 new boards
+tests/strands-tests.html checks the Strands editions and the Singapore midnight
 assets/img/              watercolor illustrations, one PNG per piece of art
 assets/img/mystery/      the Daily Case artwork
 assets/img/sudoku/       the Sudoku page border artwork
 assets/img/wordsearch/   the Wordsearch page border artwork
+assets/img/strands/     the Strands page border artwork and the Hint lantern
 ```
 
 ## Sidebar tabs
@@ -58,7 +68,7 @@ To add or rename a tab, copy one `<li>` in that list. Each icon is a 64px image 
 
 ## After changing CSS or JS
 
-Every stylesheet and script link ends in a version, such as `css/styles.css?v=20261206c`. Browsers keep old copies of these files, so after you change one, update the version in `index.html`, `mystery.html`, `investment.html`, `sudoku.html` and `wordsearch.html` (any new value works, such as today's date). Otherwise visitors may still see the old styling.
+Every stylesheet and script link ends in a version, such as `css/styles.css?v=20261206d`. Browsers keep old copies of these files, so after you change one, update the version in `index.html`, `mystery.html`, `investment.html`, `sudoku.html`, `wordsearch.html` and `strands.html` (any new value works, such as today's date). Otherwise visitors may still see the old styling.
 
 ## Fitting one screen on a laptop
 
@@ -90,12 +100,12 @@ Open `js/config.js` and edit the URLs:
 window.PUZZLE_DESTINATIONS = {
   murdle:     { label: "Murdle",     url: "mystery.html", newTab: false },
   sudoku:     { label: "Sudoku",     url: "sudoku.html", newTab: false },
-  strands:    { label: "Strands",    url: "https://www.nytimes.com/games/strands" },
+  strands:    { label: "Strands",    url: "strands.html", newTab: false },
   wordsearch: { label: "Wordsearch", url: "wordsearch.html", newTab: false }
 };
 ```
 
-Links open in a new tab, except those with `newTab: false`. The Murdle tile opens Komorebi Daily Case, the Sudoku tile opens Komorebi Sudoku and the Wordsearch tile opens Komorebi Wordsearch, all in the same tab. The Murdle page links to the official Murdle site. If you leave a `url` empty, that tile is disabled.
+Links open in a new tab, except those with `newTab: false`. The Murdle tile opens Komorebi Daily Case, the Sudoku tile opens Komorebi Sudoku, the Strands tile opens Komorebi Strands and the Wordsearch tile opens Komorebi Wordsearch, all in the same tab. The Murdle page links to the official Murdle site. If you leave a `url` empty, that tile is disabled.
 
 ## Komorebi Sudoku
 
@@ -147,6 +157,44 @@ A found word gets a watercolour wash behind its letters and is struck through in
 The same theme and seed always build the same board. If no board can be built, the page uses the finished board bundled in `themes.js` (`WORDSEARCH_FALLBACKS`), which is checked the same way. `tests/wordsearch-tests.html` checks the themes, the bundled board and 500 new boards. Each board takes a few milliseconds.
 
 **Artwork.** The border is seven transparent pieces in `assets/img/wordsearch/`, cut from the Wordsearch mockup with its grid and lettering erased: `top.png` (wisteria along the top), `left.png` (hanging wisteria and the jellyfish), `coral.png`, `trail.png` (foliage along the bottom), `koi.png`, `grass.png` and `shore.png` (the starfish and pearl shell among sea grass). The cat in the title bar reuses `assets/img/sudoku/cat-branch.png`. The pieces share one scale (`--u` in `css/wordsearch.css`), as on the Sudoku page, and sit behind the page with `pointer-events: none`. The grid is sized from the window's height and width. At 1366 × 768 and 1280 × 720 the whole frame fits without scrolling, with the grid at about 500px and 456px. On phones, the Word Bank moves under the grid in two columns, the artwork is about a third of its size, and the page scrolls.
+
+## Komorebi Strands
+
+`strands.html` is a themed word puzzle on a 6 × 8 board, with a new edition every day. Open it from the Strands tile on the dashboard, or directly. "← Dashboard" goes back. All links are relative, so it works at `/ashie/` on GitHub Pages and from a local folder. The puzzles are original.
+
+**Playing.** Every letter belongs to exactly one word, and the words fill the whole board. Connect neighbouring letters (up, down, sideways or diagonally) to spell a theme word:
+
+- **Drag** across the letters, then let go to submit. Drag back onto the previous letter to undo it.
+- **Tap** letters one by one, then press **Submit**. Tap the previous letter (or the last one) to take it back. Tapping a letter that isn't next to the last one starts a new word. **Clear** empties the selection.
+- **Keyboard:** the board is one Tab stop. The arrow keys move, Space adds a letter (or takes back the previous one), Enter submits and Esc clears.
+
+A path can't use a letter twice, and found letters can't be used again. The letters you've picked show under the progress as text. A found word turns sage. The **featured word** sums up the theme and runs from one edge of the board to the opposite edge; it turns honey gold and is marked "featured" in the list. A word that isn't in the puzzle, a word already found, or a word shorter than 4 letters leaves the count unchanged, and a short message says why. Messages are read out to screen readers. When every word is found, the board stays on screen with a short "Solved" note.
+
+**Hint** outlines the letters of one unfound word with dots, so you still have to trace it. The outline stays, even after a reload, until you find that word.
+
+**Saving.** Progress is saved in this browser under `komorebi.strands.v1`, separate from the other games, with one record per edition: the words found, the hint and whether it's finished. Reloading redraws the paths.
+
+**Dates.** Each edition belongs to a day in Singapore (`Asia/Singapore`, via `Intl`), whatever the computer's time zone. A new edition starts at midnight Singapore time. If midnight passes while you're playing, a note offers "Open today's puzzle" and your board stays as it is. If no edition is scheduled for today, the page says so and shows the latest earlier one, with its real date. `strands.html?date=2026-12-05` opens an earlier edition.
+
+**Editions** live in `js/strands/editions.js`, which is generated. Each has an `id` (`strands-` and the date), the `date`, the `title`, the `clue`, the 8 rows of letters (`grid`) and its `paths`: each word, its squares in order as `[row, column]` counting from 0, and `featured: true` on exactly one. The pack runs from 2026-12-05 to **2027-01-04**.
+
+**Adding editions** (do this before the pack runs out):
+
+1. Add entries to `tools/strands-source.js`, one per day, continuing from the last date. Each has a `title`, a `clue`, the `featured` word and the theme `words`. The letters must add up to exactly 48. The featured word needs at least 6 letters (it can then run left to right) or 8 (top to bottom).
+2. Build the boards from the project folder (this takes a few minutes):
+   ```
+   osascript -l JavaScript tools/build-strands.js > js/strands/editions.js
+   ```
+   (Or `node tools/build-strands.js > js/strands/editions.js`.) Each day's board is laid out from a fixed seed, so rebuilding gives the same boards. If a day can't be laid out, the build stops and names it: change a word or add `salt: "2"` to that entry to try another layout.
+3. Check the pack:
+   ```
+   osascript -l JavaScript tools/check-strands.js
+   ```
+   It checks the size of each grid, unique dates in order, squares on the board, neighbouring steps, that each path spells its word, exactly one featured path touching two opposite edges, all 48 squares used once with no overlap, and no crossing diagonals. It warns when fewer than 7 days are left. The last line is "OK". `tests/strands-tests.html` runs the same checks in a browser, plus the Singapore midnight.
+
+**Alternate routes.** A word with repeated letters can sometimes be traced over its own squares in a different order. Those orders are listed in the path's `alt` and accepted. The checker also searches each grid for every route that spells a word over any other squares, and fails if it finds one, so no word can be found in a way that would block another. Review any edition you hand-edit by running the checker.
+
+**Artwork.** The border is six transparent pieces in `assets/img/strands/`, cut from the Strands mockup: `top.png` (wisteria along the top), `left.png` (hanging wisteria), `blossom.png` (the branch at the upper right), `bridge.png` (the bridge and stone lantern), `pond.png` (the koi pond along the bottom) and `iris.png` (irises and reeds). `lantern.png` is the Hint button's lantern. The cat in the title bar reuses `assets/img/sudoku/cat-branch.png`. The pieces share one scale (`--u` in `css/strands.css`), sit behind the page with `pointer-events: none` and stay clear of the board and controls. The board is sized from the window. At 1366 × 768 and 1280 × 720 everything fits without scrolling. On phones, the clue moves above the board, the progress and Hint go below it, all six columns stay, and the page scrolls.
 
 ## Komorebi Daily Case
 

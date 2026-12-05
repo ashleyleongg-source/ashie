@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Komorebi Strands · checks</title>
+  <style>
+    body { font: 15px/1.5 Georgia, serif; color: #4a3a2f; background: #fcf7ef; margin: 2rem auto; max-width: 860px; padding: 0 1rem; }
+    h1 { font-weight: 500; }
+    table { border-collapse: collapse; width: 100%; margin-bottom: 2rem; }
+    th, td { text-align: left; border-bottom: 1px solid #ddd0c2; padding: .4rem .5rem; vertical-align: top; }
+    .pass { color: #4f7a45; font-weight: 600; }
+    .fail { color: #9b4a44; font-weight: 600; }
+    #summary { font-size: 1.1rem; }
+  </style>
+</head>
+<body>
+  <h1>Komorebi Strands · checks</h1>
+  <p>The same checks as <code>osascript -l JavaScript tools/check-strands.js</code>, in the browser, plus the midnight change in Singapore.</p>
+  <p id="summary" role="status">Running…</p>
+  <table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table>
+
+  <script src="../js/strands/puzzle.js"></script>
+  <script src="../js/strands/editions.js"></script>
+  <script>
+    (function () {
+      var S = KomorebiStrands, list = STRANDS_EDITIONS, fails = 0, tbody = document.getElementById("rows");
+      function row(name, ok, detail) {
+        if (!ok) fails++;
+        var tr = document.createElement("tr");
+        tr.innerHTML = "<td></td><td></td>";
+        tr.children[0].textContent = name;
+        tr.children[1].textContent = (ok ? "OK" : "FAIL") + (detail ? " · " + detail : "");
+        tr.children[1].className = ok ? "pass" : "fail";
+        tbody.appendChild(tr);
+      }
+      var v = S.validatePack(list);
+      row(list.length + " editions, " + v.first + " to " + v.last, list.length >= 30, "");
+      row("Every edition passes the board checks", v.ok, v.problems.slice(0, 4).join(" "));
+      row("The first edition is Along the Pond", list[0].title === "Along the Pond" && list[0].clue === "Life at the water’s edge");
+      row("Every edition fills 48 squares with one featured path", list.every(function (e) {
+        return e.paths.filter(function (p) { return p.featured; }).length === 1 && e.paths.reduce(function (n, p) { return n + p.cells.length; }, 0) === 48;
+      }));
+      row("Consecutive days, no gaps", list.every(function (e, i) { return !i || S.addDays(list[i - 1].date, 1) === e.date; }));
+
+      // checks that should fail
+      var e = JSON.parse(JSON.stringify(list[0]));
+      e.paths[1].cells.reverse();
+      row("A path read backwards is caught", !S.validateEdition(e).ok);
+      e = JSON.parse(JSON.stringify(list[0])); e.paths[0].featured = false;
+      row("A missing featured path is caught", !S.validateEdition(e).ok);
+      e = JSON.parse(JSON.stringify(list[0])); e.paths.pop();
+      row("Uncovered squares are caught", !S.validateEdition(e).ok);
+      e = JSON.parse(JSON.stringify(list[0])); var p = e.paths[1].cells; p.splice(1, 0, p.splice(2, 1)[0]);
+      row("A path that jumps squares is caught", !S.validateEdition(e).ok);
+
+      // a listed alternate order over the same squares is accepted; other squares are not
+      var withAlt = null;
+      list.some(function (ed) { return ed.paths.some(function (p) { if (p.alt && p.alt.length) { withAlt = p; return true; } }); });
+      row("A listed alternate route over the same squares is accepted", !!withAlt && S.matches(withAlt, withAlt.alt[0]) && S.matches(withAlt, withAlt.cells));
+      e = JSON.parse(JSON.stringify(list[0])); var moved = e.paths[0].cells.slice(); moved[moved.length - 1] = e.paths[1].cells[0];
+      row("The same word over other squares is refused", !S.matches(list[0].paths[0], moved));
+
+      // Singapore dates, whatever this browser's time zone
+      row("23:59:59 on 5 Dec in Singapore is the 5 December edition", S.editionDate(new Date("2026-12-05T15:59:59Z")) === "2026-12-05");
+      row("00:00:00 on 6 Dec in Singapore is the 6 December edition", S.editionDate(new Date("2026-12-05T16:00:00Z")) === "2026-12-06");
+      row("Midnight is 1 second after 23:59:59", S.msUntilNextEdition(new Date("2026-12-05T15:59:59Z")) === 1000);
+      row("This browser's time zone", true, Intl.DateTimeFormat().resolvedOptions().timeZone);
+      row("A missing day falls back to the latest earlier edition", S.latestOnOrBefore(list, S.addDays(v.last, 5)).date === v.last);
+
+      document.getElementById("summary").textContent = fails ? fails + " check(s) failed." : "All checks passed.";
+      document.getElementById("summary").className = fails ? "fail" : "pass";
+    })();
+  </script>
+</body>
+</html>

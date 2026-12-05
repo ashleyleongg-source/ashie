@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Strands · Komorebi</title>
+  <meta name="description" content="Komorebi Strands: a new themed letter board every day at midnight in Singapore.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=20261206d">
+  <link rel="stylesheet" href="css/strands.css?v=20261206d">
+</head>
+<body class="st-page">
+  <a class="skip-link" href="#board">Skip to the puzzle</a>
+
+  <div class="st-window">
+    <!-- Title bar: wordmark and the cat asleep on its blossom twig -->
+    <header class="st-titlebar">
+      <span class="st-titlebar__name">Komorebi</span>
+      <img class="st-titlebar__cat" src="assets/img/sudoku/cat-branch.png" alt="" aria-hidden="true" width="260" height="84">
+    </header>
+
+    <div class="st-body">
+      <!-- Watercolour border: decorative layers behind everything (assets/img/strands/) -->
+      <div class="st-art" aria-hidden="true">
+        <img class="st-art__top" src="assets/img/strands/top.png" alt="">
+        <img class="st-art__left" src="assets/img/strands/left.png" alt="">
+        <img class="st-art__bridge" src="assets/img/strands/bridge.png" alt="">
+        <img class="st-art__pond" src="assets/img/strands/pond.png" alt="">
+        <img class="st-art__blossom" src="assets/img/strands/blossom.png" alt="">
+        <img class="st-art__iris" src="assets/img/strands/iris.png" alt="">
+      </div>
+
+      <a class="st-back" href="index.html#puzzles">← Dashboard</a>
+
+      <main class="st-main">
+        <header class="st-head">
+          <h1 class="st-title">Strands</h1>
+          <span class="st-divider" aria-hidden="true"></span>
+          <p class="st-theme-title" id="theme-title">Along the Pond</p>
+          <p class="st-rules">Connect neighbouring letters to find the hidden words.</p>
+          <p class="st-edition">
+            <span id="edition-date">Loading today’s puzzle…</span>
+            <span class="st-badge st-badge--done" id="edition-done" hidden>Solved</span>
+            <span class="st-edition__links">
+              <a id="link-prev" href="strands.html" hidden>Previous day</a>
+              <a id="link-today" href="strands.html" hidden>Today’s puzzle</a>
+            </span>
+          </p>
+          <div class="st-notice" id="notice" role="status" hidden>
+            <span id="notice-text">New daily puzzle available</span>
+            <a class="st-notice__btn" id="notice-btn" href="strands.html">Open today’s puzzle</a>
+          </div>
+        </header>
+
+        <section class="st-themebox" aria-labelledby="theme-label">
+          <h2 class="st-themebox__title" id="theme-label">
+            <img src="assets/img/sprig-horizontal.png" alt="" aria-hidden="true">
+            <span>Theme</span>
+            <img class="st-flip" src="assets/img/sprig-horizontal.png" alt="" aria-hidden="true">
+          </h2>
+          <p class="st-clue" id="clue">Life at the water’s edge</p>
+        </section>
+
+        <div class="st-boardwrap">
+          <div class="st-tiles" id="tiles" aria-hidden="true"></div>
+          <!-- paths: drawn in board units under the letters, ends at the centre of each square -->
+          <svg class="st-paths" id="paths" viewBox="0 0 6 8" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
+          <div class="st-board" id="board" role="grid" aria-label="Letter board, 6 columns by 8 rows" aria-describedby="board-help"></div>
+        </div>
+        <p class="visually-hidden" id="board-help">Arrow keys move between letters. Space adds the letter to your word, or removes it if it is the last one. Enter submits the word and Escape clears it.</p>
+
+        <section class="st-progress" aria-labelledby="found-label">
+          <h2 class="st-found__label" id="found-label">Words found</h2>
+          <p class="st-found__count" id="count">0 / 8</p>
+          <ul class="st-found" id="found"></ul>
+
+          <div class="st-current">
+            <p class="st-selection" id="selection" aria-label="Current word"><span class="st-selection__empty">Trace or tap letters</span></p>
+            <div class="st-actions">
+              <button type="button" class="st-btn" id="btn-submit" disabled>Submit</button>
+              <button type="button" class="st-btn st-btn--plain" id="btn-clear" disabled>Clear</button>
+            </div>
+          </div>
+
+          <button type="button" class="st-hint" id="btn-hint">
+            <img src="assets/img/strands/lantern.png" alt="" aria-hidden="true" width="25" height="38">
+            <span>Hint</span>
+          </button>
+          <p class="st-done" id="done" hidden></p>
+          <p class="st-status" id="status" role="status" aria-live="polite"></p>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <noscript><p class="st-noscript">Strands needs JavaScript to run.</p></noscript>
+
+  <script src="js/strands/puzzle.js?v=20261206d"></script>
+  <script src="js/strands/editions.js?v=20261206d"></script>
+  <script src="js/strands/app.js?v=20261206d"></script>
+</body>
+</html>
