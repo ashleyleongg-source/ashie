@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Daily Edit · checks</title>
+  <style>
+    body { font: 15px/1.5 Georgia, serif; color: #4a3a2f; background: #fcf7ef; margin: 2rem auto; max-width: 900px; padding: 0 1rem; }
+    h1 { font-weight: 500; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { text-align: left; border-bottom: 1px solid #ddd0c2; padding: .4rem .5rem; vertical-align: top; }
+    .pass { color: #4f7a45; font-weight: 600; }
+    .fail { color: #9b4a44; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>The Daily Edit · checks</h1>
+  <p>The published editions, the rules in <code>js/daily-edit/model.js</code>, the archive filters and Singapore dates. The same edition checks run with <code>osascript -l JavaScript tools/daily-edit/edition.js check</code>.</p>
+  <p id="summary" role="status">Running…</p>
+  <table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table>
+
+  <script src="../js/daily-edit/model.js"></script>
+  <script src="../js/daily-edit/editions.js"></script>
+  <script>
+    (function () {
+      var DE = KomorebiDailyEdit, ALL = DAILY_EDIT_EDITIONS, fails = 0, tbody = document.getElementById("rows");
+      function row(name, ok, detail) {
+        if (!ok) fails++;
+        var tr = document.createElement("tr");
+        tr.innerHTML = "<td></td><td></td>";
+        tr.children[0].textContent = name;
+        tr.children[1].textContent = (ok ? "OK" : "FAIL") + (detail ? " · " + detail : "");
+        tr.children[1].className = ok ? "pass" : "fail";
+        tbody.appendChild(tr);
+      }
+      var clone = function (x) { return JSON.parse(JSON.stringify(x)); };
+      var bad = function (mutate) { var e = clone(DE.published(ALL)[0]); mutate(e); return !DE.validateEdition(e).ok; };
+
+      var v = DE.validatePack(ALL);
+      row("Every published edition and the sample pass", v.ok, v.problems.slice(0, 3).join(" "));
+      row("At least one published edition and one labelled sample", DE.published(ALL).length > 0 && DE.samples(ALL).length === 1 && !!DE.samples(ALL)[0].label);
+      row("Ids are daily-edit-<date> and newest come first", DE.published(ALL).every(function (e, i, a) { return e.id === "daily-edit-" + e.date && (!i || a[i - 1].date > e.date); }));
+      row("Photos: credit, original page, licence and permission recorded", DE.published(ALL).every(function (e) {
+        return Object.keys(e.sections).every(function (k) { var p = e.sections[k].lead.photo; return !p || (p.credit && p.assetUrl && p.licence && p.permission && p.width && p.height); });
+      }));
+      var noPhoto = DE.published(ALL).some(function (e) { return Object.keys(e.sections).some(function (k) { return e.sections[k].lead.photo === null; }); });
+      var filePhoto = DE.published(ALL).some(function (e) { return Object.keys(e.sections).some(function (k) { var p = e.sections[k].lead.photo; return p && p.filePhoto && p.taken; }); });
+      row("Includes a dated file photo and a text-led lead without a cleared image", noPhoto && filePhoto);
+
+      // problems the checks must catch
+      row("A brief over 100 words is caught", bad(function (e) { e.sections.singapore.briefs[0].body.push(new Array(60).join("word ")); }));
+      row("A lead without sources is caught", bad(function (e) { e.sections.singapore.lead.sources = []; }));
+      row("An unreviewed story is caught", bad(function (e) { e.sections.global.briefs[1].review.photo = false; }));
+      row("A photo with no credit or permission is caught", bad(function (e) { var p = e.sections.singapore.lead.photo || (e.sections.singapore.lead.photo = {}); delete p.credit; delete p.permission; }));
+      row("A photo from outside the photos folder is caught", bad(function (e) { e.sections.singapore.lead.photo = Object.assign({}, e.sections.singapore.lead.photo, { src: "https://example.com/x.jpg" }); }));
+      row("A wrong id is caught", bad(function (e) { e.id = "edition-1"; }));
+      row("A draft status is caught", bad(function (e) { e.status = "draft"; }));
+      row("A section with one brief is caught", bad(function (e) { e.sections.global.briefs.pop(); }));
+      row("A correction dated before the edition is caught", bad(function (e) { e.sections.global.lead.corrections = [{ date: "2020-01-01", note: "x" }]; }));
+      var twice = clone(ALL); twice.splice(1, 0, clone(twice[0]));
+      row("The same date published twice is caught", !DE.validatePack(twice).ok);
+
+      // archive fixtures: one Singapore-only day, one Global-only day, one future day
+      var base = clone(DE.published(ALL)[0]);
+      function day(date, keep) {
+        var e = clone(base); e.id = "daily-edit-" + date; e.date = date; e.publishedAt = date + "T07:30:00+08:00";
+        Object.keys(e.sections).forEach(function (k) { if (keep.indexOf(k) < 0) delete e.sections[k]; });
+        return e;
+      }
+      var fx = [day("2027-01-03", ["singapore", "global"]), day("2026-12-31", ["global"]), day("2026-12-30", ["singapore"]), day("2026-11-28", ["singapore", "global"])];
+      var today = "2027-01-02";
+      var rowsOf = function (g) { return g.reduce(function (a, x) { return a.concat(x.rows); }, []); };
+      var all = DE.archive(fx, { today: today });
+      row("Archive groups by month, newest first, and hides future editions", all.length === 2 && all[0].label === "December 2026" && all[1].label === "November 2026" && rowsOf(all).length === 3 && rowsOf(all)[0].date === "2026-12-31");
+      row("A one-section day lists only that section", !rowsOf(all)[0].columns.singapore && !!rowsOf(all)[0].columns.global && !!rowsOf(all)[1].columns.singapore && !rowsOf(all)[1].columns.global);
+      var lead = base.sections.global.lead.headline.split(" ").slice(-2).join(" ");
+      var combo = DE.archive(fx, { today: today, q: lead, month: "2026-12", section: "global" });
+      row("Search + month + section combine", rowsOf(combo).length === 1 && rowsOf(combo)[0].date === "2026-12-31" && !rowsOf(combo)[0].columns.singapore);
+      row("Search ignores case and accents", rowsOf(DE.archive(fx, { today: today, q: lead.toUpperCase() })).length === 2 && rowsOf(DE.archive(ALL, { q: "antonio guterres" })).length > 0);
+      var briefWord = base.sections.singapore.briefs[1].headline.split(" ").slice(-1)[0];
+      var b = rowsOf(DE.archive(fx, { today: today, q: briefWord, section: "singapore" }));
+      row("A search that matches a brief names it under the lead", b.length > 0 && b[0].columns.singapore.also.length > 0);
+      row("A search with no results returns nothing", DE.archive(fx, { today: today, q: "zzzqqq" }).length === 0);
+      row("Month list skips future editions", DE.months(fx, today).join() === "2026-12,2026-11");
+
+      // dates and gaps
+      row("23:59:59 on 6 Dec in Singapore is the 6 December edition", DE.editionDate(new Date("2026-12-06T15:59:59Z")) === "2026-12-06");
+      row("00:00 on 7 Dec in Singapore is the 7 December edition", DE.editionDate(new Date("2026-12-06T16:00:00Z")) === "2026-12-07");
+      row("A missing day shows the latest earlier edition", DE.latestOnOrBefore(fx, "2027-01-01", "singapore").date === "2026-12-30" && DE.latestOnOrBefore(fx, "2027-01-01", "global").date === "2026-12-31");
+      row("This browser's time zone", true, Intl.DateTimeFormat().resolvedOptions().timeZone);
+
+      document.getElementById("summary").textContent = fails ? fails + " check(s) failed." : "All checks passed.";
+      document.getElementById("summary").className = fails ? "fail" : "pass";
+    })();
+  </script>
+</body>
+</html>

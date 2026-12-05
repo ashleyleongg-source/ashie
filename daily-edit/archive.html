@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edition Archive · The Daily Edit · Komorebi</title>
+  <meta name="description" content="Every published edition of The Daily Edit, by month.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css?v=20261206e">
+  <link rel="stylesheet" href="../css/daily-edit.css?v=20261206e">
+</head>
+<body class="de-page" data-page="archive">
+  <a class="skip-link" href="#main">Skip to the archive</a>
+
+  <div class="de-window">
+    <header class="de-titlebar">
+      <span class="de-titlebar__name">Komorebi</span>
+      <a class="de-back" href="../index.html#daily-edit">← Dashboard</a>
+    </header>
+
+    <div class="de-body">
+      <!-- Watercolour decoration (assets/img/daily-edit/), kept clear of the reading area -->
+      <div class="de-art" aria-hidden="true">
+        <img class="de-art__cat" src="../assets/img/daily-edit/cat-branch.png" alt="" width="374" height="254">
+        <img class="de-art__butterflies" src="../assets/img/daily-edit/butterflies.png" alt="" width="185" height="190">
+        <img class="de-art__left" src="../assets/img/daily-edit/scenery-left.png" alt="" width="220" height="676">
+        <img class="de-art__bottom" src="../assets/img/daily-edit/border-bottom.png" alt="" width="969" height="94">
+        <img class="de-art__shell" src="../assets/img/daily-edit/shell.png" alt="" width="331" height="168">
+      </div>
+
+      <header class="de-masthead">
+        <p class="de-masthead__title">
+          <img class="de-sprig" src="../assets/img/sprig-horizontal.png" alt="" aria-hidden="true">
+          <span>The Daily Edit</span>
+          <img class="de-sprig de-sprig--right" src="../assets/img/sprig-horizontal.png" alt="" aria-hidden="true">
+        </p>
+        <div class="de-dateline">
+          <p class="de-dateline__date" id="edition-date"></p>
+          <nav class="de-tabs" aria-label="The Daily Edit sections">
+            <a href="singapore.html">Singapore</a>
+            <span aria-hidden="true">·</span>
+            <a href="global.html">Global</a>
+            <span aria-hidden="true">·</span>
+            <a href="archive.html" aria-current="page">Archive</a>
+          </nav>
+        </div>
+      </header>
+
+      <main class="de-main de-main--archive" id="main" tabindex="-1">
+        <h1 class="de-section-title">Edition Archive</h1>
+        <form class="de-filters" id="filters" role="search" aria-label="Filter the archive">
+          <label class="de-search">
+            <span class="visually-hidden">Search editions</span>
+            <svg class="de-search__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input type="search" id="q" name="q" placeholder="Search editions" autocomplete="off">
+          </label>
+          <label class="de-select">
+            <span class="visually-hidden">Month</span>
+            <select id="month" name="month"><option value="">All months</option></select>
+          </label>
+          <fieldset class="de-seg">
+            <legend class="visually-hidden">Section</legend>
+            <label><input type="radio" name="section" value="all" checked><span>All</span></label>
+            <span class="de-seg__dot" aria-hidden="true">·</span>
+            <label><input type="radio" name="section" value="singapore"><span>Singapore</span></label>
+            <span class="de-seg__dot" aria-hidden="true">·</span>
+            <label><input type="radio" name="section" value="global"><span>Global</span></label>
+          </fieldset>
+        </form>
+        <p class="visually-hidden" id="result-count" role="status"></p>
+        <div class="de-archive" id="archive"><p class="de-loading">Loading the archive…</p></div>
+        <p class="de-archive__foot"><a href="singapore.html?sample=1">Sample editions</a></p>
+      </main>
+
+    </div>
+  </div>
+
+  <script src="../js/daily-edit/model.js?v=20261206e"></script>
+  <script src="../js/daily-edit/editions.js?v=20261206e"></script>
+  <script src="../js/daily-edit/archive.js?v=20261206e"></script>
+</body>
+</html>

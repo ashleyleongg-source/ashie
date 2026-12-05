@@ -25,7 +25,15 @@ css/sudoku.css           styling for the Sudoku page
 css/wordsearch.css       styling for the Wordsearch page
 css/strands.css          styling for the Strands page
 js/config.js             PUZZLE_DESTINATIONS: the four puzzle links
-js/daily-edit-data.js    DAILY_EDIT_EDITION: the newspaper content
+daily-edit/              The Daily Edit: singapore.html, global.html, archive.html (see below)
+css/daily-edit.css       styling for The Daily Edit pages
+content/daily-edit/      The Daily Edit editions: published/, drafts/, samples/, sources.json
+js/daily-edit/model.js   The Daily Edit rules: Singapore dates, checks, archive filters
+js/daily-edit/editions.js  the published editions and the sample (generated; don't edit by hand)
+js/daily-edit/edition.js the Singapore and Global pages
+js/daily-edit/archive.js the Edition Archive page
+tools/daily-edit/edition.js  starts, checks, publishes and builds Daily Edit editions
+.github/workflows/       the daily Daily Edit draft and its publishing check
 js/app.js                calendar, checklist, puzzles, newspaper and notes logic
 js/mystery/              the Daily Case: settings, engine, case files and page logic
 js/sudoku/puzzles.js     Sudoku settings, edition dates and the daily puzzle source
@@ -43,11 +51,13 @@ tests/mystery-tests.html checks every Daily Case (open it in a browser)
 tests/sudoku-tests.html  checks the Sudoku boards and edition dates
 tests/wordsearch-tests.html checks the Wordsearch themes and 500 new boards
 tests/strands-tests.html checks the Strands editions and the Singapore midnight
+tests/daily-edit-tests.html checks the Daily Edit editions, archive filters and dates
 assets/img/              watercolor illustrations, one PNG per piece of art
 assets/img/mystery/      the Daily Case artwork
 assets/img/sudoku/       the Sudoku page border artwork
 assets/img/wordsearch/   the Wordsearch page border artwork
 assets/img/strands/     the Strands page border artwork and the Hint lantern
+assets/img/daily-edit/   The Daily Edit decoration; photos/ holds the news photos
 ```
 
 ## Sidebar tabs
@@ -68,7 +78,7 @@ To add or rename a tab, copy one `<li>` in that list. Each icon is a 64px image 
 
 ## After changing CSS or JS
 
-Every stylesheet and script link ends in a version, such as `css/styles.css?v=20261206d`. Browsers keep old copies of these files, so after you change one, update the version in `index.html`, `mystery.html`, `investment.html`, `sudoku.html`, `wordsearch.html` and `strands.html` (any new value works, such as today's date). Otherwise visitors may still see the old styling.
+Every stylesheet and script link ends in a version, such as `css/styles.css?v=20261206e`. Browsers keep old copies of these files, so after you change one, update the version in `index.html`, `mystery.html`, `investment.html`, `sudoku.html`, `wordsearch.html`, `strands.html` and the three pages in `daily-edit/` (any new value works, such as today's date). Otherwise visitors may still see the old styling.
 
 ## Fitting one screen on a laptop
 
@@ -253,16 +263,114 @@ All of it was cut from `Murdle Mockup.png` as transparent PNGs in `assets/img/my
 
 Positions and sizes are in the "Artwork" block of `css/mystery.css`.
 
-## Updating The Daily Edit
+## The Daily Edit
 
-Edit `window.DAILY_EDIT_EDITION` in `js/daily-edit-data.js`. Notes at the top of that file describe every field.
+The Daily Edit is a small daily newspaper with three pages in `daily-edit/`:
 
-- `date`: `"YYYY-MM-DD"`, or `null` to show today's date.
-- `label`: shown once in the date strip under the masthead (now "Sample explainers"). Set it to `""` to hide it once you use real stories.
-- `stories`: one entry per column. Each entry has a `section`, a `headline`, a `summary` of about 25–40 words (always shown) and `body` paragraphs (shown when you press "Read the full story").
-- `source`: set it to `{ name: "…", url: "https://…" }` to show a small source link. Leave it as `null` when there is no real source. The two sample stories have no source.
+| Page | What it shows |
+|---|---|
+| `daily-edit/singapore.html` | Singapore News & Politics: a lead story with its photo, caption and credit, and two In Brief stories |
+| `daily-edit/global.html` | Global News & Politics, laid out the same way |
+| `daily-edit/archive.html` | Every published edition, newest first and grouped by month, with search, a month menu and an All / Singapore / Global filter |
 
-To connect a live source later, fill `window.DAILY_EDIT_EDITION` from that source and call `window.renderDailyEdit()`.
+The masthead tabs always open the latest published edition of each section. Archive links open a dated edition (`singapore.html?date=2026-12-05`), which shows its real date, "← Back to Archive" and a link to the other section of the same day when that section was published. The archive's filters live in the address (`?q=&month=&section=`) and travel with those links, so "Back to Archive" and a refresh show the same view. The dashboard preview shows the two current leads and links to both pages. All links are relative, so the pages work at `/ashie/` on GitHub Pages and from a local folder. Stories, photos and controls stay inside Komorebi; each story ends with a small optional **Sources** note.
+
+**Dates.** Every edition belongs to a day in Singapore (`Asia/Singapore`). If today's edition isn't published yet, each page shows the latest published edition with its real date and a short note. An edition published early stays hidden until its date. The sample edition (`?sample=1`, linked at the foot of the archive) is always labelled "Sample edition".
+
+### Where things live
+
+| What | Where |
+|---|---|
+| Published editions, one file per day | `content/daily-edit/published/YYYY-MM-DD.json` |
+| Drafts waiting for review | `content/daily-edit/drafts/YYYY-MM-DD.json` |
+| The sample edition | `content/daily-edit/samples/sample.json` |
+| Feeds the daily draft may read | `content/daily-edit/sources.json` |
+| What the pages load (generated) | `js/daily-edit/editions.js` |
+| News photos | `assets/img/daily-edit/photos/` |
+| Decoration (cat, butterflies, scenery, border, shell) | `assets/img/daily-edit/` |
+| The command that checks, publishes and builds | `tools/daily-edit/edition.js` |
+| The workflows | `.github/workflows/daily-edit-draft.yml`, `.github/workflows/daily-edit-prepare.yml` |
+
+### An edition
+
+```jsonc
+{
+  "id": "daily-edit-2026-12-06",            // always "daily-edit-" + date
+  "date": "2026-12-06",                     // the day in Singapore
+  "publishedAt": "2026-12-06T07:30:00+08:00",
+  "status": "published",
+  "sections": {
+    "singapore": { "lead": { … }, "briefs": [ { … }, { … } ] },
+    "global":    { "lead": { … }, "briefs": [ { … }, { … } ] }
+  }
+}
+```
+
+Leave a section out if it wasn't published that day; the archive then lists only the other one. Each story has:
+
+- `slug` (lower-case words joined by hyphens, unique in the edition) and `headline`, in our own words.
+- A **lead** has a `standfirst` (one or two sentences, shown on the dashboard) and `sections`: usually **What happened**, **Why it matters** and, when there's a confirmed next step, **What to watch next**, each with `paragraphs`. 180–300 words in all.
+- A **brief** has `body` paragraphs, 60–100 words, with enough context to stand on its own.
+- `sources`: `{ "name", "url", "kind" }`, where `kind` is `primary` (Parliament, a ministry, ELD, MAS, a court, the UN…), `reporting` (CNA, The Straits Times, Reuters, AP, BBC…) or `opinion` (shown as "(opinion)"). Two outlets running the same wire story count as one source.
+- `photo` (leads only), or `null` for a text-led story. See below.
+- `review`: `{ "facts": true, "photo": true }` once a person has checked the facts and the photo permission.
+- Optional `corrections`: `[{ "date": "2026-12-07", "note": "An earlier version gave the wrong date for …" }]`. Each shows as a short note above the story with its date.
+
+### Photos and permissions
+
+Use a real photograph of the event, people or place only when this particular image is cleared for the use. A public image address, a social preview, an RSS thumbnail or a photographer's credit on its own is not permission. The permission has to cover showing it on a public website, cropping it, and keeping it in the archive afterwards; store a copy in `assets/img/daily-edit/photos/` only if the terms allow you to host it. Licensed sources such as Reuters Connect or AP Newsroom, a publisher's written permission, a government or institutional media library whose terms allow this use, or freely licensed photos (CC0, public domain, CC BY, CC BY-SA, but not NC or ND) all work. Keep the reporting source and the photo source separate: a story can cite CNA and use a photo from somewhere else.
+
+```jsonc
+"photo": {
+  "src": "assets/img/daily-edit/photos/2026-12-06-johor-singapore-causeway.jpg",
+  "width": 1600, "height": 800,              // the file's pixel size; reserves the space so the page doesn't jump
+  "alt": "What the photo shows, for screen readers",
+  "caption": "What the photo actually shows.",
+  "filePhoto": true, "taken": "2026-08-22",  // older photos are labelled "File photo, August 2026"
+  "credit": "Photographer", "agency": "Agency or organisation",
+  "assetUrl": "https://… (the photo's original page)",
+  "licence": "CC BY-SA 4.0", "licenceUrl": "https://…",
+  "permission": "What the licence or permission allows: public display, cropping, keeping it in the archive.",
+  "modified": "Cropped to 2:1 and resized."
+}
+```
+
+Crop to about 2:1 where the subject survives the crop; a 1600 × 800 JPEG at about 80% quality loads quickly. If no cleared image exists, use `"photo": null`: the story becomes text-led, with a larger italic standfirst. The watercolour artwork is decoration only and never stands in for a news photo.
+
+The current photos are all freely licensed from Wikimedia Commons: the Causeway (BenTanXiaoMing, CC BY-SA 4.0), the Security Council chamber (James D. Forrester, CC BY 4.0) and the Supreme Court (Zairon, CC BY-SA 4.0). Each is cropped, and the cropped copies are shared under the same licences. The 5 December Global lead has no photo, because no cleared image of the event was found.
+
+### Publishing: draft → review → publish
+
+1. **Draft.** "Daily Edit: draft" runs every day at 23:15 UTC (07:15 in Singapore; GitHub can start scheduled runs late) and can be started by hand from the Actions tab (Run workflow), with an optional date. It creates `content/daily-edit/drafts/<date>.json` with empty stories and a review checklist, then opens a draft pull request on the branch `daily-edit/<date>`. Running it again for the same date does nothing, and published dates are never touched.
+   - **Candidate headlines.** It can list candidate headlines from feeds in `content/daily-edit/sources.json`. Every feed starts switched off. Switch one on (`"enabled": true`) only after checking its terms allow automated use in a public GitHub workflow. CNA, for example, describes its RSS service as for personal, non-commercial use. Candidates are leads to check, never published text.
+   - **Feed keys.** If a licensed feed needs a key, add it as a repository secret (Settings → Secrets and variables → Actions), name it in the feed's `auth.secret`, and pass it in the workflow's `env` (there is a commented example). Keys never go in the site.
+   - **Repository setting.** For the workflow to open pull requests, turn on Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests".
+2. **Review.** Write the stories in the draft (on GitHub, or locally after fetching the branch). Check names, dates and figures, and whether each policy is proposed, passed or already in effect, against primary documents and independent reporting. Attribute claims to whoever made them and mark opinion as opinion. Record each photo's permission. Then set `review.facts` and `review.photo` to `true` on every story and `status` to `"reviewed"`. Anything you can't verify stays in draft: delete that story's section, or leave the whole draft unreviewed.
+3. **Publish.** On the pull request, "Daily Edit: prepare" publishes every draft marked `"reviewed"`. It checks the draft, moves it to `content/daily-edit/published/`, rebuilds `js/daily-edit/editions.js` and commits the result to the pull request, then runs the checks. Merge the pull request to put the edition on the site; the archive updates from the published files. A date that is already published is refused, so reruns can't duplicate or overwrite an edition.
+
+The same steps work on your Mac, from the project folder:
+
+```bash
+osascript -l JavaScript tools/daily-edit/edition.js new 2026-12-07
+```
+
+```bash
+osascript -l JavaScript tools/daily-edit/edition.js publish 2026-12-07
+```
+
+```bash
+osascript -l JavaScript tools/daily-edit/edition.js check
+```
+
+`check` validates every published edition and the sample: ids, dates, word counts, sources, photo records and reviews. It also says which drafts are ready and fails if `js/daily-edit/editions.js` is out of date. The last line is "OK". `tests/daily-edit-tests.html` runs the same rules in a browser, plus the archive filters and the Singapore midnight.
+
+**Corrections.** Edit the story in `content/daily-edit/published/<date>.json`, add a `corrections` note with today's date, then rebuild:
+
+```bash
+osascript -l JavaScript tools/daily-edit/edition.js build
+```
+
+**The pages' artwork** was cut from the three Daily Edit mockups: `cat-branch.png` (the white cat on its cherry-blossom branch, upper left), `butterflies.png` (upper right), `scenery-left.png` (the misty hills, waterfall, willow and bridge down the left), `border-bottom.png` (the foot of the page) and `shell.png` (the pink shell and bubbles, lower right). They scale together by `--u` in `css/daily-edit.css`, sit behind the page with `pointer-events: none`, and the reading area is padded clear of them. On phones the left scenery is hidden, the sections stack (In Brief under the lead) and the archive's links stack under each date.
 
 ## Swapping the artwork
 
@@ -307,8 +415,8 @@ These eight were cut from `Individual Illustrations.png` as transparent PNGs, so
 |---|---|
 | `puzzle-sudoku.png` | the Sudoku tile. The Murdle, Strands and Wordsearch tiles are drawn in HTML and CSS so their letters stay crisp; `puzzle-jigsaw.png`, `puzzle-nonogram.png` and `puzzle-crossword.png` are kept but not used |
 | `book-stack.png` | Study Notes, beside the folders |
-| `singapore-parliament.png` | The Daily Edit, Singapore Politics column (set in `daily-edit-data.js`) |
-| `globe.png` | The Daily Edit, Global Politics column (set in `daily-edit-data.js`) |
+| `singapore-parliament.png` | The Daily Edit preview on the dashboard, Singapore column (set in `js/app.js`) |
+| `globe.png` | The Daily Edit preview on the dashboard, Global column (set in `js/app.js`) |
 | `seaweed-starfish.png` | not currently placed, ready to swap in |
 
 To replace one, use a PNG with a transparent background. The page shows it exactly as it is.

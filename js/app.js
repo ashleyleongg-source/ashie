@@ -266,55 +266,50 @@
      3. The Daily Edit
      ===================================================================== */
   function renderDailyEdit() {
-    var ed = window.DAILY_EDIT_EDITION;
+    // The preview shows the current Singapore and Global leads from
+    // js/daily-edit/editions.js and links to the full pages in daily-edit/.
+    var DE = window.KomorebiDailyEdit, all = window.DAILY_EDIT_EDITIONS || [];
     var cols = $("#paper-columns");
-    if (!ed || !cols) return;
-    var d = today;
-    if (ed.date) { var p = ed.date.split("-"); d = new Date(+p[0], +p[1] - 1, +p[2]); }
-    var dateEl = $("#paper-date");
-    dateEl.setAttribute("datetime", dateKey(d));
-    dateEl.textContent = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" }).format(d);
-    $("#paper-tagline").textContent = (ed.tagline || []).join("  ·  ");
-    // one edition-wide label (e.g. "Sample explainers") in the date strip
-    var labelEl = $("#paper-label");
-    labelEl.textContent = ed.label || "";
-    labelEl.hidden = !ed.label;
+    if (!DE || !cols) return;
+    var todayKey = DE.editionDate(new Date());
+    var art = { singapore: "assets/img/singapore-parliament.png", global: "assets/img/globe.png" };
+    var picks = DE.CONFIG.sections.map(function (k) {
+      var ed = DE.latestOnOrBefore(all, todayKey, k);
+      return { key: k, ed: ed, sample: false };
+    });
+    var sample = DE.samples(all)[0];
+    if (!picks.some(function (p) { return p.ed; }) && sample) picks.forEach(function (p) { p.ed = sample; p.sample = true; });
+    picks = picks.filter(function (p) { return p.ed && p.ed.sections[p.key]; });
+
+    var newest = picks.filter(function (p) { return !p.sample; }).map(function (p) { return p.ed.date; }).sort().pop();
+    var dateEl = $("#paper-date"), labelEl = $("#paper-label");
+    if (newest) {
+      dateEl.setAttribute("datetime", newest);
+      dateEl.textContent = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", year: "numeric" }).format(new Date(newest + "T00:00:00Z"));
+      labelEl.textContent = newest === todayKey ? "" : "Latest edition";
+    } else {
+      dateEl.removeAttribute("datetime"); dateEl.textContent = "";
+      labelEl.textContent = sample ? sample.label || "Sample edition" : "No edition yet";
+    }
+    labelEl.hidden = !labelEl.textContent;
+    $("#paper-tagline").textContent = ["ideas", "context", "a wider view"].join("  ·  ");
 
     cols.textContent = "";
-    (ed.stories || []).forEach(function (s, i) {
-      var bodyId = "story-body-" + i;
-      var body = el("div", { class: "story__body", id: bodyId, hidden: true },
-        (s.body || []).map(function (para) { return el("p", { text: para }); }));
-      var actions = el("div", { class: "story__actions" });
-      if (s.body && s.body.length) {
-        var toggle = el("button", { type: "button", class: "text-btn", "aria-expanded": "false", "aria-controls": bodyId, text: "Read the full story" });
-        toggle.addEventListener("click", function () {
-          var open = toggle.getAttribute("aria-expanded") === "true";
-          toggle.setAttribute("aria-expanded", String(!open));
-          toggle.textContent = open ? "Read the full story" : "Show less";
-          body.hidden = open;
-        });
-        actions.appendChild(toggle);
-      }
-      if (s.source && s.source.url) {
-        actions.appendChild(el("a", { class: "story__source", href: s.source.url, target: "_blank", rel: "noopener noreferrer", text: "Source: " + (s.source.name || s.source.url) }));
-      }
-      var art = null;
-      if (s.image) {
-        art = el("img", { class: "cutout story__img", src: s.image, alt: s.imageAlt || "", "aria-hidden": s.imageAlt ? null : "true" });
-        art.addEventListener("error", function () { markMissing(art); }, { once: true });
-      }
-      // text and artwork are two rows shared by both columns (CSS subgrid),
-      // so the illustrations keep one baseline however long each article is
+    picks.forEach(function (p, i) {
+      var lead = p.ed.sections[p.key].lead;
+      var href = "daily-edit/" + p.key + ".html" + (p.sample ? "?sample=1" : "");
+      var img = el("img", { class: "cutout story__img", src: art[p.key], alt: "", "aria-hidden": "true" });
+      img.addEventListener("error", function () { markMissing(img); }, { once: true });
       cols.appendChild(el("article", { class: "story", "aria-labelledby": "story-h-" + i }, [
         el("div", { class: "story__text" }, [
-          el("p", { class: "story__section", text: s.section }),
-          el("h3", { class: "story__headline", id: "story-h-" + i, text: s.headline }),
-          el("p", { class: "story__summary", text: s.summary }),
-          body,
-          actions
+          el("p", { class: "story__section", text: DE.CONFIG.names[p.key] + " News & Politics" }),
+          el("h3", { class: "story__headline", id: "story-h-" + i }, [el("a", { class: "story__link", href: href, text: lead.headline })]),
+          el("p", { class: "story__summary", text: lead.standfirst }),
+          el("div", { class: "story__actions" }, [
+            el("a", { class: "text-btn story__more", href: href, text: "Read the " + DE.CONFIG.names[p.key] + " edition →" })
+          ])
         ]),
-        el("div", { class: "story__art" }, art ? [art] : [])
+        el("div", { class: "story__art" }, [img])
       ]));
     });
   }

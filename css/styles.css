@@ -501,6 +501,10 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
   background: var(--blush-soft); padding: .1rem .45rem; margin: 0 0 .3rem;
 }
 .story__headline { margin: 0 0 .3rem; font-family: var(--serif-display); font-style: italic; font-weight: 600; font-size: 1.32rem; line-height: 1.08; color: #3f3027; }
+.story__link { color: inherit; text-decoration: none; }
+.story__link:hover, .story__link:focus-visible { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.story__more { text-decoration: none; }
+.story__more:hover { text-decoration: underline; text-underline-offset: 3px; }
 .story__summary { margin: 0 0 .3rem; font-size: .78rem; line-height: 1.45; }
 .story__body { font-size: .78rem; line-height: 1.5; }
 .story__body p { margin: 0 0 .45rem; }

@@ -1,0 +1,64 @@
+{
+  "id": "daily-edit-sample",
+  "sample": true,
+  "label": "Sample edition",
+  "status": "published",
+  "sections": {
+    "singapore": {
+      "lead": {
+        "slug": "how-a-bill-becomes-law",
+        "headline": "How a bill becomes law in Singapore",
+        "standfirst": "The path through Parliament, from a bill’s first reading to the President’s assent.",
+        "sections": [
+          { "heading": "From proposal to Parliament", "paragraphs": [
+            "Most bills start in a ministry, which drafts the proposed law, often after a public consultation. A minister then introduces it in Parliament at the First Reading, where only its title is read and the text is published for everyone to study.",
+            "At the Second Reading, Members of Parliament debate the bill’s general principles and vote on it. Next comes the committee stage: the bill is examined clause by clause, usually by the whole House sitting as a committee, or occasionally by a Select Committee that can hear from the public."
+          ]},
+          { "heading": "From vote to law", "paragraphs": [
+            "After a Third Reading, the passed bill normally goes to the Presidential Council for Minority Rights, which checks that it does not discriminate against any racial or religious community. Money bills and bills certified as urgent skip this step.",
+            "Finally, the President gives assent and the new Act is published in the Government Gazette. It takes effect on that date or on a commencement date set out later."
+          ]}
+        ],
+        "photo": null,
+        "sources": [],
+        "review": { "facts": true, "photo": true }
+      },
+      "briefs": [
+        { "slug": "understanding-the-budget", "headline": "Understanding Singapore’s Budget",
+          "body": ["Each year the Budget sets out the Government’s plans for spending and taxes, and the priorities behind them. It pays for services such as healthcare, education, housing and transport, and for longer-term needs like an ageing population. The Finance Minister presents it in Parliament, where Members debate the plans in detail, ministry by ministry, before the House votes to approve the spending."],
+          "sources": [], "review": { "facts": true, "photo": true } },
+        { "slug": "what-town-councils-do", "headline": "What town councils do",
+          "body": ["Town councils look after the common areas of public housing estates, from lifts and corridors to void decks and gardens. They arrange cleaning, waste collection and repairs, collect service and conservancy charges from residents, and plan upgrades such as new playgrounds or covered walkways. Each is run by the elected Members of Parliament for the area, working with residents on improvement projects."],
+          "sources": [], "review": { "facts": true, "photo": true } }
+      ]
+    },
+    "global": {
+      "lead": {
+        "slug": "how-climate-agreements-are-negotiated",
+        "headline": "How countries negotiate climate agreements",
+        "standfirst": "How nearly 200 countries agree on climate goals at UN talks, and why money is the hardest part.",
+        "sections": [
+          { "heading": "Why it matters", "paragraphs": [
+            "Global climate talks run under the UN Framework Convention on Climate Change. Every year its members meet at a Conference of the Parties, or COP, where decisions are made by consensus, so a single country can hold up an agreement.",
+            "Countries rarely negotiate alone. They work in blocs such as the G77 and China, the Alliance of Small Island States, the Least Developed Countries and the European Union, pooling their influence around shared concerns like rising seas or development finance."
+          ]},
+          { "heading": "How it works", "paragraphs": [
+            "The 2015 Paris Agreement changed the approach: instead of fixed targets handed down to each country, every government sets its own national plan (an NDC) and is expected to strengthen it every five years. A global stocktake checks whether the plans add up.",
+            "The hardest debates are usually about money: who pays for cutting emissions, adapting to climate impacts and repairing loss and damage. Turning promises into action then depends on national laws, budgets and transparent reporting back home."
+          ]}
+        ],
+        "photo": null,
+        "sources": [],
+        "review": { "facts": true, "photo": true }
+      },
+      "briefs": [
+        { "slug": "what-the-un-does", "headline": "What the United Nations does",
+          "body": ["The United Nations is where 193 member states work together on problems no country can solve alone: peace and security, human rights, development and climate change. Its General Assembly gives every member a vote, while the Security Council can authorise peacekeeping missions and sanctions. UN agencies, such as those for children, food and refugees, run programmes on the ground and set common standards."],
+          "sources": [], "review": { "facts": true, "photo": true } },
+        { "slug": "how-trade-agreements-work", "headline": "How trade agreements work",
+          "body": ["A trade agreement is a deal between countries to make it easier and fairer to buy and sell goods and services across their borders. It can cut or remove tariffs, set shared rules for things like investment, data and product standards, and include commitments on labour or the environment. By making the rules more predictable, such agreements aim to support growth, jobs and choice for consumers."],
+          "sources": [], "review": { "facts": true, "photo": true } }
+      ]
+    }
+  }
+}

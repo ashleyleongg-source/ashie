@@ -1,0 +1,42 @@
+# The Daily Edit · prepare and check
+# On pull requests: publish any draft marked "reviewed" into the pull request
+# (checks it, moves it to content/daily-edit/published/ and rebuilds
+# js/daily-edit/editions.js), then run every check. On main: run the checks.
+name: "Daily Edit: prepare"
+
+on:
+  pull_request:
+    paths: ["content/daily-edit/**", "js/daily-edit/**", "tools/daily-edit/**"]
+  push:
+    branches: [main]
+    paths: ["content/daily-edit/**", "js/daily-edit/**", "tools/daily-edit/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Publish reviewed drafts into this pull request
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          node tools/daily-edit/edition.js publish-ready
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A content/daily-edit js/daily-edit/editions.js
+            git commit -m "Publish reviewed Daily Edit drafts"
+            git push
+          fi
+
+      - name: Check every edition
+        run: node tools/daily-edit/edition.js check

@@ -1,0 +1,133 @@
+{
+  "id": "daily-edit-2026-12-06",
+  "date": "2026-12-06",
+  "publishedAt": "2026-12-06T07:30:00+08:00",
+  "status": "published",
+  "sections": {
+    "singapore": {
+      "lead": {
+        "slug": "malaysia-singapore-leaders-retreat",
+        "headline": "Singapore and Malaysia update a sea-border treaty and plan next steps",
+        "standfirst": "At their annual retreat in Perak, PM Lawrence Wong and Anwar Ibrahim signed new agreements and set out timelines for power, rail and trade links.",
+        "sections": [
+          { "heading": "What happened", "paragraphs": [
+            "Prime Minister Lawrence Wong and Malaysian Prime Minister Anwar Ibrahim met on 4 and 5 December for the 13th Malaysia-Singapore Leaders’ Retreat, held in Tambun, Perak, near Ipoh. Three documents were exchanged: a memorandum of understanding on youth and sports, another on radiation protection and nuclear safety between Malaysia’s atomic energy regulator and Singapore’s National Environment Agency, and a supplementary agreement to the 1995 treaty that set out the two countries’ territorial sea boundary.",
+            "That supplementary agreement, signed by the two foreign ministers, restates the boundary’s coordinates in WGS84, the modern system used by satellite navigation, in place of an older Malaysian survey datum. Mr Wong said it followed five years of technical work."
+          ]},
+          { "heading": "Why it matters", "paragraphs": [
+            "Malaysia is one of Singapore’s closest economic partners. According to the leaders’ joint statement, trade between them reached US$94.07 billion in 2025 and rose 41.4 per cent, to US$98.87 billion, in the first nine months of 2026. The Johor-Singapore Special Economic Zone drew RM88.83 billion in approved investments between January 2025 and June 2026, about 45 per cent of which has been carried out. Energy is a growing part of the relationship: Singapore’s Energy Market Authority has given conditional approval for 900 megawatts of electricity imports from Peninsular Malaysia."
+          ]},
+          { "heading": "What to watch next", "paragraphs": [
+            "Mr Wong said the next step on power is for the companies involved to work out the terms for electricity trading. The joint statement says the Johor Bahru-Singapore RTS Link is expected to start running in February 2027. Talks continue on cross-border carbon capture and storage, an enhanced cross-border taxi scheme, recognition of each other’s halal certification and supply-chain resilience, with a transport cooperation agreement due in 2027. Mr Wong said negotiations on Pedra Branca and the waters off Tuas are still outstanding. Singapore hosts the next retreat, and chairs ASEAN in 2027 with Malaysia’s support."
+          ]}
+        ],
+        "photo": {
+          "src": "assets/img/daily-edit/photos/2026-12-06-johor-singapore-causeway.jpg",
+          "width": 1600, "height": 800,
+          "alt": "Aerial view of traffic queuing along the Johor-Singapore Causeway across the Strait of Johor, with apartment blocks on the far shore.",
+          "caption": "Traffic on the Johor-Singapore Causeway, the main road link between the two countries.",
+          "filePhoto": true, "taken": "2026-08-22",
+          "credit": "BenTanXiaoMing",
+          "agency": "Wikimedia Commons",
+          "assetUrl": "https://commons.wikimedia.org/wiki/File:Johor-Singapore_Causeway,_August_2026.jpg",
+          "licence": "CC BY-SA 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "permission": "CC BY-SA 4.0 allows public display, cropping and keeping a hosted copy indefinitely, with credit. Our cropped copy is shared under the same licence.",
+          "modified": "Cropped to 2:1 and resized."
+        },
+        "sources": [
+          { "name": "Prime Minister’s Office: joint statement, 13th Malaysia-Singapore Leaders’ Retreat (5 Dec 2026)", "url": "https://www.pmo.gov.sg/newsroom/joint-statement-by-pm-lawrence-wong-and-malaysia-pm-dato-seri-anwar-ibrahim-at-the-13th-malaysia-singapore-leaders-retreat/", "kind": "primary" },
+          { "name": "Prime Minister’s Office: PM Wong at the joint press conference (5 Dec 2026)", "url": "https://www.pmo.gov.sg/newsroom/pm-lawrence-wong-at-the-13th-malaysia-singapore-leaders-retreat-joint-press-conference-with-malaysia-pm-dato-seri-anwar-ibrahim/", "kind": "primary" }
+        ],
+        "review": { "facts": true, "photo": true }
+      },
+      "briefs": [
+        {
+          "slug": "vsip-30th-anniversary",
+          "headline": "Thirty years of the Vietnam-Singapore Industrial Park",
+          "body": [
+            "On 3 December, Prime Minister Lawrence Wong marked the 30th anniversary of the Vietnam-Singapore Industrial Park (VSIP) in Binh Duong, Ho Chi Minh City, during an official visit hosted by Vietnamese Prime Minister Le Minh Hung. The first park opened in 1996 as a joint venture between Sembcorp Industries and Vietnam’s state-owned Becamex. Mr Wong said the network now has more than 30 projects in 19 provinces, over 1,000 companies, $32 billion in investment and more than a million jobs. The two leaders also co-chaired their third Annual Leaders’ Meeting."
+          ],
+          "sources": [
+            { "name": "Prime Minister’s Office: PM Wong at the 30th anniversary of VSIP (3 Dec 2026)", "url": "https://www.pmo.gov.sg/newsroom/pm-lawrence-wong-at-the-30th-anniversary-of-the-vietnam-singapore-industrial-park/", "kind": "primary" },
+            { "name": "Prime Minister’s Office: PM Wong to visit Ho Chi Minh City (2 Dec 2026)", "url": "https://www.pmo.gov.sg/newsroom/pm-lawrence-wong-to-visit-ho-chi-minh-city-vietnam-dec-2026/", "kind": "primary" }
+          ],
+          "review": { "facts": true, "photo": true }
+        },
+        {
+          "slug": "cross-border-taxi-quota",
+          "headline": "More taxis allowed across the Causeway",
+          "body": [
+            "Singapore and Malaysia can now each license up to 500 taxis for cross-border trips, up from 300, after a quota increase that took effect on 16 November, the leaders’ joint statement said. The two governments are still negotiating a memorandum on an enhanced cross-border taxi scheme. Mr Wong also said Singapore Airlines and Malaysia Airlines plan an enhanced fare arrangement early next year, and that Singapore’s new consulates in Sabah and Sarawak will open next year."
+          ],
+          "sources": [
+            { "name": "Prime Minister’s Office: joint statement (5 Dec 2026)", "url": "https://www.pmo.gov.sg/newsroom/joint-statement-by-pm-lawrence-wong-and-malaysia-pm-dato-seri-anwar-ibrahim-at-the-13th-malaysia-singapore-leaders-retreat/", "kind": "primary" }
+          ],
+          "review": { "facts": true, "photo": true }
+        }
+      ]
+    },
+    "global": {
+      "lead": {
+        "slug": "un-secretary-general-race-stalls",
+        "headline": "With weeks to go, the Security Council still has no pick for UN chief",
+        "standfirst": "António Guterres blamed deep divisions among the major powers as the race to succeed him dragged on with eight candidates.",
+        "sections": [
+          { "heading": "What happened", "paragraphs": [
+            "UN Secretary-General António Guterres said on 5 December that deep rifts among the world’s major powers are the main reason the Security Council has not yet agreed on his successor. Speaking in Doha, Qatar, after receiving the Doha Forum prize, he called the deadlock a demonstration of today’s sharp geopolitical divides, UN News reported. His second term ends on 31 December.",
+            "The Council is still voting among eight candidates, five women and three men. According to UN News’s list of nominees, they are Ivonne A-Baki and María Fernanda Espinosa of Ecuador, Rafael Grossi of Argentina, Rebeca Grynspan of Costa Rica, Lana Nusseibeh of the United Arab Emirates, Olara Otunnu of Uganda, Carolyn Rodrigues Birkett of Guyana and Feridun Hadi Sinirlioğlu of Türkiye."
+          ]},
+          { "heading": "Why it matters", "paragraphs": [
+            "The Secretary-General runs the UN’s secretariat and is its most visible diplomat. Under Article 97 of the UN Charter, the 193-member General Assembly appoints the Secretary-General on the Security Council’s recommendation, and any of the Council’s five permanent members can block a candidate. Mr Guterres argued that with two permanent members, Russia and the United States, involved in what he described as a war or a semi-war, the Council itself had become paralysed. He said his successor must be independent of powerful countries and that the first duty of the job is to defend the UN Charter. No woman has held the post."
+          ]},
+          { "heading": "What to watch next", "paragraphs": [
+            "The Council holds closed straw polls, in which members encourage or discourage each candidate, until one has majority support without a veto from a permanent member. Its recommendation then goes to the General Assembly. The new Secretary-General is due to take office in January 2027."
+          ]}
+        ],
+        "photo": {
+          "src": "assets/img/daily-edit/photos/2026-12-06-un-security-council-chamber.jpg",
+          "width": 1600, "height": 800,
+          "alt": "The empty UN Security Council chamber in New York, with its horseshoe-shaped table, blue and red chairs and a large mural on the far wall.",
+          "caption": "The Security Council chamber at UN Headquarters in New York, where the Council’s straw polls take place.",
+          "filePhoto": true, "taken": "2024-09-06",
+          "credit": "James D. Forrester (Jdforrester)",
+          "agency": "Wikimedia Commons",
+          "assetUrl": "https://commons.wikimedia.org/wiki/File:United_Nations_Headquarters_-_Security_Council_chamber,_angled_view_(cropped).jpg",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "permission": "CC BY 4.0 allows public display, cropping and keeping a hosted copy indefinitely, with credit.",
+          "modified": "Cropped to 2:1 and resized."
+        },
+        "sources": [
+          { "name": "UN News: ‘Paralysed’ Security Council stalls UN chief election (5 Dec 2026)", "url": "https://news.un.org/en/story/2026/12/1168937", "kind": "primary" },
+          { "name": "UN News: how the next Secretary-General is chosen, with the list of nominees (updated 22 Oct 2026)", "url": "https://news.un.org/en/story/2026/04/1167323", "kind": "primary" }
+        ],
+        "review": { "facts": true, "photo": true }
+      },
+      "briefs": [
+        {
+          "slug": "fao-emergency-appeal-2027",
+          "headline": "FAO asks for $3 billion to keep farms going in crisis zones",
+          "body": [
+            "The UN Food and Agriculture Organization launched a US$2.99 billion appeal on 4 December to help 80 million people in 54 countries and territories protect and restore their own food production in 2027. The request is about 20 per cent larger than last year’s, while humanitarian funding for food sectors fell 59 per cent between 2022 and 2025. “We’re not short of solutions. We’re short of scale,” said Rein Paulsen, who heads FAO’s emergencies office. FAO says each dollar spent in a farmer’s field produces $3.30 worth of food locally."
+          ],
+          "sources": [
+            { "name": "UN News: FAO seeks nearly $3 billion (4 Dec 2026)", "url": "https://news.un.org/en/story/2026/12/1168936", "kind": "primary" }
+          ],
+          "review": { "facts": true, "photo": true }
+        },
+        {
+          "slug": "nansen-refugee-award-2026",
+          "headline": "Libyan researcher wins the UN’s top refugee award",
+          "body": [
+            "Tarek Lamloum, president of the Benghazi Centre for Migration and Asylum Studies in Libya, is the global laureate of this year’s Nansen Refugee Award, the UN refugee agency announced in Geneva on 4 December. Four regional winners were also honoured, among them Dr Cynthia Maung, who fled Myanmar in 1988 and founded the Mae Tao Clinic, and Inés Santos of Ecuador’s Fundación Nia Kali. The award falls in the 75th anniversary year of the 1951 Refugee Convention."
+          ],
+          "sources": [
+            { "name": "UN News: Nansen Refugee Award winners (4 Dec 2026)", "url": "https://news.un.org/en/story/2026/12/1168931", "kind": "primary" }
+          ],
+          "review": { "facts": true, "photo": true }
+        }
+      ]
+    }
+  }
+}

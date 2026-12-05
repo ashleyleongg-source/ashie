@@ -1,0 +1,116 @@
+{
+  "id": "daily-edit-2026-12-05",
+  "date": "2026-12-05",
+  "publishedAt": "2026-12-05T07:30:00+08:00",
+  "status": "published",
+  "sections": {
+    "singapore": {
+      "lead": {
+        "slug": "appellate-division-president",
+        "headline": "Justice Kannan Ramesh to lead the High Court’s Appellate Division",
+        "standfirst": "The latest judicial appointments name a new President of the Appellate Division and renew terms for senior and international judges.",
+        "sections": [
+          { "heading": "What happened", "paragraphs": [
+            "Chief Justice Sundaresh Menon has appointed Justice Kannan Ramesh as President of the Appellate Division of the High Court from 31 December, the Prime Minister’s Office announced on 1 December. He succeeds Justice Woo Bih Li, who retires as a Judge of the Appellate Division on 30 December and has been appointed a Senior Judge. Justice Ramesh will be the division’s third President.",
+            "In the same announcement, Justices Dedar Singh Gill and Chua Lee Ming were reappointed as High Court Judges for one-year terms, from 12 December 2026 and 25 April 2027 respectively. Five Senior Judges, Justices Andrew Phang, Judith Prakash, Lee Seiu Kin, Chan Seng Onn and Tan Siong Thye, were reappointed for a year from 5 January 2027. So were 25 International Judges who sit in the Singapore International Commercial Court."
+          ]},
+          { "heading": "Why it matters", "paragraphs": [
+            "The Appellate Division, created in 2021, hears many civil appeals from the High Court so that the Court of Appeal, Singapore’s highest court, can concentrate on the most significant cases. Its President leads that work. Senior Judges are experienced judges appointed for fixed terms, which adds capacity without permanent posts, while International Judges from other legal systems help the commercial court handle cross-border business disputes. After these changes, the PMO said, the Supreme Court will have 32 judges, including the Chief Justice, plus the 25 International Judges."
+          ]},
+          { "heading": "What to watch next", "paragraphs": [
+            "Justice Ramesh takes up the post on 31 December. The Senior Judge and International Judge reappointments take effect on 5 January 2027."
+          ]}
+        ],
+        "photo": {
+          "src": "assets/img/daily-edit/photos/2026-12-05-supreme-court-singapore.jpg",
+          "width": 1600, "height": 800,
+          "alt": "The Supreme Court of Singapore’s disc-topped building rising behind trees and older colonnaded buildings on the bank of the Singapore River.",
+          "caption": "The Supreme Court building, with its disc-shaped top, seen across the Singapore River.",
+          "filePhoto": true, "taken": "2015-11-03",
+          "credit": "Zairon",
+          "agency": "Wikimedia Commons",
+          "assetUrl": "https://commons.wikimedia.org/wiki/File:Singapore_New_Supreme_Court_01.jpg",
+          "licence": "CC BY-SA 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "permission": "CC BY-SA 4.0 allows public display, cropping and keeping a hosted copy indefinitely, with credit. Our resized copy is shared under the same licence.",
+          "modified": "Trimmed to 2:1 and resized."
+        },
+        "sources": [
+          { "name": "Prime Minister’s Office: appointments and reappointments of Supreme Court Judges and International Judges (1 Dec 2026)", "url": "https://www.pmo.gov.sg/newsroom/appointments-and-reappointments-of-supreme-court-judges-and-international-judges-dec-2026/", "kind": "primary" }
+        ],
+        "review": { "facts": true, "photo": true }
+      },
+      "briefs": [
+        {
+          "slug": "us-tariffs-response",
+          "headline": "Singapore will contest a proposed rise in US tariffs",
+          "body": [
+            "Prime Minister Lawrence Wong said in a video message on 30 November that Singapore will contest US findings behind a proposed new round of tariffs, which Washington justifies by citing “excess capacity” and which could lift the rate on Singapore goods to as high as 20 per cent. Mr Wong said the rate was 10 per cent after the 2025 “Liberation Day” tariffs and later rose to 12.5 per cent. Under the two countries’ free trade agreement, he said, “the tariff rate should be zero.” Singapore will also seek lower rates through negotiation."
+          ],
+          "sources": [
+            { "name": "Prime Minister’s Office: PM Wong on US tariffs (30 Nov 2026)", "url": "https://www.pmo.gov.sg/newsroom/pm-lawrence-wong-on-us-tariffs-nov-2026/", "kind": "primary" }
+          ],
+          "review": { "facts": true, "photo": true }
+        },
+        {
+          "slug": "leaders-retreat-ipoh",
+          "headline": "PM Wong in Perak for the annual retreat with Anwar",
+          "body": [
+            "Prime Minister Lawrence Wong is in Ipoh, Malaysia, for the Malaysia-Singapore Leaders’ Retreat with Prime Minister Anwar Ibrahim on 4 and 5 December, the Prime Minister’s Office announced on 3 December. The yearly retreat is where the two leaders review joint projects, among them the Johor-Singapore Special Economic Zone, the Johor Bahru-Singapore RTS Link and cross-border electricity supply. Mr Wong travelled to Perak after an official visit to Ho Chi Minh City on 3 December."
+          ],
+          "sources": [
+            { "name": "Prime Minister’s Office: PM Wong to visit Ipoh (3 Dec 2026)", "url": "https://www.pmo.gov.sg/newsroom/pm-lawrence-wong-to-visit-ipoh-malaysia-dec-2026/", "kind": "primary" }
+          ],
+          "review": { "facts": true, "photo": true }
+        }
+      ]
+    },
+    "global": {
+      "lead": {
+        "slug": "strongest-el-nino-on-record",
+        "headline": "UN weather agency says this El Niño is the strongest on record",
+        "standfirst": "The WMO expects the event to last into 2027, with water shortages and drought already reported from Fiji to Panama.",
+        "sections": [
+          { "heading": "What happened", "paragraphs": [
+            "The World Meteorological Organization (WMO) said on 3 December that the current El Niño is the strongest since measurements began in 1950. “We are running out of superlatives,” WMO Secretary-General Celeste Saulo told reporters in Geneva. The agency forecasts that sea surface temperatures in the central equatorial Pacific will average 3.7°C above normal from December to February, against a peak of 2.6°C in the strong 2015–2016 event. In parts of the Pacific below the surface, water is more than 8°C warmer than average."
+          ]},
+          { "heading": "Why it matters", "paragraphs": [
+            "El Niño is a periodic warming of the tropical Pacific that shifts rainfall and temperatures around the world, bringing drought to some regions and heavy rain to others. The WMO said this one is already causing harm: nearly 55,000 people in Fiji were affected by water shortages as of 20 November, and drought is affecting 14 rivers in Panama. Citing Copernicus data, the WMO said global average temperatures have been more than 2°C above pre-industrial levels on 10 days, and it expects 2027 to be warmer than 2026. “We cannot prevent El Niño from occurring,” Ms Saulo said. “We can, however, reduce the losses associated with it.”"
+          ]},
+          { "heading": "What to watch next", "paragraphs": [
+            "The WMO puts the chance of El Niño lasting through March 2027 at close to 100 per cent, and about 80 per cent through March to May. Kamal Kishore, the UN Secretary-General’s Special Representative for disaster risk reduction, urged countries to plan and pay for recovery early, saying the response must continue until at least the end of 2027."
+          ]}
+        ],
+        "photo": null,
+        "sources": [
+          { "name": "UN News: strongest El Niño on record pushes temperatures into uncharted territory (3 Dec 2026)", "url": "https://news.un.org/en/story/2026/12/1168922", "kind": "primary" }
+        ],
+        "review": { "facts": true, "photo": true }
+      },
+      "briefs": [
+        {
+          "slug": "sudan-guesthouse-drone-strike",
+          "headline": "UN condemns a drone strike on aid workers’ guesthouse in Sudan",
+          "body": [
+            "A suspected drone struck a guesthouse used by humanitarian workers in Nyala, Sudan, on the night of 2 December while UN and aid agency staff were inside, UN News reported. A spokesperson said Secretary-General António Guterres was appalled that the building, where Sudan’s Deputy Humanitarian Coordinator was staying, had been hit, and called for accountability and an immediate end to hostilities. “We are not a legitimate target,” said Denise Brown, the UN’s humanitarian coordinator for Sudan. The war, which began in April 2023, has left more than 30 million people needing aid."
+          ],
+          "sources": [
+            { "name": "UN News: UN condemns drone strike on humanitarian guesthouse in Sudan (3 Dec 2026)", "url": "https://news.un.org/en/story/2026/12/1168923", "kind": "primary" }
+          ],
+          "review": { "facts": true, "photo": true }
+        },
+        {
+          "slug": "horn-of-africa-famine-warning",
+          "headline": "Guterres warns of famine risk in Sudan, South Sudan and Somalia",
+          "body": [
+            "Famine warning signs are flashing red in Somalia, South Sudan and Sudan, UN Secretary-General António Guterres told reporters in New York on 2 December. More than 19 million people in Sudan face acute food insecurity, and there is a credible risk of famine in parts of South Sudan’s Jonglei and Upper Nile states. The three countries’ aid plans are less than half funded, leaving a $2.8 billion gap. “In a world of abundance, famine is never inevitable,” Mr Guterres said, urging donors to fund the appeals early."
+          ],
+          "sources": [
+            { "name": "UN News: Horn of Africa famine warning (2 Dec 2026)", "url": "https://news.un.org/en/story/2026/12/1168919", "kind": "primary" }
+          ],
+          "review": { "facts": true, "photo": true }
+        }
+      ]
+    }
+  }
+}

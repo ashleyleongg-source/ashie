@@ -1,0 +1,21 @@
+{
+  "about": "Feeds the daily draft may read for candidate headlines. Switch a feed on (\"enabled\": true) only after checking that its terms allow automated use in a public GitHub workflow. Candidates are leads for the reviewer, never published text. If a feed needs a key, store it as a repository secret and name the secret in auth.secret; keys never go in this file or the site.",
+  "sources": [
+    { "name": "CNA (Singapore)", "section": "singapore", "feed": "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=10416", "enabled": false,
+      "terms": "CNA describes its RSS service as for personal, non-commercial use. Check https://www.channelnewsasia.com/rss before switching this on." },
+    { "name": "The Straits Times (Singapore)", "section": "singapore", "feed": "https://www.straitstimes.com/news/singapore/rss.xml", "enabled": false,
+      "terms": "Check SPH Media's terms for RSS reuse before switching this on." },
+    { "name": "UN News (Global)", "section": "global", "feed": "https://news.un.org/feed/subscribe/en/news/all/rss.xml", "enabled": false,
+      "terms": "Check the UN's terms of use (https://www.un.org/en/about-us/terms-of-use) before switching this on." },
+    { "name": "Reuters (Global)", "section": "global", "feed": "", "enabled": false,
+      "terms": "Licensed access only (Reuters Connect). Add the feed or API address your licence provides and name its key in auth.secret.",
+      "auth": { "header": "Authorization", "prefix": "Bearer ", "secret": "REUTERS_TOKEN" } },
+    { "name": "Associated Press (Global)", "section": "global", "feed": "", "enabled": false,
+      "terms": "Licensed access only (AP Newsroom / AP Media API). Add the address your licence provides and name its key in auth.secret.",
+      "auth": { "header": "x-api-key", "secret": "AP_API_KEY" } }
+  ],
+  "primaryReferences": {
+    "singapore": ["https://www.pmo.gov.sg/newsroom/", "https://www.parliament.gov.sg/", "https://www.eld.gov.sg/", "https://www.mas.gov.sg/news"],
+    "global": ["https://news.un.org/en/", "https://press.un.org/en"]
+  }
+}

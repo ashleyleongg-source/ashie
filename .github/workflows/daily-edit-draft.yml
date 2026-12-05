@@ -1,0 +1,68 @@
+# The Daily Edit · draft
+# Every morning, start a draft edition and open a draft pull request for review.
+# 23:15 UTC is 07:15 the next day in Singapore. GitHub may start scheduled jobs late.
+# Nothing is published here: a person fills in and checks the draft in the pull request.
+name: "Daily Edit: draft"
+
+on:
+  schedule:
+    - cron: "15 23 * * *"
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Edition date (YYYY-MM-DD). Leave empty for today in Singapore."
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: daily-edit-draft
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Start the draft (skipped if the date already has a draft or is published)
+        id: draft
+        run: node tools/daily-edit/edition.js draft "${{ inputs.date }}"
+        # Keys for licensed feeds come from repository secrets named in content/daily-edit/sources.json, e.g.:
+        # env:
+        #   REUTERS_TOKEN: ${{ secrets.REUTERS_TOKEN }}
+        #   AP_API_KEY: ${{ secrets.AP_API_KEY }}
+
+      - name: Open a draft pull request
+        if: steps.draft.outputs.created == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DATE: ${{ steps.draft.outputs.date }}
+        run: |
+          branch="daily-edit/$DATE"
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            echo "Branch $branch already exists; not opening another pull request."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add "content/daily-edit/drafts/$DATE.json"
+          git commit -m "Draft The Daily Edit for $DATE"
+          git push -u origin "$branch"
+          gh pr create --draft --base "${{ github.event.repository.default_branch }}" --head "$branch" \
+            --title "The Daily Edit, $DATE (draft)" \
+            --body "A draft edition for $DATE: content/daily-edit/drafts/$DATE.json.
+
+          To publish:
+          1. Write each story and check names, dates, figures and whether each policy is proposed, passed or in effect, against the sources. Attribute claims and mark opinion.
+          2. For each photo, record its credit, original page, licence and what the permission covers (public display, cropping, staying in the archive). Use photo: null if no image is cleared.
+          3. Set review.facts and review.photo to true for every story, then set status to \"reviewed\".
+          4. The \"Daily Edit: prepare\" check publishes it into this pull request. Merge to put it on the site.
+
+          Leave anything unverified in draft. See README.md, \"The Daily Edit\"."
