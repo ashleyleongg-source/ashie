@@ -160,6 +160,8 @@
 
   /* ---------- Case file and evidence ---------- */
   $("case-intro").textContent = current.intro;
+  // a case may name its own spot illustration (case.art, in assets/img/mystery/); the tea pavilion is the default
+  if (current.art) document.querySelector(".m-file__art").src = ART + current.art;
   var evPanel = $("evidence-panel");
   var evButtons = Array.prototype.slice.call(document.querySelectorAll(".m-evidence__card"));
   evButtons.forEach(function (b) {
@@ -416,6 +418,13 @@
     (clueIdx || []).forEach(function (i) { clueEls[i].classList.add("is-hinted"); });
     (cellKeys || []).forEach(function (k) { if (cellByKey[k]) cellByKey[k].btn.classList.add("is-hinted"); });
   }
+  // clues are marked with blossoms, not numbers, so a hint names a clue by
+  // its opening words (and the clue's row is highlighted)
+  function clueRef(i) {
+    var words = current.clues[i].text.split(/\s+/);
+    var start = words.slice(0, 3).join(" ").replace(/[.,;:!?]+$/, "");
+    return "\u201c" + start + (words.length > 3 ? "\u2026" : "") + "\u201d";
+  }
   function truth(a, b) { return sol.group[a] === sol.group[b]; }
   function cluesMentioning(a, b) {
     var out = [];
@@ -436,7 +445,7 @@
       if (r.type !== "same" && r.type !== "different") continue;
       var k = pairKey(r.a, r.b), want = r.type === "same" ? "o" : "x";
       if (markOf(k) !== want)
-        return { text: (Object.keys(st.marks).length ? "Look at clue " : "Start with clue ") + (i + 1) + ". It tells you directly how " + nameOf(r.a) + " and " + nameOf(r.b) + " fit together.", clues: [i], cells: [k] };
+        return { text: (Object.keys(st.marks).length ? "Look at " : "Start with ") + clueRef(i) + ": it links " + nameOf(r.a) + " and " + nameOf(r.b) + " directly.", clues: [i], cells: [k] };
     }
     // 3. a row or column with one square left
     for (var j = 0; j < cells.length; j++) {
@@ -479,7 +488,7 @@
     // 6. otherwise, nudge towards a clue about an unfinished pair
     var open = cells.find(function (c) { return !markOf(c.key); });
     var about = open ? cluesMentioning(open.col, open.row) : [];
-    return { text: open ? "Think about " + nameOf(open.col) + " and " + nameOf(open.row) + (about.length ? ". Clue " + (about[0] + 1) + " is a good place to start." : ". Rule out what the clues make impossible.") : "Keep going: read the clues again.", clues: about.slice(0, 1), cells: open ? [open.key] : [] };
+    return { text: open ? "Think about " + nameOf(open.col) + " and " + nameOf(open.row) + (about.length ? ". Start with " + clueRef(about[0]) + "." : ". Rule out what the clues make impossible.") : "Keep going: read the clues again.", clues: about.slice(0, 1), cells: open ? [open.key] : [] };
   }
   $("btn-hint").addEventListener("click", function () {
     var h = nextHint();

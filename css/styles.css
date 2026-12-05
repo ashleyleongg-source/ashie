@@ -808,3 +808,96 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
     .calendar > .art { display: block; }
   }
 }
+
+/* =====================================================================
+   Watercolor details in the one-screen layout
+   An illustrated strip of ivory paper below the window frame (a coral koi,
+   a honey starfish and a trail of bubbles and gold flecks), a calendar row
+   sized to its month so The Daily Edit keeps larger illustrations, and the
+   panel accents set back in place. The strip is counted in the height
+   budget: about 38px at 1366 × 768 and 31px at 1280 × 720.
+   ===================================================================== */
+.scene__border { display: none; }
+
+@media (min-width: 1101px) and (max-height: 1000px) {
+  :root { --strip: clamp(24px, calc(13dvh - 62px), 44px); }
+
+  /* the bottom strip: its own layer, anchored to the foot of the scene */
+  .scene { padding-bottom: var(--strip); }
+  .window { min-height: calc(100dvh - 10px - var(--strip)); }
+  .scene__border { display: block; position: absolute; left: 0; right: 0; bottom: 0; height: var(--strip); z-index: 2; pointer-events: none; }
+  .scene__border img { position: absolute; display: block; height: auto; user-select: none; }
+  .scene__border .scene__trail { left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }   /* trims only empty paper above and below the trail */
+  .scene__border .scene__koi { left: 6.6%; bottom: 0; width: auto; height: calc(var(--strip) + 26px); }       /* the tail lifts over the frame */
+  .scene__border .scene__starfish { left: 65.5%; bottom: 2px; width: auto; height: calc(var(--strip) - 2px); }
+
+  /* masthead: an ivory wash pushes the wisteria back from the wordmark;
+     the koi pair is a little larger, the chimes stay at the right */
+  .masthead__text::before {
+    content: ""; position: absolute; z-index: -1; inset: -18% -16% -22% -12%;
+    background: radial-gradient(closest-side, rgba(253, 246, 235, .88), rgba(253, 246, 235, .6) 55%, rgba(253, 246, 235, 0));
+  }
+  .masthead__koi { height: 112%; top: -10%; right: calc(var(--hd) * 4.1); }
+
+  /* rows: the top row is as tall as its month needs; The Daily Edit and
+     Study Notes take the rest of the window */
+  .row--top { flex: 0 0 auto; }
+  .row--bottom { flex: 1 1 0; }
+
+  /* calendar: the checklist paper is as tall as the month beside it, and
+     its list scrolls inside (the coral and starfish stay on its corner) */
+  .calendar { align-items: stretch; padding-top: 0; padding-bottom: 2px; }
+  .day { min-height: clamp(22px, calc(4.6dvh - 9px), 32px); }   /* 26px at 768, 24px at 720 */
+  .checklist { contain: size; display: flex; flex-direction: column; padding-bottom: 30px; }
+  .checklist__list { flex: 1 1 auto; min-height: 0; max-height: none; }
+  .calendar__bubble--1 { left: 16px; top: 66px; width: 10px; }
+  .calendar__bubble--2 { left: 32px; top: 84px; width: 7px; }
+  .calendar__bubble--3 { left: 14px; top: 100px; width: 8px; }
+  .calendar__sprig { left: 6px; bottom: -2px; height: 70px; }
+
+  /* puzzle tiles: an even 2 × 2 group a little left of centre */
+  .puzzles { padding: 4px 96px 4px 18px; }
+  .puzzles__twig { right: 18px; top: -10px; height: 76px; }
+  .puzzles__bubble--1 { right: 52px; top: 70px; }
+  .puzzles__bubble--2 { right: 70px; top: 92px; }
+  .puzzles__speck--1 { right: 28px; top: 112px; }
+  .puzzles__shrimp { right: -4px; bottom: -2px; width: 78px; }
+
+  /* The Daily Edit: a tighter nameplate and date strip; the illustrations
+     fill the shared artwork row on one baseline above the frame */
+  .paper { padding: 0 12px 0; }
+  .paper__title { font-size: clamp(1.25rem, 4.2cqi, 1.55rem); line-height: 1; }
+  .paper__sprig { width: 30px; }
+  .paper__dateline { margin-top: .1rem; padding: .05rem .1rem; }
+  .paper__columns { margin-top: .3rem; }
+  .story__section { margin-bottom: .15rem; padding: .02rem .4rem; }
+  .story__headline { font-size: 1.08rem; line-height: 1.05; margin-bottom: .15rem; }
+  .story__summary { margin-bottom: .1rem; }
+  .story__art { position: relative; display: block; min-height: clamp(66px, calc(15dvh - 30px), 130px); padding: 0; }
+  .story__img, .story:last-child .story__img {
+    position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%);
+    width: auto; height: auto; max-width: 93%; max-height: calc(100% - 12px);   /* 8px under the links, 4px above the frame */
+  }
+  .story:last-child .story__img { max-width: 84%; }
+
+  /* cat column: the wisteria hugs the left edge so the tabs sit on ivory;
+     the olive branch rises from the inner corner and sweeps right along
+     the base, with a bubble and gold flecks just above it */
+  .sidebar__wisteria { left: -98px; width: 128px; }
+  .sidebar__sprig--rise { left: 4px; bottom: 2px; height: 70px; transform: rotate(-8deg); }
+  .sidebar__sprig--trail { left: 12px; bottom: -12px; height: 128px; transform: rotate(80deg); }
+  .sidebar__bubble { left: 64px; bottom: 54px; width: 10px; opacity: .6; }
+  .sidebar__speck--1 { left: 40px; bottom: 62px; }
+  .sidebar__speck--2 { left: 98px; bottom: 44px; }
+  .sidebar__speck--3 { left: 128px; bottom: 56px; }
+
+  /* Study Notes: the book stack sits higher, beside the lower folder rows,
+     with the long stem behind it; the shell and starfish sit together in
+     front of the taller right-hand stem */
+  .notes { padding-bottom: 36px; }
+  .notes__books { bottom: 46px; }
+  .notes__stem { left: 2px; bottom: 2px; height: clamp(170px, 34cqi, 210px); }
+  .notes__sprig { right: 8px; bottom: 6px; height: 150px; }
+  .notes__scallop { width: 40px; right: 46px; bottom: 6px; }
+  .notes__starfish { width: 44px; right: 12px; bottom: 10px; }
+}

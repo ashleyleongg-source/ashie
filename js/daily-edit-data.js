@@ -12,7 +12,8 @@
  *  stories[]   one per column (two columns are designed for)
  *    section   column label, e.g. "Singapore Politics"
  *    headline  the story headline
- *    summary   1–2 sentence standfirst of about 25–40 words, always visible
+ *    summary   one-sentence standfirst of about 15–18 words, always visible
+ *              (the dashboard shows three lines on a laptop screen)
  *    body[]    paragraphs shown when the reader presses "Read the full story"
  *    image     path to the column illustration ("" to hide it)
  *    imageAlt  short description of the image ("" if decorative)
@@ -28,7 +29,7 @@ window.DAILY_EDIT_EDITION = {
       section: "Singapore Politics",
       headline: "How a bill becomes law in Singapore",
       summary:
-        "A simple walk through Singapore's law-making process — from the moment a bill is introduced in Parliament, through debate and scrutiny, to the day it comes into effect.",
+        "The path through Parliament, from a bill's first reading to the President's assent.",
       body: [
         "Most bills start life in a ministry, which drafts the proposed law, often after a public consultation. A minister then introduces it in Parliament at the First Reading, where only its title is read and the text is published for everyone to study.",
         "At the Second Reading, Members of Parliament debate the bill's general principles and then vote on it. Next comes the committee stage: the bill is examined clause by clause, usually by the whole House sitting as a committee, or occasionally by a Select Committee that can hear from the public.",
@@ -43,7 +44,7 @@ window.DAILY_EDIT_EDITION = {
       section: "Global Politics",
       headline: "How governments negotiate climate agreements",
       summary:
-        "A look at how nearly 200 countries come together under the UN to set shared climate goals, balance very different interests, and turn commitments into action.",
+        "How nearly 200 countries agree on climate goals at UN talks, and why money is the hardest part.",
       body: [
         "Global climate talks run under the UN Framework Convention on Climate Change. Every year its members meet at a Conference of the Parties, or COP, where decisions are made by consensus — so a single country can hold up an agreement.",
         "Countries rarely negotiate alone. They work in blocs such as the G77 and China, the Alliance of Small Island States, the Least Developed Countries and the European Union, pooling their influence around shared concerns like rising seas or development finance.",

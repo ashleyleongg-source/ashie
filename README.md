@@ -45,26 +45,29 @@ To add or rename a tab, copy one `<li>` in that list. Each icon is a 64px image 
 
 ## After changing CSS or JS
 
-Every stylesheet and script link ends in a version, such as `css/styles.css?v=20261204c`. Browsers keep old copies of these files, so after you change one, update the version in `index.html`, `mystery.html` and `investment.html` (any new value works, such as today's date). Otherwise visitors may still see the old styling.
+Every stylesheet and script link ends in a version, such as `css/styles.css?v=20261206a`. Browsers keep old copies of these files, so after you change one, update the version in `index.html`, `mystery.html` and `investment.html` (any new value works, such as today's date). Otherwise visitors may still see the old styling.
 
 ## Fitting one screen on a laptop
 
 On desktop windows up to 1000px tall, the dashboard, the Daily Case and Investment Learning fit the window without scrolling. Most laptop browsers leave 650–800px of height once the toolbar is counted. I checked each page at 1366 × 768 and 1280 × 720 in the browser's own viewport, at 100% zoom.
 
 - The rules are at the end of `css/styles.css` and `css/mystery.css`, under "Fit one screen". They use `max-height: 1000px` and size things from `100dvh`, the window's height. They apply from 1101px wide on the dashboard and from 1160px wide on the Daily Case.
-- **Dashboard:** the window bars and masthead are slimmer. The panels share the remaining height in their two rows, the portrait scales with the window, and the task list scrolls inside its card when it gets long.
-- **Daily Case:** the header collapses to three short lines. The grid's squares are sized from the window height, and the case file and clues share one column the height of the grid, which scrolls on its own if a case needs more room. A hint or the accusation's answer makes the squares a little smaller, so the grid and the accusation stay in view.
+- **Dashboard:** the window bars and masthead are slimmer. The calendar row is as tall as its month needs, and The Daily Edit and Study Notes take the rest, so the two illustrations fill their shared row at the foot of the columns. The portrait scales with the window, and the task list scrolls inside its card, which matches the height of the month. A strip of illustrated paper (about 38px at 768 tall, 31px at 720) sits below the window frame.
+- **Daily Case:** the header collapses to three short lines, and the corner artwork is sized against the window (wisteria and lantern about 34% across, blossom 28%, koi pond 24%, with the accusation starting just past the pond). The grid's squares are sized from the window height, and the case file and clues share one column the height of the grid, which scrolls on its own if a case needs more room. A hint or the accusation's answer makes the squares a little smaller, so the grid and the accusation stay in view.
 - **When things don't fit:** nothing is cut off. An open note, a full story, a narrow window or browser zoom just makes the page taller, and it scrolls as usual. Taller windows and phones keep their earlier layouts.
 
-In this layout the masthead uses three images made from `dashboard-background.png`:
+In this layout the masthead and the bottom strip use six images made from `dashboard-background.png`:
 
 | File | What it is |
 |---|---|
 | `masthead-band.jpg` | the top of the background with the koi and wind chimes painted out (paper texture from lower in the same image) |
 | `masthead-koi.png` | the two koi and their bubbles, cut out |
 | `masthead-chimes.png` | the six wind chimes, cut out |
+| `border-koi.png` | the coral koi from the bottom border, cut out (its tail lifts over the window frame) |
+| `border-starfish.png` | the honey starfish from the bottom border, cut out |
+| `border-trail.png` | the bottom border's bubbles and gold flecks, moved closer together so they fit the shorter strip |
 
-If you replace `dashboard-background.png`, remake these three, or the old koi and chimes will show on laptops.
+If you replace `dashboard-background.png`, remake these six, or the old artwork will show on laptops.
 
 ## Changing the puzzle links
 
@@ -103,6 +106,7 @@ Progress (grid marks, undo history, accusation choices, hints used, wrong guesse
    - `id`: a stable, unique id in lowercase letters and hyphens. Progress is saved under it, so don't change it once the case is published.
    - `edition`: the release date, `"YYYY-MM-DD"`.
    - `title`, `difficulty`, `intro`, `resolution`: shown on the page.
+   - `art` (optional): the Case File illustration beside the intro, a file in `assets/img/mystery/`. Without it the tea pavilion is shown.
    - `categories`: `people`, `places` and `motives`, each with the same number of `items` (3 now; the grid also handles 4 or 5). Each item has an `id`, a `name`, an optional `art` file from `assets/img/mystery/`, and an optional `note` for the evidence cards.
    - `clues`: each has display `text` and a `rule` the checker can test: `same` / `different` (two items go together or not), `either` (an item goes with one of several), and `culprit` / `notCulprit` (the culprit's set does or doesn't include an item).
    - `answer`: `{ who, where, why }`, as item ids.
