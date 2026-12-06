@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261206g">
+  <link rel="stylesheet" href="css/styles.css?v=20261206h">
 </head>
 <body class="home">
   <!-- Icon sprite (decorative line icons) -->
@@ -22,12 +22,12 @@
   <a class="skip-link" href="#dashboard">Skip to dashboard</a>
 
   <div class="home-page">
-    <!-- Cover: the wisteria band (assets/img/masthead-band.jpg) with the koi and
-         wind chimes laid over it. All decoration; the heading is live text. -->
+    <!-- Cover: the panoramic watercolour in two pieces (wisteria on the left,
+         koi and wind chimes on the right), clipped to the cover. The heading is live text. -->
     <header class="home-cover">
-      <div class="art" aria-hidden="true">
-        <img class="accent cover__koi" src="assets/img/masthead-koi.png" alt="">
-        <img class="accent cover__chimes" src="assets/img/masthead-chimes.png" alt="">
+      <div class="cover__art" aria-hidden="true">
+        <img class="cover__wisteria" src="assets/img/home/cover-wisteria.jpg" alt="">
+        <img class="cover__koi-chimes" src="assets/img/home/cover-koi-chimes.jpg" alt="">
       </div>
       <h1 class="home-title">Home</h1>
     </header>
@@ -55,9 +55,7 @@
         </nav>
 
         <div class="art" aria-hidden="true">
-          <img class="accent side__sprig" src="assets/img/accent-seaweed-2.png" alt="">
-          <img class="accent side__bubble side__bubble--1" src="assets/img/bubble-pearl-sm.png" alt="">
-          <img class="accent side__bubble side__bubble--2" src="assets/img/bubble-blue-sm.png" alt="">
+          <img class="accent side__sprig" src="assets/img/home/accent-sprig.png" alt="">
         </div>
       </aside>
 
@@ -89,8 +87,10 @@
 
             <!-- the selected day's agenda: its events, then its tasks (shared with calendar.html) -->
             <div class="agenda" role="region" aria-labelledby="tasks-title">
-              <h3 class="agenda__title" id="tasks-title">Today</h3>
-              <p class="agenda__date" id="agenda-date"></p>
+              <div class="agenda__head">
+                <h3 class="agenda__title" id="tasks-title">Today</h3>
+                <p class="agenda__date" id="agenda-date"></p>
+              </div>
               <ul class="agenda__events" id="agenda-events" hidden></ul>
               <ul class="agenda__list" id="task-list"></ul>
               <form class="agenda__add" id="task-form" autocomplete="off">
@@ -98,7 +98,7 @@
                 <input id="task-input" type="text" placeholder="Add task…" maxlength="80">
                 <button type="submit" class="icon-btn icon-btn--small" aria-label="Add task"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
               </form>
-              <img class="accent agenda__coral" src="assets/img/accent-coral-2.png" alt="" aria-hidden="true">
+              <img class="accent agenda__coral" src="assets/img/home/accent-coral.png" alt="" aria-hidden="true">
             </div>
           </div>
         </section>
@@ -163,7 +163,7 @@
         </section>
 
         <figure class="vignette" aria-hidden="true">
-          <img src="assets/img/daily-edit/cat-branch.png" alt="">
+          <img src="assets/img/home/snoopy-blossoms.png" alt="" width="520" height="338">
         </figure>
 
         <section class="sec sec--notes" id="study-notes" aria-labelledby="notes-title">
@@ -172,31 +172,29 @@
           </header>
           <div class="notes" id="notes">
             <ul class="folders" id="folders"></ul>
-            <div class="notes__art" aria-hidden="true">
-              <img class="accent notes__sprig" src="assets/img/accent-seaweed-2.png" alt="">
-              <img class="notes__books" src="assets/img/book-stack.png" alt="">
-            </div>
+            <img class="notes__books" src="assets/img/home/book-stack-shell.png" alt="" aria-hidden="true" width="600" height="424">
           </div>
         </section>
       </aside>
     </div>
 
-    <!-- bottom strip: coral koi, starfish, bubbles and a shell on a dotted trail -->
+    <!-- bottom strip: koi, bubbles, gold flecks, starfish and shell from the accent sheet -->
     <div class="home-strip" aria-hidden="true">
-      <img class="accent strip__koi" src="assets/img/border-koi.png" alt="">
-      <img class="accent strip__bubble strip__bubble--1" src="assets/img/bubble-pearl-md.png" alt="">
-      <img class="accent strip__bubble strip__bubble--2" src="assets/img/bubble-blue-sm.png" alt="">
-      <img class="accent strip__bubble strip__bubble--3" src="assets/img/bubble-pearl-sm.png" alt="">
-      <img class="accent strip__starfish" src="assets/img/border-starfish.png" alt="">
-      <img class="accent strip__bubble strip__bubble--4" src="assets/img/bubble-blue-md.png" alt="">
-      <img class="accent strip__shell" src="assets/img/accent-scallop.png" alt="">
+      <img class="accent strip__koi" src="assets/img/home/accent-koi.png" alt="">
+      <img class="accent strip__bubbles strip__bubbles--1" src="assets/img/home/accent-bubbles.png" alt="">
+      <img class="accent strip__flecks strip__flecks--1" src="assets/img/home/accent-gold-flecks.png" alt="">
+      <img class="accent strip__bubbles strip__bubbles--2" src="assets/img/home/accent-bubbles.png" alt="">
+      <img class="accent strip__flecks strip__flecks--2" src="assets/img/home/accent-gold-flecks.png" alt="">
+      <img class="accent strip__starfish" src="assets/img/home/accent-starfish.png" alt="">
+      <img class="accent strip__flecks strip__flecks--3" src="assets/img/home/accent-gold-flecks.png" alt="">
+      <img class="accent strip__shell" src="assets/img/home/accent-shell.png" alt="">
     </div>
   </div>
 
-  <script src="js/config.js?v=20261206g"></script>
-  <script src="js/daily-edit/model.js?v=20261206g"></script>
-  <script src="js/daily-edit/editions.js?v=20261206g"></script>
-  <script src="js/calendar/store.js?v=20261206g"></script>
-  <script src="js/app.js?v=20261206g"></script>
+  <script src="js/config.js?v=20261206h"></script>
+  <script src="js/daily-edit/model.js?v=20261206h"></script>
+  <script src="js/daily-edit/editions.js?v=20261206h"></script>
+  <script src="js/calendar/store.js?v=20261206h"></script>
+  <script src="js/app.js?v=20261206h"></script>
 </body>
 </html>
