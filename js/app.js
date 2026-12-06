@@ -392,11 +392,17 @@
       return ed ? { key: k, ed: ed, sample: false } : sample && sample.sections[k] ? { key: k, ed: sample, sample: true } : null;
     }).filter(Boolean);
     var dateFmt = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
-    // a short preview: the standfirst cut to about 22 words, at a word break
+    // a short, complete preview: whole sentences of the lead's previewSummary
+    // (or its standfirst) up to about 30 words; never cut mid-sentence
     function preview(text, max) {
-      var words = String(text || "").trim().split(/\s+/);
-      if (words.length <= max) return words.join(" ");
-      return words.slice(0, max).join(" ").replace(/[,;:.\u2014\u2013-]+$/, "") + "\u2026";
+      var sentences = String(text || "").trim().match(/[^.!?]+[.!?]+["\u201d\u2019)]*\s*|[^.!?]+$/g) || [];
+      var out = "", words = 0;
+      for (var i = 0; i < sentences.length; i++) {
+        var n = sentences[i].trim().split(/\s+/).length;
+        if (out && words + n > max) break;
+        out += sentences[i]; words += n;
+      }
+      return out.trim();
     }
 
     cols.textContent = "";
@@ -411,17 +417,21 @@
       var kids = [el("div", { class: "story__text" }, [
         el("div", { class: "story__meta" }, [el("p", { class: "story__section", text: name + " News & Politics" }), dateLine]),
         el("h3", { class: "story__headline", id: "story-h-" + i }, [el("a", { class: "story__link", href: href, text: lead.headline })]),
-        el("p", { class: "story__summary", text: preview(lead.previewSummary || lead.standfirst, 22) }),
-        el("a", { class: "story__more", href: href, "aria-label": "Read the " + name + " edition: " + lead.headline, text: "Read the " + name + " edition →" })
+        // the summary, with the link to the edition running on at its end
+        el("p", { class: "story__summary" }, [preview(lead.previewSummary || lead.standfirst, 30) + " ",
+          el("a", { class: "story__more", href: href, "aria-label": "Read the " + name + " edition: " + lead.headline, text: "Read the " + name + " edition →" })])
       ])];
       // the lead's photo only once it is approved; no photo, no image area
       var ph = lead.photo, approved = ph && ph.src && lead.review && lead.review.photo === true;
       if (approved) {
         var img = el("img", { src: ph.src, alt: ph.alt || "", width: ph.width, height: ph.height, loading: "lazy", decoding: "async" });
+        // optional per-photo framing: "focus" (an object-position such as "50% 35%")
+        // and "fit": "contain" for a photo that must keep its original framing
+        if (ph.focus) img.style.objectPosition = ph.focus;
         var credit = [ph.credit, ph.agency].filter(Boolean).join(" / ");
         var cap = el("figcaption", null, ["Photo: " + credit + (ph.licence ? ", " : "")].concat(ph.licence ? [ph.licenceUrl ? el("a", { href: ph.licenceUrl, rel: "license noopener", target: "_blank", text: ph.licence }) : ph.licence] : []));
-        var fig = el("figure", { class: "story__photo" }, [el("div", { class: "story__frame" }, [img]), cap]);
-        img.addEventListener("error", function () { fig.remove(); }, { once: true });
+        var fig = el("figure", { class: "story__photo" + (ph.fit === "contain" ? " story__photo--contain" : "") }, [el("div", { class: "story__frame" }, [img]), cap]);
+        img.addEventListener("error", function () { fig.remove(); evenCredits(); }, { once: true });
         kids.push(fig);
       }
       cols.appendChild(el("article", { class: "story", "aria-labelledby": "story-h-" + i }, kids));
@@ -430,6 +440,16 @@
   }
   window.renderDailyEdit = renderDailyEdit; // call again after loading a new edition
   renderDailyEdit();
+  // the two credits take the same height, so the photos above them match
+  function evenCredits() {
+    var caps = Array.prototype.slice.call(document.querySelectorAll("#paper-columns figcaption"));
+    caps.forEach(function (c) { c.style.minHeight = ""; });
+    var tallest = Math.max.apply(null, caps.map(function (c) { return c.offsetHeight; }).concat(0));
+    caps.forEach(function (c) { c.style.minHeight = tallest + "px"; });
+  }
+  evenCredits();
+  window.addEventListener("resize", function () { requestAnimationFrame(evenCredits); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(evenCredits);
 
   /* =====================================================================
      4. Study Notes
@@ -524,7 +544,50 @@
     });
     if (focusSel) { var f = foldersEl.querySelector(focusSel); if (f) f.focus(); }
     else if (editing) { var t = foldersEl.querySelector(".note-editor input"); if (t) t.focus(); }
+    fitBooks();
   }
+
+  // The book stack sits at the foot of Study Notes. Each folder row beside it
+  // stops where the art's outline begins (shell, then each book, from the top);
+  // if that would cut a folder's name short, the art moves below the list.
+  var BOOK_EDGE = [[0, .34], [.37, .15], [.52, .05], [.66, 0]]; // [fraction down the art, where its left edge is]
+  // sizes to try, as shares of the rail, before the art moves below the list
+  var BOOK_SIZES = ["60%", "53%", "47%"];
+  function fitBooks() {
+    var notesEl = foldersEl.parentNode;
+    notesEl.classList.remove("books-below");
+    for (var i = 0; i < BOOK_SIZES.length; i++) {
+      notesEl.style.setProperty("--books-share", BOOK_SIZES[i]);
+      if (fitBooksAt(notesEl)) return;
+    }
+    notesEl.style.removeProperty("--books-share");
+    Array.prototype.forEach.call(foldersEl.querySelectorAll(".folder"), function (r) { r.style.marginRight = ""; });
+    notesEl.classList.add("books-below");
+  }
+  function fitBooksAt(notesEl) {
+    var art = notesEl.querySelector(".notes__books");
+    var rows = Array.prototype.slice.call(foldersEl.querySelectorAll(".folder"));
+    rows.forEach(function (r) { r.style.marginRight = ""; });
+    if (!art || !art.offsetWidth || getComputedStyle(art).position !== "absolute") return true;
+    var a = art.getBoundingClientRect(), right = notesEl.getBoundingClientRect().right;
+    rows.forEach(function (row) {
+      var t = row.querySelector(".folder__toggle").getBoundingClientRect();
+      if (t.bottom <= a.top + 2) return;
+      var y0 = (t.top - a.top) / a.height, y1 = (t.bottom - a.top) / a.height, edge = 1;
+      BOOK_EDGE.forEach(function (b, i) {
+        var next = i + 1 < BOOK_EDGE.length ? BOOK_EDGE[i + 1][0] : 1;
+        if (y1 > b[0] && y0 < next) edge = Math.min(edge, b[1]);
+      });
+      row.style.marginRight = Math.max(0, Math.ceil(right - (a.left + edge * a.width) + 8)) + "px";
+    });
+    return !rows.some(function (row) { var n = row.querySelector(".folder__name"); return n && n.scrollWidth > n.clientWidth + 1; });
+  }
+  var fitQueued = false;
+  function queueFit() { if (fitQueued) return; fitQueued = true; requestAnimationFrame(function () { fitQueued = false; fitBooks(); }); }
+  window.addEventListener("resize", queueFit);
+  var booksArt = document.querySelector(".notes__books");
+  if (booksArt && !booksArt.complete) booksArt.addEventListener("load", queueFit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueFit);
 
   foldersEl.addEventListener("click", function (e) {
     var t;

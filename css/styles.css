@@ -156,9 +156,22 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85em;
   -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent);
 }
 .cover__art img { position: absolute; top: 0; max-width: none; width: auto; user-select: none; }
-.cover__wisteria { left: 0; height: calc(var(--cover-h) * 1.75); }
-.cover__koi { right: 23%; top: calc(var(--cover-h) * .1); height: calc(var(--cover-h) * .8); }
-.cover__chimes { right: 2.5%; height: calc(var(--cover-h) * 1.04); }
+/* left to right, as in the mockup: wisteria 0-65%, koi about 60-75%, chimes 78-97% */
+.cover__wisteria { left: 0; height: calc(var(--cover-h) * 1.6); }
+/* its leafy tail again, smaller, so the branch tapers on toward the koi */
+.cover__wisteria-tail { left: calc(var(--cover-h) * 1.6 * 2.97); top: -2px !important; height: calc(var(--cover-h) * .98);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 80%, transparent); mask-image: linear-gradient(90deg, transparent, #000 22%, #000 80%, transparent); }
+.cover__koi--b { left: 60.5%; top: 44%; height: calc(var(--cover-h) * .4); }
+.cover__koi--a { left: 68%; top: 4%; height: calc(var(--cover-h) * .5); }
+/* the four chimes are cut apart and spaced along a twig, each at the same scale */
+.cover__chimes { position: absolute; left: 78%; width: 19%; top: 0; bottom: 0; }
+.cover__chimes img { position: absolute; top: calc(var(--cover-h) * -.02); max-width: none; width: auto; }
+.chime__branch { top: calc(var(--cover-h) * -.06) !important; left: -2%; height: calc(var(--cover-h) * .337); }
+.chime__branch--2 { left: auto; right: -2%; transform: scaleX(-1); }
+.chime--1 { left: 8%; height: calc(var(--cover-h) * .849); transform: translateX(-63%); }
+.chime--2 { left: 36%; height: calc(var(--cover-h) * .949); transform: translateX(-51%); }
+.chime--3 { left: 64%; height: calc(var(--cover-h) * 1.0); transform: translateX(-46%); }
+.chime--4 { left: 92%; height: calc(var(--cover-h) * .949); transform: translateX(-40%); }
 /* left edge on the centre column; baseline just above the first rule */
 .home-title {
   position: relative; z-index: 1;
@@ -172,7 +185,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85em;
 /* ---------- The three columns ---------- */
 .home-grid {
   position: relative; z-index: 1; flex: 1;
-  display: grid; grid-template-columns: minmax(0, 15fr) minmax(0, 59fr) minmax(0, 26fr);
+  display: grid; grid-template-columns: minmax(0, 15fr) minmax(0, 59.6fr) minmax(0, 25.4fr);
   align-items: start;
 }
 /* the rule under the heading starts at the centre column, as in the mockup */
@@ -192,7 +205,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85em;
   display: flex; align-items: center; justify-content: space-between; gap: .6rem;
   padding: 1px 0 3px; margin-bottom: 6px; border-bottom: 1px solid var(--rule-mid);
 }
-.wash { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 9px; padding: 2px 32px 2px 8px; min-width: 0; }
+.wash { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 9px; padding: 3px 22px 3px 8px; min-width: 0; min-height: 30px; }
 .wash::before {               /* one shared brushstroke, tinted near #F6C4B5: same scale and opacity everywhere */
   content: ""; position: absolute; z-index: -1; inset: 0 0 -1px -4px;
   background: url("../assets/img/home/accent-brushstroke.png") left center / 100% 100% no-repeat;
@@ -209,7 +222,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85em;
 .sec__link:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- Left column: clock and links ---------- */
-.clock { position: relative; padding: 14px 0 7px; border-bottom: 1px solid var(--rule); text-align: center; }
+.clock { position: relative; padding: 14px 0 4px; border-bottom: 1px solid var(--rule); text-align: center; }
 .clock__sprig { right: -6px; top: -12px; width: 62px; transform: rotate(-16deg); opacity: .9; }
 .clock__tiles { display: flex; justify-content: center; gap: 5px; }
 .flip {
@@ -268,7 +281,8 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85em;
 .day:focus-visible { outline-offset: -3px; }
 
 .agenda {
-  position: relative; display: flex; flex-direction: column; min-width: 0;
+  /* header, events, a task list that takes (and scrolls within) the rest, then the form */
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; min-width: 0; min-height: 0;
   padding: 7px 9px 8px; border-radius: 7px;
   background: var(--grain), linear-gradient(#fbebe7, #f7e1dc);
   border: 1px solid rgba(222, 178, 170, .85);
@@ -279,8 +293,11 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85em;
 .agenda__events li { display: flex; gap: .55rem; font-size: .8rem; line-height: 1.25; padding: 3px 0; border-bottom: 1px solid var(--rule-soft); }
 .agenda__events time, .agenda__events .ev-time { flex: none; min-width: 2.9em; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
 .agenda__events[hidden] { display: none; }
-.agenda__list { flex: 1; min-height: 0; overflow-y: auto; }
-.agenda__events { flex: none; max-height: 40%; overflow-y: auto; }
+.agenda__head { grid-row: 1; }
+.agenda__events { grid-row: 2; }
+.agenda__list { grid-row: 3; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.agenda__add { grid-row: 4; }
+.agenda__events { max-height: 5.2em; overflow-y: auto; }
 .task { display: flex; align-items: center; gap: .2rem; min-height: 25px; font-size: .82rem; line-height: 1.25; border-bottom: 1px solid var(--rule-soft); }
 .task label { display: flex; align-items: center; gap: .45rem; flex: 1; min-width: 0; padding: 2px 0; cursor: pointer; }
 .task input[type="checkbox"] { accent-color: var(--rose); width: 14px; height: 14px; margin: 0; flex: none; }
@@ -299,7 +316,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85em;
 
 /* ---------- 2. Puzzle Shortcuts ---------- */
 .sec--puzzles { grid-column: 2; grid-row: 1; padding-left: 14px; border-left: 1px solid var(--rule); display: flex; flex-direction: column; }
-.puzzles { flex: 1; display: flex; align-items: center; justify-content: center; padding: 6px 2px 4px; }
+.puzzles { flex: 1; display: flex; align-items: flex-start; justify-content: center; padding: 4px 2px 4px; }
 .puzzle-grid { width: 100%; max-width: 250px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .puzzle-tile {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem;
@@ -343,7 +360,7 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
 .paper__tagline::before, .paper__tagline::after { content: ""; flex: 1; border-top: 1px solid var(--rule-mid); }
 .paper__columns { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; }
 /* each story spans two shared rows (text, then photo), so the photos line up */
-.story { display: grid; grid-row: span 2; grid-template-rows: subgrid; min-width: 0; padding: 0 16px; }
+.story { display: grid; grid-row: span 2; grid-template-rows: subgrid; min-width: 0; padding: 0 12px; }
 .story__text { display: flex; flex-direction: column; min-width: 0; }
 .story + .story { border-left: 1px solid var(--rule-mid); }
 .story__meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; margin-bottom: 4px; }
@@ -354,12 +371,15 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
 .story__link:hover, .story__link:focus-visible { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .story__date { margin: 0 0 3px; font-size: .74rem; font-style: italic; color: var(--ink-soft); }
 .story__summary { margin: 0 0 4px; font-size: .8rem; line-height: 1.42; }
-.story__more { align-self: flex-start; font-size: .76rem; color: #6c7a4c; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(108, 122, 76, .55); }
+.story__more { white-space: nowrap; font-size: .76rem; color: #6c7a4c; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(108, 122, 76, .55); }
 .story__more:hover { color: #4f5c33; }
-.story__photo { margin: 6px 0 0; display: flex; flex-direction: column; align-items: stretch; }
-.story__frame { position: relative; overflow: hidden; width: 100%; aspect-ratio: 2 / 1; border: 1px solid var(--rule-soft); border-radius: 3px; background: var(--blush-soft); }
+/* the photo is a full editorial element: 92% of the column, centred, credit beneath */
+.story__photo { width: min(100%, calc((100% + 24px) * .92)); max-width: none; margin: 6px auto 0; display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
+.story__frame { position: relative; overflow: hidden; width: 100%; aspect-ratio: 12 / 5; border: 1px solid var(--rule-soft); border-radius: 3px; background: var(--blush-soft); }
 .story__frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
-.story__photo figcaption { margin-top: 2px; font-size: .64rem; line-height: 1.3; color: var(--ink-soft); }
+.story__photo--contain .story__frame { background: var(--home-paper, #faf5eb); }
+.story__photo--contain img { object-fit: contain; }
+.story__photo figcaption { margin-top: 3px; font-size: .62rem; line-height: 1.3; color: var(--ink-soft); overflow-wrap: anywhere; }
 .story__photo figcaption a { color: inherit; }
 
 /* ---------- Right column: To-do List ---------- */
@@ -367,7 +387,7 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
 .todo__item input[type="checkbox"] { flex: none; width: 14px; height: 14px; margin: 0; }
 .todo__add input { height: var(--row-h); font-size: .86rem; }
 .sec--todo { display: flex; flex-direction: column; }
-.todo__list { display: flex; flex-direction: column; min-height: calc(var(--row-h) * 4); max-height: calc(var(--row-h) * 4); overflow-y: auto; }
+.todo__list { display: flex; flex-direction: column; min-height: calc(var(--row-h) * 3); max-height: calc(var(--row-h) * 4); overflow-y: auto; overscroll-behavior: contain; }
 .todo__list::after {           /* plain ruling for the unused lines */
   content: ""; flex: 1 0 auto; min-height: 0;
   background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--row-h) - 1px), var(--rule-soft) calc(var(--row-h) - 1px) var(--row-h));
@@ -379,14 +399,15 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
 
 /* Snoopy in the blossoms (cut from the mockup): centred, half the rail wide,
    12px under the list; the figure is exactly the drawing's bounds */
-.vignette { flex: none; width: 50%; margin: 12px auto 10px; line-height: 0; }
+.vignette { flex: none; width: 50%; margin: 8px auto 6px; line-height: 0; }
 .vignette img { display: block; width: 100%; height: auto; pointer-events: none; user-select: none; }
 
 /* ---------- Right column: Study Notes ---------- */
 /* the books sit low on the right; rows beside them stop where the art begins */
-.notes { position: relative; --books-w: clamp(140px, 64%, 250px); padding-bottom: calc(var(--books-w) * .3); }
+/* Study Notes fills the rest of the rail; the books anchor its lower-right corner */
+.sec--notes { flex: 1 1 auto; display: flex; flex-direction: column; }
+.notes { position: relative; flex: 1 1 auto; --books-w: clamp(120px, var(--books-share, 60%), 240px); }
 .folders { position: relative; z-index: 1; min-width: 0; }
-.folder:nth-child(n+4) { margin-right: calc(var(--books-w) * .78); }
 
 .folder { border-bottom: 1px solid var(--rule-soft); }
 .folder__toggle { width: 100%; min-height: 26px; display: flex; align-items: center; gap: .45rem; padding: 1px 2px; background: none; border: none; cursor: pointer; text-align: left; font-size: .86rem; }
@@ -410,11 +431,10 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
 .note-editor textarea { min-height: 100px; resize: vertical; line-height: 1.45; }
 .note-editor__actions { display: flex; gap: .4rem; flex-wrap: wrap; }
 .note-editor__actions .btn--danger { margin-left: auto; }
-.notes__books { position: absolute; z-index: 0; right: -4px; bottom: 2px; width: var(--books-w); height: auto; pointer-events: none; user-select: none; }
+.notes__books { position: absolute; z-index: 0; right: -10px; bottom: 0; width: var(--books-w); height: auto; pointer-events: none; user-select: none; }
 /* while a folder is open (or the rail is narrow), the rows run full width and the books wait below */
-.notes.is-open { padding-bottom: 0; }
-.notes.is-open .folder { margin-right: 0; }
-.notes.is-open .notes__books { position: static; display: block; margin: 6px 0 0 auto; }
+/* while a folder is open, or a name would be cut short, the books wait below the list */
+.notes.is-open .notes__books, .notes.books-below .notes__books { position: static; display: block; margin: 6px 0 0 auto; }
 
 /* ---------- Bottom strip: aquatic accents along the foot ---------- */
 .home-strip { position: relative; z-index: 0; height: 36px; margin: 0 calc(-1 * var(--pad)); border-top: 1px solid var(--rule); pointer-events: none; }
@@ -435,36 +455,35 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
 @media (min-width: 1101px) {
   /* Landmarks from the 1536 x 1024 mockup, as shares of the window:
      header rule 17% down, The Daily Edit's top rule 50%, bottom rule 94%. */
-  .home { --cover-h: 17vh; --strip-h: 6vh; --row1-h: calc(33vh - 8px); --day-h: clamp(20px, 2.9vh, 30px); --row-h: clamp(23px, 3.2vh, 28px); }
+  .home { --cover-h: 17vh; --strip-h: 4.4vh; --row1-h: calc(33vh - 14px); --day-h: clamp(20px, 2.9vh, 30px); --row-h: clamp(23px, 3.2vh, 28px); }
   /* the page is exactly one window tall: the cover, the grid, the strip.
      The Daily Edit takes what is left, and its photos take what it leaves. */
-  .home-page { height: 100vh; min-height: 560px; }
+  .home-page { min-height: max(100vh, 560px); }
   .home-grid { min-height: 0; align-items: stretch; }
   .home-main { padding-top: 8px; grid-template-rows: var(--row1-h) minmax(0, 1fr); min-height: 0; }
   .sec--daily { min-height: 0; }
   .sec--daily .sec__head { margin-bottom: 2px; padding-bottom: 1px; }
   .paper { min-height: 0; }
-  .paper__title { font-size: 1.55rem; }
-  .paper__sprig { width: 46px; }
-  .paper__tagline { margin: 2px 0 4px; }
+  /* the inner masthead repeats the heading, so it stays compact */
+  .paper__title { font-size: 1.38rem; }
+  .paper__sprig { width: 40px; }
+  .paper__tagline { margin: 0 0 3px; font-size: .6rem; }
   .paper__columns { min-height: 0; }
   .story__meta { margin-bottom: 3px; }
-  .story__headline { font-size: 1.24rem; margin-bottom: 1px; }
+  .story__headline { font-size: 1.16rem; line-height: 1.06; margin-bottom: 2px; }
   .story__date { margin-bottom: 1px; font-size: .7rem; }
-  .story__summary { margin-bottom: 2px; line-height: 1.38; }
+  .story__summary { margin-bottom: 1px; font-size: .78rem; line-height: 1.32; }
+  .story__more { font-size: .74rem; }
   .sec--calendar, .sec--puzzles { min-height: 0; overflow: visible; }
   .sec--daily { margin-top: 0; }
   .home-strip { height: var(--strip-h); }
   /* the agenda never makes the month taller: it scrolls within the grid's height */
   .agenda { contain: size; }
-  .agenda__list { -webkit-mask-image: linear-gradient(#000 calc(100% - 10px), transparent); mask-image: linear-gradient(#000 calc(100% - 10px), transparent); }
-  /* the photos take the room left at the foot of The Daily Edit, at 2:1:
-     their height is that room (capped), and their width follows */
-  .story__photo { container-type: size; min-height: 60px; max-height: 200px; margin-top: 4px; align-items: center; }
-  /* 2:1 and centred: 90% of the column, or less if the height runs out */
-  .story__frame { width: min(90%, calc((100cqh - 32px) * 2)); height: auto; flex: none; }
-  .story__photo figcaption { width: 90%; text-align: center; }
-  .story__photo figcaption { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  /* the photos keep their full width (92% of the column) and take the height
+     left at the foot of The Daily Edit: up to 2.4:1, a shorter crop on short windows */
+  .story__photo { container-type: size; min-height: 0; margin-top: 4px; }
+  .story__frame { aspect-ratio: auto; flex: 1 1 0; min-height: 0; max-height: calc(100cqw / 2.4); }
+  .story__photo figcaption { flex: none; }
   /* the right rail keeps its own flow: a compact list, Snoopy, then Study Notes */
   .home-right { justify-content: flex-start; }
 }
@@ -472,7 +491,7 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
   .home-main, .home-right { padding-bottom: 4px; }
   .puzzle-grid { gap: 5px; }
   .puzzle-tile { padding: 3px 4px 2px; gap: 0; }
-  .tile-art { height: 42px; transform: scale(.9); }
+  .tile-art { height: 46px; transform: scale(.94); }
   .puzzle-tile__label { font-size: .96rem; }
   .calendar__nav { height: 24px; margin-bottom: 3px; }
   .paper__tagline { margin-bottom: 5px; }
@@ -498,10 +517,8 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
   .home-side .art { display: none; }
   .home-main { border-left: 0; padding-left: 0; }
 }
-@media (min-width: 821px) and (max-width: 1100px) {
-  /* a narrow rail: the books go below the folders */
-  .notes { padding-bottom: 0; }
-  .notes .folder { margin-right: 0; }
+@media (max-width: 1100px) {
+  /* a narrow rail or a phone: the books go below the folders */
   .notes .notes__books { position: static; display: block; margin: 6px 0 0 auto; }
 }
 @media (max-width: 820px) {
@@ -531,7 +548,8 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
   .paper__columns { grid-template-rows: none; }
   .story, .story:first-child { display: flex; flex-direction: column; grid-row: auto; padding: 0; }
   .story + .story { border-left: 0; border-top: 1px solid var(--rule-mid); margin-top: 12px; padding-top: 12px; }
-  .story__photo img { height: auto; aspect-ratio: 2 / 1; }
+  .story__photo { width: 100%; }
+  .story__frame { aspect-ratio: 2 / 1; }
   .paper__title { font-size: 1.7rem; }
   .paper__sprig { width: 38px; }
   .home-strip { height: 34px; }
