@@ -326,6 +326,8 @@
   border-bottom: 1px solid var(--nb-rule);
   resize: none;
   overflow: hidden;
+  min-height: calc(1.3em + 10px);   /* never shorter than one line */
+  field-sizing: content;
 }
 .nb-page__title:focus { outline: none; border-bottom-color: var(--sage-line); }
 .nb-page__title::placeholder { color: #a89a8f; font-style: italic; font-weight: 500; }

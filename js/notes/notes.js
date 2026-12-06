@@ -458,6 +458,7 @@
       hydrate(doc);
       emptyEl.hidden = true;
       pageWrap.hidden = false;
+      sizeTitle();
       toolbar.classList.remove("is-off");
       editorEl.scrollTop = 0;
       savedRange = null;
@@ -713,7 +714,17 @@
   });
 
   /* ---------- title ---------- */
-  function sizeTitle() { titleEl.style.height = "auto"; titleEl.style.height = titleEl.scrollHeight + "px"; }
+  // the title grows with its text; measured only while it is on screen
+  // (a hidden field measures 0 and would collapse over the heading)
+  function sizeTitle() {
+    if (!titleEl.offsetParent) return;
+    titleEl.style.height = "auto";
+    titleEl.style.height = Math.max(titleEl.scrollHeight, 0) + "px";
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(sizeTitle);
+  window.addEventListener("pageshow", sizeTitle);
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") sizeTitle(); });
+  if (window.ResizeObserver) new ResizeObserver(function () { requestAnimationFrame(sizeTitle); }).observe(pageWrap);
   titleEl.addEventListener("input", function () {
     sizeTitle();
     var hit = loaded && locate(loaded.id);
