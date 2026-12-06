@@ -21,11 +21,11 @@
 
   /* ---------- one theme per calendar month ----------
      Every month has its card at the top left and the grid to its right.
-     gridLeft, gridRight and gapBelow (mockup units, 1536 × 1024) change the
-     grid's margins where the art needs room: December's grid starts just
-     right of the sleeping puppy's face, and the months with large art on
-     the right (February's lilies, April's wisteria, June's shell, August's
-     morning glories) keep more of it in view. */
+     gridRight (mockup units, 1536 × 1024) widens the grid's right margin
+     for the months with large art on the right (February's lilies, April's
+     wisteria, June's shell, August's morning glories) so more of it stays in
+     view. lowerArtScale draws the lower-left art smaller: December's sleeping
+     puppy, so it fits beside a grid the same size as the other months'. */
   var THEMES = [
     { key: "jan", name: "slate-blue fish and plum blossom", card: "pin",   ink: "#3d5673", accent: "#6d88a8", soft: "#e4ebf3" },
     { key: "feb", name: "pink lilies",                      card: "lily",  ink: "#7a4a5f", accent: "#b97b8f", soft: "#f6e4e9", gridRight: 300 },
@@ -38,7 +38,7 @@
     { key: "sep", name: "fawn in a scarf and ginkgo",       card: "frame", ink: "#59632f", accent: "#a2a75e", soft: "#eef0dc" },
     { key: "oct", name: "puppy in a sweater and lantern",   card: "stars", ink: "#784830", accent: "#bf8059", soft: "#f5e6da" },
     { key: "nov", name: "teddy bear and winter berries",    card: "stars", ink: "#5e4255", accent: "#9e7890", soft: "#f2e6ec" },
-    { key: "dec", name: "sleeping puppy and rose ornaments", card: "lily", ink: "#8a4858", accent: "#c07f8c", soft: "#f8e4e7", gridLeft: 575 }
+    { key: "dec", name: "sleeping puppy and rose ornaments", card: "lily", ink: "#8a4858", accent: "#c07f8c", soft: "#f8e4e7", lowerArtScale: 0.66 }
   ];
   // The writing area on each card, as insets of the card image (top right bottom left),
   // clear of its flowers, stars, clips and pins.
@@ -167,7 +167,7 @@
     var rows = Math.ceil((offset + count) / 7);
     win.style.setProperty("--rows", rows);
     win.style.setProperty("--gb", t.gapBelow || GAP_BELOW);
-    if (t.gridLeft) win.style.setProperty("--gl-month", t.gridLeft); else win.style.removeProperty("--gl-month");
+    if (t.lowerArtScale) win.style.setProperty("--lower-art", t.lowerArtScale); else win.style.removeProperty("--lower-art");
     if (t.gridRight) win.style.setProperty("--gr-month", t.gridRight); else win.style.removeProperty("--gr-month");
     var lines = eventLines(rows);
 

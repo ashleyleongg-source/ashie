@@ -79,6 +79,8 @@
   --m: linear-gradient(to top right, transparent 47%, #000 53%), linear-gradient(to right, transparent, #000 12%), linear-gradient(to top, transparent, #000 12%); }
 /* the lower-left art (the animal, flowers or water) */
 .cal-art::after { bottom: 0; left: 0;
+  /* --lower-art (set per month) draws this corner smaller, e.g. December's puppy */
+  width: calc(1536 * var(--u) * var(--lower-art, 1)); height: calc(1024 * var(--u) * var(--lower-art, 1));
   --m: linear-gradient(to top right, #000 47%, transparent 53%), linear-gradient(to left, transparent, #000 12%), linear-gradient(to bottom, transparent, #000 12%); }
 /* each layer fades out along its diagonal and its two inner edges, so no
    edge of the picture shows where the window is wider or taller than 3:2 */
@@ -132,11 +134,11 @@
 
 /* ---------- The grid ---------- */
 /* margins in mockup units, clear of the art; calendar.js sets --gb (the
-   space below), --gl-month and --gr-month (wider side margins) for months that need them */
+   space below) and --gr-month (a wider right margin) for months that need them */
 .cal-grid {
   --gl: 418; --gr: 94;
   position: absolute; top: calc(236 * var(--u)); bottom: calc(var(--gb, 110) * var(--u));
-  left: calc(var(--gl-month, var(--gl)) * var(--u)); right: calc(var(--gr-month, var(--gr)) * var(--u));
+  left: calc(var(--gl) * var(--u)); right: calc(var(--gr-month, var(--gr)) * var(--u));
   display: flex; flex-direction: column;
 }
 .cal-weekdays {
