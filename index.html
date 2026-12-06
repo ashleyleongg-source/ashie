@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261206s">
+  <link rel="stylesheet" href="css/styles.css?v=20261206t">
 </head>
 <body class="home">
   <!-- Icon sprite (decorative line icons) -->
@@ -22,12 +22,19 @@
   <a class="skip-link" href="#dashboard">Skip to dashboard</a>
 
   <div class="home-page">
-    <!-- Cover artwork (Layer 1-2), three transparent pieces placed on their own:
-         the wisteria at the upper left, clear of the clock, and the koi pair and the four
-         lanterns on their branch at the upper right, clear of the first rule. -->
+    <!-- Cover artwork (Layer 1-2), transparent pieces placed on their own: the vines across
+         the top to about 3/5 of the width (clear of the clock), the koi pair beside them, and
+         two sets of lanterns on their branch at the upper right, all clear of the first rule. -->
     <div class="cover-art" aria-hidden="true">
-      <img class="cover-art__wisteria" src="assets/img/home/komorebi-layer-01-2-wisteria.png" alt="">
+      <div class="cover-art__vines">
+        <img class="cover-art__run cover-art__run--4" src="assets/img/home/komorebi-layer-01-2-wisteria-run.png" alt="">
+        <img class="cover-art__run cover-art__run--3" src="assets/img/home/komorebi-layer-01-2-wisteria-run.png" alt="">
+        <img class="cover-art__run cover-art__run--2" src="assets/img/home/komorebi-layer-01-2-wisteria-run.png" alt="">
+        <img class="cover-art__run cover-art__run--1" src="assets/img/home/komorebi-layer-01-2-wisteria-run.png" alt="">
+        <img class="cover-art__wisteria" src="assets/img/home/komorebi-layer-01-2-wisteria.png" alt="">
+      </div>
       <img class="cover-art__koi" src="assets/img/home/komorebi-layer-01-2-koi.png" alt="">
+      <img class="cover-art__lanterns cover-art__lanterns--2" src="assets/img/home/komorebi-layer-01-2-lanterns.png" alt="">
       <img class="cover-art__lanterns" src="assets/img/home/komorebi-layer-01-2-lanterns.png" alt="">
     </div>
     <header class="home-cover">
@@ -82,9 +89,6 @@
           </ul>
         </nav>
 
-        <div class="art" aria-hidden="true">
-          <img class="accent side__sprig" src="assets/img/home/accent-sprig.png" alt="">
-        </div>
       </aside>
 
       <main id="dashboard" class="home-main" tabindex="-1">
@@ -208,6 +212,43 @@
     <!-- bottom row: Layer 2's motifs (assets/img/home/komorebi-layer-02-*.png), each cut
          from komorebi-layer-02-footer.png and spaced across the full width as in the strip -->
     <div class="home-strip" aria-hidden="true">
+      <!-- the plants grow up from the page's foot beside the koi (behind it) -->
+      <img class="fx fx--plant fx--plant-blades" src="assets/img/accent-seaweed.png" alt="">
+      <img class="fx fx--plant fx--plant-olive" src="assets/img/home/accent-sprig.png" alt="">
+      <img class="fx fx--plant fx--plant-stem" src="assets/img/accent-seaweed-2.png" alt="">
+      <!-- extra bubbles and gold flecks: more copies of the Layer 2 pieces, smaller -->
+      <img class="fx fx--more" src="assets/img/home/komorebi-layer-02-bubbles-2.png" alt="" style="left: 11.5%; --y: 70; --w: 62;">
+      <img class="fx fx--more fx--wide" src="assets/img/home/komorebi-layer-02-bubbles-3.png" alt="" style="left: 25.0%; --y: 8; --w: 70;">
+      <img class="fx fx--more fx--wide" src="assets/img/home/komorebi-layer-02-bubbles-1.png" alt="" style="left: 37.0%; --y: 58; --w: 80;">
+      <img class="fx fx--more" src="assets/img/home/komorebi-layer-02-bubbles-3.png" alt="" style="left: 52.5%; --y: 16; --w: 58;">
+      <img class="fx fx--more fx--wide" src="assets/img/home/komorebi-layer-02-bubbles-2.png" alt="" style="left: 63.0%; --y: 64; --w: 70;">
+      <img class="fx fx--more fx--wide" src="assets/img/home/komorebi-layer-02-bubbles-1.png" alt="" style="left: 75.0%; --y: 12; --w: 74;">
+      <img class="fx fx--more fx--wide" src="assets/img/home/komorebi-layer-02-bubbles-3.png" alt="" style="left: 86.0%; --y: 64; --w: 58;">
+      <img class="fx fx--more fx--wide" src="assets/img/home/komorebi-layer-02-bubbles-2.png" alt="" style="left: 96.0%; --y: 28; --w: 54;">
+      <img class="fx fx--more fx--wide" src="assets/img/home/komorebi-layer-02-flecks-1.png" alt="" style="left: 22.0%; --y: 32; --w: 58;">
+      <img class="fx fx--more fx--wide" src="assets/img/home/komorebi-layer-02-flecks-2.png" alt="" style="left: 40.5%; --y: 72; --w: 64;">
+      <img class="fx fx--more fx--wide" src="assets/img/home/komorebi-layer-02-flecks-1.png" alt="" style="left: 72.5%; --y: 66; --w: 56;">
+      <img class="fx fx--more fx--wide" src="assets/img/home/komorebi-layer-02-flecks-2.png" alt="" style="left: 34.0%; --y: 6; --w: 48;">
+      <!-- coloured specks: soft watercolour dots -->
+      <i class="dot dot--blush" style="--x: 14.5%; --t: -12px; --s: 5px;"></i>
+      <i class="dot dot--gold dot--wide" style="--x: 16.2%; --t: 9px; --s: 3px;"></i>
+      <i class="dot dot--lavender" style="--x: 21.0%; --t: -4px; --s: 4px;"></i>
+      <i class="dot dot--sage dot--wide" style="--x: 27.5%; --t: 14px; --s: 3px;"></i>
+      <i class="dot dot--sky dot--wide" style="--x: 29.0%; --t: -14px; --s: 4px;"></i>
+      <i class="dot dot--coral" style="--x: 33.5%; --t: 6px; --s: 5px;"></i>
+      <i class="dot dot--gold dot--wide" style="--x: 39.0%; --t: -10px; --s: 3px;"></i>
+      <i class="dot dot--lavender dot--wide" style="--x: 43.0%; --t: 12px; --s: 4px;"></i>
+      <i class="dot dot--blush" style="--x: 48.5%; --t: -16px; --s: 3px;"></i>
+      <i class="dot dot--sky dot--wide" style="--x: 55.0%; --t: 10px; --s: 5px;"></i>
+      <i class="dot dot--gold" style="--x: 60.5%; --t: -8px; --s: 4px;"></i>
+      <i class="dot dot--lavender dot--wide" style="--x: 65.5%; --t: 14px; --s: 3px;"></i>
+      <i class="dot dot--blush dot--wide" style="--x: 71.0%; --t: -15px; --s: 4px;"></i>
+      <i class="dot dot--sage" style="--x: 73.8%; --t: 8px; --s: 3px;"></i>
+      <i class="dot dot--coral dot--wide" style="--x: 78.0%; --t: -6px; --s: 5px;"></i>
+      <i class="dot dot--gold dot--wide" style="--x: 83.5%; --t: 13px; --s: 3px;"></i>
+      <i class="dot dot--lavender" style="--x: 88.0%; --t: -12px; --s: 4px;"></i>
+      <i class="dot dot--blush dot--wide" style="--x: 94.5%; --t: 10px; --s: 4px;"></i>
+      <i class="dot dot--sky dot--wide" style="--x: 98.0%; --t: -6px; --s: 3px;"></i>
       <img class="fx fx--koi" src="assets/img/home/komorebi-layer-02-koi.png" alt="">
       <img class="fx fx--bubbles-1" src="assets/img/home/komorebi-layer-02-bubbles-1.png" alt="">
       <img class="fx fx--flecks-1" src="assets/img/home/komorebi-layer-02-flecks-1.png" alt="">
@@ -219,11 +260,11 @@
     </div>
   </div>
 
-  <script src="js/config.js?v=20261206s"></script>
-  <script src="js/daily-edit/model.js?v=20261206s"></script>
-  <script src="js/daily-edit/editions.js?v=20261206s"></script>
-  <script src="js/calendar/store.js?v=20261206s"></script>
-  <script src="js/app.js?v=20261206s"></script>
-  <script src="js/side-nav.js?v=20261206s"></script>
+  <script src="js/config.js?v=20261206t"></script>
+  <script src="js/daily-edit/model.js?v=20261206t"></script>
+  <script src="js/daily-edit/editions.js?v=20261206t"></script>
+  <script src="js/calendar/store.js?v=20261206t"></script>
+  <script src="js/app.js?v=20261206t"></script>
+  <script src="js/side-nav.js?v=20261206t"></script>
 </body>
 </html>
