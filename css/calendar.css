@@ -6,12 +6,16 @@
    month title with the small "Komorebi" above it, a fine-lined grid and a
    torn-paper card for the month's notes.
 
+   The page fills the browser window. Sizes are in mockup units: --u is
+   one pixel of the 1536 × 1024 mockup, the largest that fits the window
+   (never below 0.45px for height alone: a short window scrolls instead).
    Each month's watercolour (assets/img/calendar/<mon>.jpg, cut from the
-   mockup) fills the page behind everything. On desktop the page is laid
-   out in mockup units: --u is one pixel of the 1536 × 1024 mockup, so the
-   grid, card and art keep their places at any size. --u follows the
-   window's width and height, but never shrinks below 0.6px for height
-   alone: a short window scrolls instead.
+   mockup) is drawn at that scale twice, once pinned to the top-right
+   corner for its upper art and once to the bottom-left for the animal or
+   flowers, each faded out across the paper in the middle. So the art is
+   never cropped or stretched, whatever the window's shape. The card sits
+   in its corner and the grid stretches between fixed margins to fill the
+   rest of the page.
 
      data-layout="right"  grid on the right, card top left
      data-layout="left"   grid on the left, card bottom right
@@ -19,7 +23,7 @@
 
 .cal-page {
   --cal-paper: #fbecdb;            /* the watercolours' own paper */
-  --u: min(calc((100vw - 16px) / 1536), max(calc((100dvh - 58px) / 1024), .6px));
+  --u: min(calc((100vw - 16px) / 1536), max(calc((100dvh - 58px) / 1024), .45px));
   display: flow-root;
   color: var(--ink);
   background: var(--cal-paper) var(--grain);
@@ -32,8 +36,7 @@
   --cal-ink: #8a4858; --cal-accent: #c07f8c; --cal-soft: #f8e4e7;
   --cal-line: color-mix(in srgb, var(--cal-ink) 26%, transparent);
   position: relative;
-  width: calc(1536 * var(--u) + 2px);
-  margin: 6px auto;
+  margin: 6px;
   border: 1px solid var(--taupe);
   border-radius: 14px;
   box-shadow: 0 0 0 3px var(--cal-paper), 0 0 0 4px rgba(150, 120, 98, .55), 0 6px 22px rgba(110, 80, 60, .06);
@@ -60,11 +63,29 @@
 /* ---------- Body: the month's watercolour behind everything ---------- */
 .cal-body {
   position: relative; isolation: isolate;
-  height: calc(1024 * var(--u));
+  /* the window less its margins, frame and title bar */
+  height: max(calc(100dvh - 12px - 2px - 41px), calc(1024 * var(--u)));
 }
 .cal-art {
-  position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: var(--cal-bg) center / cover no-repeat, var(--cal-paper);
+  position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  background: var(--cal-paper);
+}
+.cal-art::before, .cal-art::after {
+  content: ""; position: absolute;
+  width: calc(1536 * var(--u)); height: calc(1024 * var(--u));
+  background: var(--cal-bg) 0 0 / 100% 100% no-repeat;
+}
+/* the upper art (branches, ribbons, flowers) */
+.cal-art::before { top: 0; right: 0;
+  --m: linear-gradient(to top right, transparent 47%, #000 53%), linear-gradient(to right, transparent, #000 12%), linear-gradient(to top, transparent, #000 12%); }
+/* the lower-left art (the animal, flowers or water) */
+.cal-art::after { bottom: 0; left: 0;
+  --m: linear-gradient(to top right, #000 47%, transparent 53%), linear-gradient(to left, transparent, #000 12%), linear-gradient(to bottom, transparent, #000 12%); }
+/* each layer fades out along its diagonal and its two inner edges, so no
+   edge of the picture shows where the window is wider or taller than 3:2 */
+.cal-art::before, .cal-art::after {
+  -webkit-mask-image: var(--m); mask-image: var(--m);
+  -webkit-mask-composite: source-in, source-in; mask-composite: intersect;
 }
 
 /* ---------- Title, arrows and Today ---------- */
@@ -111,11 +132,15 @@
 .cal-arrow:focus-visible, .cal-today:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 /* ---------- The grid ---------- */
+/* margins in mockup units, clear of the art; calendar.js sets --gb (the
+   space below) and --gl-month (a wider left margin) for months that need them */
 .cal-grid {
-  --gx: 418; --gw: 1024;
-  position: absolute; top: calc(236 * var(--u)); left: calc(var(--gx) * var(--u)); width: calc(var(--gw) * var(--u));
+  --gl: 418; --gr: 94;
+  position: absolute; top: calc(236 * var(--u)); bottom: calc(var(--gb, 110) * var(--u));
+  left: calc(var(--gl-month, var(--gl)) * var(--u)); right: calc(var(--gr) * var(--u));
+  display: flex; flex-direction: column;
 }
-.cal-window[data-layout="left"] .cal-grid { --gx: 95; --gw: 1063; }
+.cal-window[data-layout="left"] .cal-grid { --gl: 95; --gr: 378; }
 .cal-weekdays {
   display: grid; grid-template-columns: repeat(7, 1fr);
   height: calc(36 * var(--u)); align-items: center; text-align: center;
@@ -125,7 +150,7 @@
 }
 .cal-days {
   display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows, 5), minmax(0, 1fr));
-  height: calc(var(--grid-h, 500) * var(--u));
+  flex: 1; min-height: 0;
   background: rgba(255, 252, 247, .9);
   border-top: 1px solid var(--cal-line); border-left: 1px solid var(--cal-line);
   box-shadow: 0 1px 10px rgba(120, 90, 70, .05);
@@ -180,7 +205,7 @@ button.cal-day:hover { background: color-mix(in srgb, var(--cal-soft) 55%, trans
   aspect-ratio: var(--card-ratio, 560 / 409);
   filter: drop-shadow(0 2px 5px rgba(100, 70, 50, .1));
 }
-.cal-window[data-layout="left"] .cal-card { left: calc(1150 * var(--u)); top: calc(720 * var(--u)); width: calc(372 * var(--u)); }
+.cal-window[data-layout="left"] .cal-card { left: auto; top: auto; right: calc(14 * var(--u)); bottom: calc(33 * var(--u)); width: calc(372 * var(--u)); }
 .cal-card__art { display: block; width: 100%; height: 100%; pointer-events: none; user-select: none; }
 .cal-card__notes {
   --lh: max(19px, calc(27 * var(--u)));
@@ -300,12 +325,11 @@ button.cal-day:hover { background: color-mix(in srgb, var(--cal-soft) 55%, trans
    lower-left corner (the animal) below the card. */
 @media (max-width: 899px) {
   .cal-page { --u: 1px; }
-  .cal-window { width: auto; margin: 0; border-radius: 0; border-width: 0 0 1px; box-shadow: none; }
+  .cal-window { margin: 0; border-radius: 0; border-width: 0 0 1px; box-shadow: none; }
   .cal-titlebar { border-radius: 0; padding-left: 16px; padding-right: 8px; }
   .cal-body { height: auto; display: flex; flex-direction: column; align-items: center; padding: 18px 10px 78vw; }
-  .cal-art { background: none; overflow: hidden; }
   .cal-art::before, .cal-art::after {
-    content: ""; position: absolute; left: 0; right: 0;
+    left: 0; right: 0; width: auto;
     background-image: var(--cal-bg); background-repeat: no-repeat; background-size: 175vw auto;
   }
   .cal-art::before { top: 0; height: 75vw; background-position: right top;
@@ -313,7 +337,7 @@ button.cal-day:hover { background: color-mix(in srgb, var(--cal-soft) 55%, trans
   .cal-art::after { bottom: 0; height: 100vw; background-position: left bottom;
     -webkit-mask-image: linear-gradient(transparent, #000 35%); mask-image: linear-gradient(transparent, #000 35%); }
 
-  .cal-brand, .cal-head, .cal-subhead, .cal-grid, .cal-card { position: relative; top: auto; left: auto; right: auto; }
+  .cal-brand, .cal-head, .cal-subhead, .cal-grid, .cal-card { position: relative; top: auto; left: auto; right: auto; bottom: auto; }
   .cal-brand { font-size: 15px; margin-bottom: 4px; }
   .cal-head { gap: 10px; width: 100%; }
   .cal-title { font-size: clamp(30px, 9vw, 42px); min-width: 0; }
@@ -322,7 +346,7 @@ button.cal-day:hover { background: color-mix(in srgb, var(--cal-soft) 55%, trans
   .cal-rule { width: 110px; }
   .cal-grid, .cal-window[data-layout="left"] .cal-grid { width: 100%; max-width: 560px; }
   .cal-weekdays { height: 28px; font-size: 11px; letter-spacing: .04em; }
-  .cal-days { height: auto; grid-template-rows: none; grid-auto-rows: minmax(54px, auto); }
+  .cal-days { flex: none; height: auto; grid-template-rows: none; grid-auto-rows: minmax(54px, auto); }
   .cal-day { padding: 4px 3px 5px; align-items: center; gap: 3px; }
   .cal-day__top { justify-content: center; min-height: 0; }
   .cal-day__num { margin: 0; min-width: 28px; height: 28px; font-size: 17px; }
@@ -331,6 +355,6 @@ button.cal-day:hover { background: color-mix(in srgb, var(--cal-soft) 55%, trans
   .cal-dot { font-size: 10px; line-height: 14px; padding: 0 4px; border-radius: 999px; color: #fff; background: var(--cal-accent); }
   .cal-dot--task { color: var(--cal-ink); background: color-mix(in srgb, var(--cal-soft) 80%, white); border: 1px solid var(--cal-line); }
   .cal-dot--task.is-done { opacity: .6; }
-  .cal-card, .cal-window[data-layout="left"] .cal-card { width: min(100%, 430px); margin-top: 18px; left: auto; top: auto; }
+  .cal-card, .cal-window[data-layout="left"] .cal-card { width: min(100%, 430px); margin-top: 18px; left: auto; top: auto; right: auto; bottom: auto; }
   .cal-card__notes { --lh: 22px; font-size: 15px; }
 }

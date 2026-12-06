@@ -22,8 +22,9 @@
   /* ---------- one theme per calendar month ----------
      layout "right": grid on the right, card top left (the mockup's Dec, Jan,
      Mar, May, Jul, Sep, Oct, Nov); "left": grid on the left, card bottom right
-     (Feb, Apr, Jun, Aug). maxBottom keeps the grid above the animal in the
-     lower left (mockup units, 1536 × 1024). */
+     (Feb, Apr, Jun, Aug). gridLeft and gapBelow (mockup units, 1536 × 1024)
+     widen the grid's margins where an animal needs room: December's grid
+     starts right of the sleeping puppy's face. */
   var THEMES = [
     { key: "jan", name: "slate-blue fish and plum blossom", card: "pin",   layout: "right", ink: "#3d5673", accent: "#6d88a8", soft: "#e4ebf3" },
     { key: "feb", name: "pink lilies",                      card: "lily",  layout: "left",  ink: "#7a4a5f", accent: "#b97b8f", soft: "#f6e4e9" },
@@ -33,10 +34,10 @@
     { key: "jun", name: "scallop shell and starfish",       card: "pin",   layout: "left",  ink: "#2e5859", accent: "#6c9a98", soft: "#e0edeb" },
     { key: "jul", name: "koi and lotus",                    card: "stars", layout: "right", ink: "#8f4f2e", accent: "#c78962", soft: "#f6e6da" },
     { key: "aug", name: "morning glories",                  card: "frame", layout: "left",  ink: "#3b4579", accent: "#7c86bf", soft: "#e6e8f5" },
-    { key: "sep", name: "fawn in a scarf and ginkgo",       card: "frame", layout: "right", ink: "#59632f", accent: "#a2a75e", soft: "#eef0dc", maxBottom: 876 },
-    { key: "oct", name: "puppy in a sweater and lantern",   card: "stars", layout: "right", ink: "#784830", accent: "#bf8059", soft: "#f5e6da", maxBottom: 876 },
-    { key: "nov", name: "teddy bear and winter berries",    card: "stars", layout: "right", ink: "#5e4255", accent: "#9e7890", soft: "#f2e6ec", maxBottom: 876 },
-    { key: "dec", name: "sleeping puppy and rose ornaments", card: "lily", layout: "right", ink: "#8a4858", accent: "#c07f8c", soft: "#f8e4e7", maxBottom: 715 }
+    { key: "sep", name: "fawn in a scarf and ginkgo",       card: "frame", layout: "right", ink: "#59632f", accent: "#a2a75e", soft: "#eef0dc" },
+    { key: "oct", name: "puppy in a sweater and lantern",   card: "stars", layout: "right", ink: "#784830", accent: "#bf8059", soft: "#f5e6da" },
+    { key: "nov", name: "teddy bear and winter berries",    card: "stars", layout: "right", ink: "#5e4255", accent: "#9e7890", soft: "#f2e6ec" },
+    { key: "dec", name: "sleeping puppy and rose ornaments", card: "lily", layout: "right", ink: "#8a4858", accent: "#c07f8c", soft: "#f8e4e7", gridLeft: 620 }
   ];
   // The writing area on each card, as insets of the card image (top right bottom left),
   // clear of its flowers, stars, clips and pins.
@@ -46,7 +47,7 @@
     stars: { w: 560, h: 404, inset: [30, 16, 18, 8] },
     frame: { w: 560, h: 409, inset: [28, 12, 13, 19] }
   };
-  var GRID = { top: 272, row: 100, maxBottom: 876 };
+  var GAP_BELOW = 110;
 
   /* ---------- helpers ---------- */
   function $(id) { return document.getElementById(id); }
@@ -137,6 +138,20 @@
   var daysEl = $("cal-days"), titleEl = $("cal-title");
   var narrow = window.matchMedia("(max-width: 899px)");
 
+  // How many event lines fit in a day under its date, from the grid's
+  // height on screen. Each line is one event label or "+N more".
+  function eventLines(rows) {
+    if (narrow.matches) return 1;
+    var probe = document.createElement("span");
+    probe.className = "cal-chip"; probe.textContent = "x"; probe.style.cssText = "position:absolute;visibility:hidden";
+    daysEl.appendChild(probe);
+    var line = probe.getBoundingClientRect().height + 3, u = parseFloat(getComputedStyle(probe).paddingLeft) / 5 || 1;
+    probe.remove();
+    var rowH = daysEl.getBoundingClientRect().height / rows;
+    var top = Math.max(22, 32 * u) + 11 * u;
+    return Math.max(1, Math.floor((rowH - top) / line));
+  }
+
   function render(focusSelected) {
     // a re-render (another tab saved, the page became visible) keeps keyboard focus in the grid
     if (daysEl.contains(document.activeElement) && document.activeElement !== daysEl) focusSelected = true;
@@ -150,12 +165,10 @@
 
     var offset = new Date(y, m, 1).getDay(), count = new Date(y, m + 1, 0).getDate();
     var rows = Math.ceil((offset + count) / 7);
-    var bottom = Math.min(GRID.top + rows * GRID.row, t.maxBottom || GRID.maxBottom);
-    var rowH = (bottom - GRID.top) / rows;
     win.style.setProperty("--rows", rows);
-    win.style.setProperty("--grid-h", bottom - GRID.top);
-    // how many event lines fit under the date (mockup units: date ≈ 36, a line ≈ 21)
-    var lines = Math.max(1, Math.floor((rowH - 38) / 21));
+    win.style.setProperty("--gb", t.gapBelow || GAP_BELOW);
+    if (t.gridLeft) win.style.setProperty("--gl-month", t.gridLeft); else win.style.removeProperty("--gl-month");
+    var lines = eventLines(rows);
 
     var evs = CS.eventsByDay(y, m), tasks = CS.allTasks();
     var tabDay = inView(selected) ? selected.getDate() : inView(today) ? today.getDate() : 1;
@@ -431,6 +444,8 @@
   window.addEventListener("pageshow", function (e) { if (e.persisted) refresh(); });
   window.addEventListener("storage", function (e) { if (!e.key || e.key.indexOf("komorebi.") === 0) refresh(); });
   narrow.addEventListener && narrow.addEventListener("change", function () { render(false); });
+  var resizeTimer;
+  window.addEventListener("resize", function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { render(false); }, 150); });
 
   CS.seedIfEmpty();
   render(false);
