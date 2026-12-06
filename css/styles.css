@@ -551,19 +551,18 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
      The Daily Edit takes what is left, and its photos take what it leaves. */
   .home-page { min-height: max(100svh, 560px); }
   .home-grid { min-height: 0; align-items: stretch; }
-  /* the sidebar takes the row's height and never sets it: opening a group moves
-     the rows below it down, and the menu scrolls within the rail if it must */
-  .home-side { display: flex; flex-direction: column; contain: size; }
-  .side-nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-  /* the menu's area ends just above the footer plants, which stay in view: with both groups
-     open the links scroll inside the rail rather than running under the leaves */
-  .side-nav { margin-bottom: 80px; }
-  /* while a group is open, the menu's foot fades softly, a hint that more links are below */
-  .home-page:has(.side-group[data-open]) .side-nav { padding-bottom: 22px; -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), transparent); mask-image: linear-gradient(#000 calc(100% - 22px), transparent); }
+  /* the sidebar keeps 80px of open paper under its links for the footer plants. Closed, it fits
+     the row; opening a group that needs more room makes the row, and the page, taller, so the
+     page scrolls and the links never run under the leaves */
+  .home-side { display: flex; flex-direction: column; }
+  .side-nav { flex: none; margin-bottom: 80px; }
   /* row 1 holds the sections' own 8px top and 6px bottom padding as well */
   .home-main { grid-template-rows: calc(var(--row1-h) + 14px) minmax(0, 1fr); min-height: 0; }
   .sec--calendar, .sec--puzzles { padding-bottom: 6px; }
-  .sec--daily { min-height: 0; }
+  /* The Daily Edit keeps its one-screen height (the window less the cover, row 1 and the
+     footer row), so when an open menu or folder makes the page taller its photos don't
+     balloon: the extra room is plain paper below it */
+  .sec--daily { min-height: 0; max-height: calc(100svh - var(--cover-h) - var(--row1-h) - 14px - var(--strip-row, 60px) + 1px); }
   .sec--daily .sec__head { margin-bottom: 2px; padding-bottom: 1px; }
   .paper { min-height: 0; }
   /* the inner masthead repeats the heading, so it stays compact */
@@ -589,7 +588,7 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
   .home-right { justify-content: flex-start; }
 }
 @media (min-width: 1101px) and (max-height: 740px) {
-  .home { --cover-h: 18vh; }   /* short windows: a slightly lower cover, so the agenda and the Daily Edit photos keep their room */
+  .home { --cover-h: 18vh; --strip-row: 52px; }   /* short windows: a slightly lower cover, so the agenda and the Daily Edit photos keep their room */
 }
 @media (min-width: 1101px) and (max-height: 740px) {
   .side-nav { margin-bottom: 88px; }   /* the strip is 8px shorter here, so the plants reach 8px higher */
