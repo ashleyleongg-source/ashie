@@ -38,7 +38,7 @@
     { key: "sep", name: "fawn in a scarf and ginkgo",       card: "frame", ink: "#59632f", accent: "#a2a75e", soft: "#eef0dc" },
     { key: "oct", name: "puppy in a sweater and lantern",   card: "stars", ink: "#784830", accent: "#bf8059", soft: "#f5e6da" },
     { key: "nov", name: "teddy bear and winter berries",    card: "stars", ink: "#5e4255", accent: "#9e7890", soft: "#f2e6ec" },
-    { key: "dec", name: "sleeping puppy and rose ornaments", card: "lily", ink: "#8a4858", accent: "#c07f8c", soft: "#f8e4e7", lowerArtScale: 0.66 }
+    { key: "dec", name: "sleeping puppy and rose ornaments", card: "lily", ink: "#8a4858", accent: "#c07f8c", soft: "#f8e4e7", lowerArtScale: 0.88 }
   ];
   // The writing area on each card, as insets of the card image (top right bottom left),
   // clear of its flowers, stars, clips and pins.
