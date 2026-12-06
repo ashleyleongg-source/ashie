@@ -57,6 +57,9 @@
   function startOfDay(d) { var c = new Date(d); c.setHours(0, 0, 0, 0); return c; }
   function sameDay(a, b) { return dateKey(a) === dateKey(b); }
 
+  // development only: ?art=off hides the artwork to check the plain layout
+  if (/[?&]art=off\b/.test(location.search)) document.documentElement.classList.add("dev-no-art");
+
   /* ---------- missing artwork: show the expected path instead ---------- */
   function markMissing(img) {
     var path = img.getAttribute("src");
@@ -378,7 +381,7 @@
   function renderDailyEdit() {
     // One short preview per section: the latest published lead on or before
     // today in Singapore, from js/daily-edit/editions.js. Each links to its
-    // section page in daily-edit/, which opens that same latest edition.
+    // section page in daily-edit/ with ?date=, which opens that dated edition.
     var DE = window.KomorebiDailyEdit, all = window.DAILY_EDIT_EDITIONS || [];
     var cols = $("#paper-columns");
     if (!DE || !cols) return;
@@ -388,20 +391,27 @@
       var ed = DE.latestOnOrBefore(all, todayKey, k);
       return ed ? { key: k, ed: ed, sample: false } : sample && sample.sections[k] ? { key: k, ed: sample, sample: true } : null;
     }).filter(Boolean);
-    var dateFmt = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short", year: "numeric" });
+    var dateFmt = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
+    // a short preview: the standfirst cut to about 22 words, at a word break
+    function preview(text, max) {
+      var words = String(text || "").trim().split(/\s+/);
+      if (words.length <= max) return words.join(" ");
+      return words.slice(0, max).join(" ").replace(/[,;:.\u2014\u2013-]+$/, "") + "\u2026";
+    }
 
     cols.textContent = "";
     picks.forEach(function (p, i) {
       var lead = p.ed.sections[p.key].lead, name = DE.CONFIG.names[p.key];
-      var href = "daily-edit/" + p.key + ".html" + (p.sample ? "?sample=1" : "");
+      // each story opens its own dated edition inside Komorebi
+      var href = "daily-edit/" + p.key + ".html" + (p.sample ? "?sample=1" : "?date=" + encodeURIComponent(p.ed.date));
       var dateLine = p.sample
         ? el("p", { class: "story__date", text: p.ed.label || "Sample edition" })
         : el("p", { class: "story__date" }, [el("time", { datetime: p.ed.date, text: dateFmt.format(new Date(p.ed.date + "T00:00:00Z")) })]);
+      // the section tag and the edition's date share one line
       var kids = [el("div", { class: "story__text" }, [
-        el("p", { class: "story__section", text: name + " News & Politics" }),
+        el("div", { class: "story__meta" }, [el("p", { class: "story__section", text: name + " News & Politics" }), dateLine]),
         el("h3", { class: "story__headline", id: "story-h-" + i }, [el("a", { class: "story__link", href: href, text: lead.headline })]),
-        dateLine,
-        el("p", { class: "story__summary", text: lead.standfirst }),
+        el("p", { class: "story__summary", text: preview(lead.previewSummary || lead.standfirst, 22) }),
         el("a", { class: "story__more", href: href, "aria-label": "Read the " + name + " edition: " + lead.headline, text: "Read the " + name + " edition →" })
       ])];
       // the lead's photo only once it is approved; no photo, no image area
