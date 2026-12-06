@@ -245,15 +245,42 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85em;
 }
 .clock__label { margin: 3px 0 0; display: flex; flex-direction: column; gap: 0; font-family: var(--serif); font-weight: 600; font-size: .78rem; line-height: 1.22; letter-spacing: .3em; text-indent: .3em; text-transform: uppercase; color: var(--clock-ink); }
 
-.side-nav li { border-bottom: 1px solid var(--rule); }
+.side-nav { --sage: #90966f; --coral: #bd7465; --child-indent: 46px; /* the stem at 20px, labels 26px past it */ }
+.side-nav__list > li { border-bottom: 1px solid var(--rule); }
 .side-link {
-  display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 4px 6px 6px;
-  font-size: 1rem; line-height: 1.2; color: var(--ink); text-decoration: none; background: transparent;
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 5px 4px 5px 6px;
+  font: inherit; font-size: 1rem; line-height: 1.2; color: var(--ink); text-align: left; text-decoration: none;
+  background: transparent; border: 0; cursor: pointer;
+}
+/* the two groups: a chevron on the right turns down when open */
+.side-group__chev { width: 14px; height: 14px; margin-left: auto; flex: none; fill: none; stroke: var(--charcoal); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: .7; transition: transform .25s ease; }
+.side-group[data-open] .side-group__chev { transform: rotate(90deg); }
+.side-group__body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .28s cubic-bezier(.23, 1, .32, 1); }
+.side-group[data-open] .side-group__body { grid-template-rows: 1fr; }
+.side-group__fold { position: relative; min-height: 0; overflow: hidden; }
+.side-nav .side-branch { padding: 0 0 5px var(--child-indent); }
+.side-child {
+  display: flex; align-items: center; min-height: 31px; padding: 4px 4px 4px 0;
+  font-size: .9rem; line-height: 1.2; color: var(--charcoal); text-decoration: none; overflow-wrap: anywhere;
+}
+.side-child:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.side-child:focus-visible { outline: 2px solid var(--focus); outline-offset: -1px; border-radius: 3px; }
+.side-child[aria-current="page"] { color: #8f4b3f; font-weight: 600; }   /* dusty coral, dark enough to read */
+.side-branch__lines { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; opacity: 0; transition: opacity .2s ease; }
+.side-group[data-open] .side-branch__lines { opacity: 1; transition: opacity .25s ease .08s; }
+.side-branch__stem, .side-branch__reach { fill: none; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.side-branch__stem { stroke: var(--sage); opacity: .85; }
+.side-branch__reach { stroke: var(--coral); stroke-width: 1.6; transition: stroke-dashoffset .4s cubic-bezier(.23, 1, .32, 1); }
+.side-branch__dot { fill: var(--coral); }
+@media (prefers-reduced-motion: reduce) {
+  .side-group__body, .side-group__chev, .side-branch__lines, .side-branch__reach { transition: none !important; }
 }
 .side-link img { width: 28px; height: 28px; object-fit: contain; object-position: center; flex: none; }
 .side-link:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .side-link:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 4px; }
-.side__sprig { left: -2px; bottom: 2px; height: clamp(90px, 16vh, 150px); width: auto; transform: rotate(-6deg); transform-origin: 50% 100%; }
+/* the sprig steps aside while a group is open, so it never sits under the branches */
+.home-side:has(.side-group[data-open]) .side__sprig { opacity: 0; }
+.side__sprig { transition: opacity .25s ease; left: -2px; bottom: 2px; height: clamp(90px, 16vh, 150px); width: auto; transform: rotate(-6deg); transform-origin: 50% 100%; }
 
 /* ---------- 1. Calendar ---------- */
 .sec--calendar { grid-column: 1; grid-row: 1; padding-right: 14px; display: flex; flex-direction: column; }
@@ -464,6 +491,10 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
      The Daily Edit takes what is left, and its photos take what it leaves. */
   .home-page { min-height: max(100vh, 560px); }
   .home-grid { min-height: 0; align-items: stretch; }
+  /* the sidebar takes the row's height and never sets it: opening a group moves
+     the rows below it down, and the menu scrolls within the rail if it must */
+  .home-side { display: flex; flex-direction: column; contain: size; }
+  .side-nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
   .home-main { padding-top: 8px; grid-template-rows: var(--row1-h) minmax(0, 1fr); min-height: 0; }
   .sec--daily { min-height: 0; }
   .sec--daily .sec__head { margin-bottom: 2px; padding-bottom: 1px; }
@@ -492,6 +523,9 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
 }
 @media (min-width: 1101px) and (max-height: 800px) {
   .home-main, .home-right { padding-bottom: 4px; }
+  .side-link { min-height: 40px; }
+  .home-side { padding-top: 6px; padding-bottom: 2px; }
+  .side-child { min-height: 28px; padding-block: 3px; }
   .puzzle-grid { gap: 5px; }
   .puzzle-tile { padding: 3px 4px 2px; gap: 0; }
   .tile-art { height: 46px; transform: scale(.94); }
@@ -513,10 +547,9 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
   .flip { font-size: 46px; }
   .clock__label { margin-top: 5px; flex-direction: row; justify-content: center; gap: .6em; font-size: .7rem; }
   .side-nav { flex: 1; }
-  .side-nav ul { display: flex; flex-wrap: wrap; border-top: 1px solid var(--rule); }
-  .side-nav li { flex: 1 1 180px; border-bottom: 1px solid var(--rule); }
-  .side-nav li + li { border-left: 1px solid var(--rule-soft); }
-  .side-link { min-height: 46px; padding-left: 10px; }
+  .home-side { align-items: flex-start; }
+  .side-nav__list { border-top: 1px solid var(--rule); }   /* one column, so an open group pushes the rows below it down */
+  .side-link { min-height: 44px; }
   .home-side .art { display: none; }
   .home-main { border-left: 0; padding-left: 0; }
 }
@@ -541,9 +574,6 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
   .home-side { flex-direction: column; align-items: stretch; gap: 8px; }
   .clock { width: 100%; }
   .clock__tiles .flip { max-width: 84px; }
-  .side-nav li { flex-basis: 50%; }
-  .side-nav li + li { border-left: 0; }
-  .side-nav li:nth-child(even) { border-left: 1px solid var(--rule-soft); }
   .calendar { grid-template-columns: minmax(0, 1fr); }
   .day { height: 38px; }
   .agenda__list { max-height: none; }

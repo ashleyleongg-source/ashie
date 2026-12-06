@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261206k">
+  <link rel="stylesheet" href="css/styles.css?v=20261206l">
 </head>
 <body class="home">
   <!-- Icon sprite (decorative line icons) -->
@@ -55,10 +55,36 @@
           <p class="clock__label" aria-hidden="true"><span id="clock-ampm"></span><span id="clock-day"></span></p>
         </div>
 
+        <!-- Sections: direct links, and two groups that unfold into branches
+             (js/side-nav.js draws the branches and marks the current page).
+             Connections has no page yet, so it isn't listed. -->
         <nav class="side-nav" aria-label="Sections">
-          <ul>
+          <ul class="side-nav__list">
             <li><a class="side-link" href="calendar.html"><img src="assets/img/nav-calendar.png" alt=""><span>Calendar</span></a></li>
-            <li><a class="side-link" href="#puzzles"><img src="assets/img/nav-games.png" alt=""><span>Mini Games</span></a></li>
+            <li class="side-group" data-group="games">
+              <button type="button" class="side-link side-group__toggle" aria-expanded="false" aria-controls="nav-games"><img src="assets/img/nav-games.png" alt=""><span>Mini Games</span><svg class="side-group__chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5"/></svg></button>
+              <div class="side-group__body" id="nav-games" inert>
+                <div class="side-group__fold">
+                  <ul class="side-branch">
+                <li><a class="side-child" href="sudoku.html" data-puzzle="sudoku"><span>Sudoku</span></a></li>
+                <li><a class="side-child" href="mystery.html" data-puzzle="murdle"><span>Murdle</span></a></li>
+                <li><a class="side-child" href="strands.html" data-puzzle="strands"><span>Strands</span></a></li>
+                <li><a class="side-child" href="wordsearch.html" data-puzzle="wordsearch"><span>Wordsearch</span></a></li>
+                  </ul>
+                </div>
+              </div>
+            </li>
+            <li class="side-group" data-group="daily">
+              <button type="button" class="side-link side-group__toggle" aria-expanded="false" aria-controls="nav-daily"><img src="assets/img/nav-daily.png" alt=""><span>The Daily Edit</span><svg class="side-group__chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5"/></svg></button>
+              <div class="side-group__body" id="nav-daily" inert>
+                <div class="side-group__fold">
+                  <ul class="side-branch">
+                <li><a class="side-child" href="daily-edit/singapore.html" data-edition="singapore"><span>Singapore News &amp; Politics</span></a></li>
+                <li><a class="side-child" href="daily-edit/global.html" data-edition="global"><span>Global News &amp; Politics</span></a></li>
+                  </ul>
+                </div>
+              </div>
+            </li>
             <li><a class="side-link" href="#study-notes"><img src="assets/img/nav-notes.png" alt=""><span>Study Notes</span></a></li>
             <li><a class="side-link" href="investment.html"><img src="assets/img/nav-investment.svg" alt=""><span>Investment Learning</span></a></li>
           </ul>
@@ -203,10 +229,11 @@
     </div>
   </div>
 
-  <script src="js/config.js?v=20261206k"></script>
-  <script src="js/daily-edit/model.js?v=20261206k"></script>
-  <script src="js/daily-edit/editions.js?v=20261206k"></script>
-  <script src="js/calendar/store.js?v=20261206k"></script>
-  <script src="js/app.js?v=20261206k"></script>
+  <script src="js/config.js?v=20261206l"></script>
+  <script src="js/daily-edit/model.js?v=20261206l"></script>
+  <script src="js/daily-edit/editions.js?v=20261206l"></script>
+  <script src="js/calendar/store.js?v=20261206l"></script>
+  <script src="js/app.js?v=20261206l"></script>
+  <script src="js/side-nav.js?v=20261206l"></script>
 </body>
 </html>

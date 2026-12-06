@@ -410,6 +410,9 @@
       var lead = p.ed.sections[p.key].lead, name = DE.CONFIG.names[p.key];
       // each story opens its own dated edition inside Komorebi
       var href = "daily-edit/" + p.key + ".html" + (p.sample ? "?sample=1" : "?date=" + encodeURIComponent(p.ed.date));
+      // the sidebar's edition link opens the same edition as this preview
+      var navLink = document.querySelector('.side-child[data-edition="' + p.key + '"]');
+      if (navLink) navLink.setAttribute("href", href);
       var dateLine = p.sample
         ? el("p", { class: "story__date", text: p.ed.label || "Sample edition" })
         : el("p", { class: "story__date" }, [el("time", { datetime: p.ed.date, text: dateFmt.format(new Date(p.ed.date + "T00:00:00Z")) })]);

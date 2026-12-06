@@ -75,20 +75,21 @@ On desktop the page fills one window, and its landmarks follow the mockup as sha
 
 | Column | Holds |
 |---|---|
-| Left, 15% | the flip clock, then the four section links |
+| Left, 15% | the flip clock, then the branched section menu |
 | Centre, 59.6% | **Calendar** (about two thirds) beside **Puzzle Shortcuts**, then **The Daily Edit** across the full width |
 | Right, 25.4% | **To-do List**, Snoopy in the cherry blossoms (`assets/img/home/snoopy-blossoms.png`), and **Study Notes** |
 
-**Section links** (`<nav aria-label="Sections">`, left column):
+**Section links** (`<nav class="side-nav" aria-label="Sections">`, left column): a branched menu. Two entries are groups that open and close on their own (buttons with `aria-expanded`); the rest are plain links.
 
-| Link | Goes to |
+| Entry | Goes to |
 |---|---|
-| Calendar | `calendar.html`, the full Calendar page on this month with today selected |
-| Mini Games | `#puzzles` |
+| Calendar | `calendar.html`, the same page as Open Calendar |
+| Mini Games (group) | Sudoku `sudoku.html`, Murdle `mystery.html`, Strands `strands.html`, Wordsearch `wordsearch.html`. Hrefs come from `PUZZLE_DESTINATIONS` in `js/config.js` |
+| The Daily Edit (group) | Singapore News & Politics and Global News & Politics: the latest edition pages, set by `js/app.js` |
 | Study Notes | `#study-notes` |
-| Investment Learning | `investment.html`, which has links back to the dashboard |
+| Investment Learning | `investment.html` |
 
-The Daily Edit isn't in this list: its two story links on Home open the editions. To add or rename a link, copy one `<li>`. Each icon is an image in `assets/img/` (`nav-calendar.png`, `nav-games.png`, `nav-notes.png`, `nav-investment.svg`) with an empty `alt`, because the label already names the link. `nav-daily.png` is kept but no longer placed. Below 1100px wide the clock and links become a band across the top, and on phones the links sit two to a row, each at least 44px tall.
+Connections has no page yet, so it isn't listed; add an `<li>` under Mini Games once it exists. `js/side-nav.js` draws the sage stems (`#90966f`) with rounded elbows into each open group; children sit 26px past the stem (`--child-indent: 46px`). The link matching the page's URL gets `aria-current="page"`, a coral (`#bd7465`) branch and end dot, and its group opens; on Home nothing is highlighted and both groups start closed. It re-checks on `pageshow`, so Back/Forward and refresh keep the right state. Pages that add this sidebar later get the highlight for free; `KomorebiSideNav.markCurrent(path)` and `KomorebiSideNav.open(name, open)` are exposed for testing. Closed groups are `inert`, so their links are out of the tab order, and reduced motion turns off the fold and trace animations. On a laptop the nav scrolls inside the rail if both groups are open on a short screen, so the clock and columns never stretch. Icons: `nav-calendar.png`, `nav-games.png`, `nav-daily.png`, `nav-notes.png`, `nav-investment.svg`, each with an empty `alt`. Below 1100px the clock and links become a band across the top, one link per row, each at least 44px tall.
 
 **Clock.** Two shallow pink flip tiles, 5px apart, show the hour (12-hour) and minutes in Barlow Condensed Bold, `#514B49`, with AM/PM and the weekday beneath. It uses the browser's local time, the same as the Calendar (the site has no time-zone setting; only The Daily Edit and the daily puzzles follow Singapore time). It changes at each minute boundary and catches up as soon as the tab becomes visible again. Screen readers get one sentence, such as "The time is 9:54 PM, Sunday."
 
@@ -108,7 +109,7 @@ All artwork is decoration: it sits in layers that ignore the mouse (`pointer-eve
 
 ## After changing CSS or JS
 
-Every stylesheet and script link ends in a version, such as `css/styles.css?v=20261206k`. Browsers keep old copies of these files, so after you change one, update the version in `index.html`, `calendar.html`, `mystery.html`, `investment.html`, `sudoku.html`, `wordsearch.html`, `strands.html` and the three pages in `daily-edit/` (any new value works, such as today's date). Otherwise visitors may still see the old styling.
+Every stylesheet and script link ends in a version, such as `css/styles.css?v=20261206l`. Browsers keep old copies of these files, so after you change one, update the version in `index.html`, `calendar.html`, `mystery.html`, `investment.html`, `sudoku.html`, `wordsearch.html`, `strands.html` and the three pages in `daily-edit/` (any new value works, such as today's date). Otherwise visitors may still see the old styling.
 
 ## Fitting one screen on a laptop
 
