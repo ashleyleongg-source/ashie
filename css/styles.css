@@ -462,9 +462,9 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
 .todo__item.is-done .task__text { text-decoration: line-through; color: var(--ink-soft); }
 
 /* Snoopy in the blossoms: the image is the drawing's own bounds, so its width is the visible
-   width (about 146px on desktop). Auto margins centre it in the space between the To-do List
+   width (about 180px on desktop). Auto margins centre it in the space between the To-do List
    and Study Notes; the padding keeps 8px of paper above and below when that space runs short. */
-.vignette { flex: none; width: min(146px, 62%); margin: auto; padding: 8px 0; line-height: 0; }
+.vignette { flex: none; width: min(180px, 70%); margin: auto; padding: 8px 0; line-height: 0; }
 .vignette img { filter: saturate(1.25); display: block; width: 100%; height: auto; pointer-events: none; user-select: none; }
 
 /* ---------- Right column: Study Notes ---------- */
@@ -653,7 +653,7 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
   .sec--puzzles { grid-column: 1; grid-row: 2; border-left: 0; border-top: 1px solid var(--rule); padding: 12px 0 14px; }
   .sec--daily { grid-row: 3; }
   .home-right { padding-left: 0; border-top: 1px solid var(--rule); margin-top: 6px; padding-top: 12px; }
-  .vignette { margin: 10px auto; width: 160px; padding: 0; }
+  .vignette { margin: 10px auto; width: 190px; padding: 0; }
   .puzzle-grid { max-width: 420px; }
 }
 @media (max-width: 600px) {
