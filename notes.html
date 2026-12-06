@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Study Notes · Komorebi</title>
+  <meta name="description" content="Komorebi Study Notes: units, sections and pages, with a formatting editor that saves as you type.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=20261207a">
+  <link rel="stylesheet" href="css/notes.css?v=20261207a">
+</head>
+<body class="nb-app">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></g></symbol>
+    <symbol id="i-page" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4M9 12h6M9 15h6M9 18h4"/></g></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></g></symbol>
+    <symbol id="i-caret" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-highlight" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M14.5 4.5l5 5-8 8h-5v-5z"/><path d="M6.5 12.5l5 5"/><path d="M4 21h9"/></g></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9.5 7h10M9.5 12h10M9.5 17h10"/><circle cx="5" cy="7" r=".9" fill="currentColor"/><circle cx="5" cy="12" r=".9" fill="currentColor"/><circle cx="5" cy="17" r=".9" fill="currentColor"/></g></symbol>
+    <symbol id="i-checkbox" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8 12.3l2.8 2.8L16.3 9"/></g></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1.3 1.3"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1.3-1.3"/></g></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4"/></g></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24"><path d="M19 11.5l-7.3 7.3a4.5 4.5 0 01-6.4-6.4l7.6-7.6a3 3 0 014.2 4.2l-7.4 7.4a1.5 1.5 0 01-2.1-2.1L14.4 7.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M9.5 5v14"/></g></symbol>
+  </svg>
+  <a class="skip-link" href="#nb-doc">Skip to the note</a>
+
+  <div class="nb">
+    <header class="nb-head">
+      <a class="nb-home" href="index.html"><span aria-hidden="true">←</span> Home</a>
+      <h1 class="nb-title">Study Notes</h1>
+      <div class="nb-search" role="search">
+        <svg class="icon nb-search__icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <label class="visually-hidden" for="nb-q">Search notes</label>
+        <input id="nb-q" type="search" placeholder="Search notes" autocomplete="off" spellcheck="false"
+               role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="nb-results">
+        <div class="nb-results" id="nb-results" role="listbox" aria-label="Matching pages" hidden></div>
+      </div>
+    </header>
+
+    <nav class="nb-units" aria-label="Units">
+      <span class="nb-units__label" aria-hidden="true">Units</span>
+      <ul class="nb-units__list" id="nb-units"></ul>
+    </nav>
+
+    <!-- on small screens the two sidebars fold away behind these buttons -->
+    <div class="nb-fold" id="nb-fold">
+      <button type="button" class="nb-fold__btn" id="nb-fold-sections" aria-expanded="false" aria-controls="nb-sections"><span class="nb-fold__label">Sections</span> <span class="nb-fold__value" id="nb-fold-sections-v"></span><svg class="icon" aria-hidden="true"><use href="#i-caret"/></svg></button>
+      <button type="button" class="nb-fold__btn" id="nb-fold-pages" aria-expanded="false" aria-controls="nb-pages"><span class="nb-fold__label">Pages</span> <span class="nb-fold__value" id="nb-fold-pages-v"></span><svg class="icon" aria-hidden="true"><use href="#i-caret"/></svg></button>
+    </div>
+
+    <div class="nb-body">
+      <aside class="nb-col nb-sections" id="nb-sections" aria-labelledby="nb-sections-h">
+        <div class="nb-col__head">
+          <h2 id="nb-sections-h">Sections</h2>
+          <button type="button" class="nb-add" id="nb-add-section" aria-label="New section"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+        </div>
+        <div class="nb-col__scroll">
+          <ul class="nb-list" id="nb-section-list"></ul>
+          <div class="nb-col__empty" id="nb-sections-empty" hidden></div>
+        </div>
+        <img class="nb-puppy" src="assets/img/notes/puppy-meadow.png" alt="" aria-hidden="true" width="360" height="259">
+      </aside>
+
+      <aside class="nb-col nb-pages" id="nb-pages" aria-labelledby="nb-pages-h">
+        <div class="nb-col__head">
+          <h2 id="nb-pages-h">Pages</h2>
+          <button type="button" class="nb-add" id="nb-add-page" aria-label="New page"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+        </div>
+        <div class="nb-col__scroll">
+          <ul class="nb-list nb-list--pages" id="nb-page-list"></ul>
+          <div class="nb-col__empty" id="nb-pages-empty" hidden></div>
+        </div>
+      </aside>
+
+      <main class="nb-editor" id="nb-editor" aria-label="Note">
+        <div class="nb-toolbar" id="nb-toolbar" role="toolbar" aria-label="Formatting" aria-controls="nb-doc">
+          <div class="nb-tb-group">
+            <label class="visually-hidden" for="tb-font">Font</label>
+            <span class="nb-select"><select id="tb-font" data-keep>
+              <option value="serif">Serif</option>
+              <option value="display">Garamond</option>
+              <option value="sans">Sans</option>
+              <option value="mono">Mono</option>
+            </select></span>
+            <label class="visually-hidden" for="tb-size">Font size</label>
+            <span class="nb-select nb-select--size"><select id="tb-size" data-keep>
+              <option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>18</option><option>20</option><option>24</option><option>28</option><option>32</option>
+            </select></span>
+            <label class="visually-hidden" for="tb-block">Text style</label>
+            <span class="nb-select nb-select--block"><select id="tb-block" data-keep>
+              <option value="p">Body</option>
+              <option value="h2">Heading</option>
+              <option value="h3">Subheading</option>
+              <option value="blockquote">Quote</option>
+            </select></span>
+          </div>
+          <div class="nb-tb-group">
+            <button type="button" class="nb-tb" data-cmd="bold" aria-pressed="false" aria-label="Bold" title="Bold (⌘B)"><b aria-hidden="true">B</b></button>
+            <button type="button" class="nb-tb" data-cmd="italic" aria-pressed="false" aria-label="Italic" title="Italic (⌘I)"><i aria-hidden="true">I</i></button>
+            <button type="button" class="nb-tb" data-cmd="underline" aria-pressed="false" aria-label="Underline" title="Underline (⌘U)"><u aria-hidden="true">U</u></button>
+          </div>
+          <div class="nb-tb-group">
+            <span class="nb-split">
+              <button type="button" class="nb-tb" id="tb-hl" aria-label="Highlight" title="Highlight"><svg class="icon" aria-hidden="true"><use href="#i-highlight"/></svg><span class="nb-swatch" id="tb-hl-swatch"></span></button>
+              <button type="button" class="nb-tb nb-tb--caret" id="tb-hl-menu" aria-label="Highlight colour" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-hl"><svg class="icon" aria-hidden="true"><use href="#i-caret"/></svg></button>
+              <ul class="nb-menu" id="menu-hl" role="menu" aria-label="Highlight colour" hidden>
+                <li role="none"><button type="button" role="menuitem" data-hl="#f8e7a2"><span class="nb-swatch" style="background:#f8e7a2"></span>Yellow</button></li>
+                <li role="none"><button type="button" role="menuitem" data-hl="#f6d5cf"><span class="nb-swatch" style="background:#f6d5cf"></span>Blush</button></li>
+                <li role="none"><button type="button" role="menuitem" data-hl="#dfe6cf"><span class="nb-swatch" style="background:#dfe6cf"></span>Sage</button></li>
+                <li role="none"><button type="button" role="menuitem" data-hl="#d8e4ef"><span class="nb-swatch" style="background:#d8e4ef"></span>Blue</button></li>
+                <li role="none"><button type="button" role="menuitem" data-hl="none"><span class="nb-swatch nb-swatch--none"></span>No highlight</button></li>
+              </ul>
+            </span>
+            <span class="nb-split">
+              <button type="button" class="nb-tb" id="tb-ul" aria-pressed="false" aria-label="Bulleted list" title="Bulleted list"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></button>
+              <button type="button" class="nb-tb nb-tb--caret" id="tb-list-menu" aria-label="List type" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-list"><svg class="icon" aria-hidden="true"><use href="#i-caret"/></svg></button>
+              <ul class="nb-menu" id="menu-list" role="menu" aria-label="List type" hidden>
+                <li role="none"><button type="button" role="menuitem" data-list="ul">• Bulleted list</button></li>
+                <li role="none"><button type="button" role="menuitem" data-list="ol">1. Numbered list</button></li>
+              </ul>
+            </span>
+            <button type="button" class="nb-tb" id="tb-check" aria-pressed="false" aria-label="Checklist" title="Checklist"><svg class="icon" aria-hidden="true"><use href="#i-checkbox"/></svg></button>
+            <button type="button" class="nb-tb" id="tb-link" aria-label="Link" title="Link (⌘K)"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button>
+          </div>
+          <div class="nb-tb-group">
+            <button type="button" class="nb-tb nb-tb--text" id="tb-image" title="Insert an image"><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg>Image</button>
+            <button type="button" class="nb-tb nb-tb--text" id="tb-attach" title="Attach a PDF or other file"><svg class="icon" aria-hidden="true"><use href="#i-clip"/></svg>Attach</button>
+          </div>
+          <p class="nb-status" id="nb-status" role="status" aria-live="polite"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span id="nb-status-text">Saved</span></p>
+        </div>
+
+        <div class="nb-page" id="nb-page">
+          <label class="visually-hidden" for="nb-page-title">Page title</label>
+          <textarea class="nb-page__title" id="nb-page-title" rows="1" maxlength="160" placeholder="Untitled page" spellcheck="true"></textarea>
+          <div class="nb-doc" id="nb-doc" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note body" spellcheck="true" tabindex="0"></div>
+        </div>
+
+        <div class="nb-empty" id="nb-empty" hidden></div>
+      </main>
+    </div>
+  </div>
+
+  <p class="nb-toast" id="nb-toast" role="alert" hidden></p>
+
+  <input type="file" id="nb-image-file" accept="image/*" hidden>
+  <input type="file" id="nb-attach-file" hidden>
+
+  <!-- an image's alt text and caption, when inserting or editing it -->
+  <dialog class="nb-dialog" id="nb-image-dialog" aria-labelledby="nb-image-dialog-h">
+    <form method="dialog" class="nb-dialog__form" id="nb-image-form">
+      <h2 class="nb-dialog__title" id="nb-image-dialog-h">Insert image</h2>
+      <img class="nb-dialog__preview" id="nb-image-preview" alt="">
+      <label for="nb-image-alt">Alt text <span class="nb-hint">(describes the image for screen readers)</span></label>
+      <input id="nb-image-alt" type="text" maxlength="200">
+      <label for="nb-image-cap">Caption <span class="nb-hint">(optional)</span></label>
+      <input id="nb-image-cap" type="text" maxlength="200">
+      <div class="nb-dialog__actions">
+        <button type="button" class="btn btn--danger" id="nb-image-remove" hidden>Remove image</button>
+        <span class="nb-dialog__spacer"></span>
+        <button type="button" class="btn" value="cancel" id="nb-image-cancel">Cancel</button>
+        <button type="submit" class="btn btn--primary" value="ok" id="nb-image-ok">Insert</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="nb-dialog" id="nb-link-dialog" aria-labelledby="nb-link-dialog-h">
+    <form method="dialog" class="nb-dialog__form" id="nb-link-form" novalidate>
+      <h2 class="nb-dialog__title" id="nb-link-dialog-h">Link</h2>
+      <label for="nb-link-text">Text</label>
+      <input id="nb-link-text" type="text" maxlength="200">
+      <label for="nb-link-url">Address</label>
+      <input id="nb-link-url" type="text" inputmode="url" placeholder="https://" aria-describedby="nb-link-err">
+      <p class="nb-dialog__err" id="nb-link-err" role="alert"></p>
+      <div class="nb-dialog__actions">
+        <button type="button" class="btn btn--danger" id="nb-link-remove" hidden>Remove link</button>
+        <span class="nb-dialog__spacer"></span>
+        <button type="button" class="btn" id="nb-link-cancel">Cancel</button>
+        <button type="submit" class="btn btn--primary" id="nb-link-ok">Save link</button>
+      </div>
+    </form>
+  </dialog>
+
+  <ul class="nb-menu nb-menu--row" id="nb-row-menu" role="menu" aria-label="Options" hidden>
+    <li role="none"><button type="button" role="menuitem" data-row-act="rename">Rename</button></li>
+    <li role="none"><button type="button" role="menuitem" data-row-act="delete">Delete</button></li>
+  </ul>
+
+  <script src="js/notes/units.js?v=20261207a"></script>
+  <script src="js/notes/notes.js?v=20261207a"></script>
+</body>
+</html>

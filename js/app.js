@@ -1,24 +1,14 @@
 /* =====================================================================
    Komorebi — app logic (plain JS, no build step)
-   The Home dashboard (index.html). Calendar tasks, the to-do list and
-   study notes are stored in this browser's localStorage.
+   The Home dashboard (index.html). Calendar tasks and the to-do list are
+   stored in this browser's localStorage; Study Notes shows the units of
+   the notebook (notes.html, js/notes/) that were opened most recently.
    ===================================================================== */
 (function () {
   "use strict";
 
-  var NOTES_KEY = "komorebi.notes.v1";   // { folderId: [{id, title, body, updated}] }
+  var NOTES_KEY = "komorebi.notes.v1";   // the earlier dashboard notes, moved into the notebook when it first opens
   var TODO_KEY = "komorebi.todo.v1";     // [{id, text, done}]: the To-do List, kept apart from the Calendar's dated tasks
-  var FOLDERS_KEY = "komorebi.folders.v1"; // [{id, name}]: the Study Notes folders, once one is added or removed
-
-  // the starting folders; adding or removing one saves the list under FOLDERS_KEY
-  var FOLDERS = [
-    { id: "math",      name: "Math" },
-    { id: "cs",        name: "CS / Programming" },
-    { id: "finance",   name: "Finance" },
-    { id: "language",  name: "Language (日本語)" },
-    { id: "reading",   name: "Reading Notes" },
-    { id: "resources", name: "Resources" }
-  ];
 
   /* ---------- helpers ---------- */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -462,130 +452,22 @@
   /* =====================================================================
      4. Study Notes
      ===================================================================== */
-  var notes = store.get(NOTES_KEY, {});
-  var saved = store.get(FOLDERS_KEY, null);
-  if (Array.isArray(saved)) FOLDERS = saved.filter(function (f) { return f && f.id && typeof f.name === "string"; });
-  var openFolders = {};
-  var addingFolder = false;
-  function saveFolders() { store.set(FOLDERS_KEY, FOLDERS); }
-  var editing = null; // { folder, id|null }
+  // The four units opened most recently on the Study Notes page (notes.html).
+  // Each folder opens its unit there; the list itself lives in js/notes/units.js.
   var foldersEl = $("#folders");
-  // "New folder" in the heading opens a name field as the list's last row
-  var addBtn = $("#folder-add");
-  addBtn.addEventListener("click", function () { addingFolder = true; renderNotes(); });
-  var noteDateFmt = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
-
-  function saveNotes() { store.set(NOTES_KEY, notes); }
-
-  function editorFor(folderId, note) {
-    var idBase = "note-" + folderId + "-" + (note ? note.id : "new");
-    var title = el("input", { type: "text", id: idBase + "-title", value: note ? note.title : "", maxlength: "120", placeholder: "Title" });
-    var body = el("textarea", { id: idBase + "-body", placeholder: "Write your note…" });
-    body.value = note ? note.body : "";
-    var f = el("form", { class: "note-editor", "aria-label": note ? "Edit note" : "New note" }, [
-      el("label", { class: "visually-hidden", for: title.id, text: "Note title" }), title,
-      el("label", { class: "visually-hidden", for: body.id, text: "Note text" }), body,
-      el("div", { class: "note-editor__actions" }, [
-        el("button", { type: "submit", class: "btn btn--primary", text: "Save" }),
-        el("button", { type: "button", class: "btn", "data-act": "cancel", text: "Cancel" }),
-        note ? el("button", { type: "button", class: "btn btn--danger", "data-act": "delete", text: "Delete" }) : null
-      ])
-    ]);
-    f.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var t = title.value.trim() || "Untitled note";
-      var arr = notes[folderId] = notes[folderId] || [];
-      var id;
-      if (note) { note.title = t; note.body = body.value; note.updated = Date.now(); id = note.id; }
-      else { id = uid(); arr.unshift({ id: id, title: t, body: body.value, updated: Date.now() }); }
-      saveNotes();
-      editing = null;
-      renderNotes('[data-note="' + id + '"]');
-    });
-    f.addEventListener("click", function (e) {
-      var act = e.target.closest("[data-act]");
-      if (!act) return;
-      if (act.dataset.act === "cancel") {
-        editing = null;
-        renderNotes(note ? '[data-note="' + note.id + '"]' : '[data-new="' + folderId + '"]');
-      } else if (act.dataset.act === "delete") {
-        if (!window.confirm('Delete the note "' + note.title + '"? This cannot be undone.')) return;
-        notes[folderId] = (notes[folderId] || []).filter(function (n) { return n.id !== note.id; });
-        saveNotes();
-        editing = null;
-        renderNotes('[data-new="' + folderId + '"]');
-      }
-    });
-    f.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") { e.preventDefault(); f.querySelector('[data-act="cancel"]').click(); }
-    });
-    return f;
-  }
-
-  function renderNotes(focusSel) {
+  var oldNotes = store.get(NOTES_KEY, {});   // notes from before the notebook, counted until it first opens
+  function renderNotes() {
     foldersEl.textContent = "";
-    foldersEl.parentNode.classList.toggle("is-open", FOLDERS.some(function (f) { return openFolders[f.id]; }));
-    FOLDERS.forEach(function (folder) {
-      var list = notes[folder.id] || [];
-      var open = !!openFolders[folder.id];
-      var bodyId = "folder-" + folder.id;
-      var toggle = el("button", { type: "button", class: "folder__toggle", "aria-expanded": String(open), "aria-controls": bodyId, "data-folder": folder.id }, [
-        el("img", { class: "pic folder__icon", src: "assets/img/icon-folder.png", alt: "", "aria-hidden": "true" }),
-        el("span", { class: "folder__caret", "aria-hidden": "true", text: "▶" }),
-        el("span", { class: "folder__name", text: folder.name }),
-        el("span", { class: "folder__count" }, list.length ? [String(list.length), el("span", { class: "visually-hidden", text: list.length === 1 ? " note" : " notes" })] : [])
-      ]);
-      var body = el("div", { class: "folder__body", id: bodyId, hidden: !open });
-      if (open) {
-        var ul = el("ul", { class: "note-list" });
-        if (editing && editing.folder === folder.id && !editing.id) ul.appendChild(el("li", null, [editorFor(folder.id, null)]));
-        list.forEach(function (n) {
-          if (editing && editing.folder === folder.id && editing.id === n.id) {
-            ul.appendChild(el("li", null, [editorFor(folder.id, n)]));
-          } else {
-            ul.appendChild(el("li", { class: "note-item" }, [
-              el("button", { type: "button", class: "note-item__open", "data-note": n.id, "data-in": folder.id, "aria-label": "Edit note: " + n.title }, [
-                el("span", { class: "note-item__title", text: n.title }),
-                el("span", { class: "note-item__date", text: noteDateFmt.format(new Date(n.updated)) })
-              ])
-            ]));
-          }
-        });
-        if (!list.length && !(editing && editing.folder === folder.id)) body.appendChild(el("p", { class: "notes__empty", text: "No notes here yet." }));
-        body.appendChild(ul);
-        body.appendChild(el("button", { type: "button", class: "btn", "data-new": folder.id }, [icon("plus"), "New note"]));
-      }
-      var remove = el("button", { type: "button", class: "folder__remove", "data-remove-folder": folder.id, "aria-label": "Remove the folder " + folder.name }, [icon("x")]);
-      foldersEl.appendChild(el("li", { class: "folder" }, [el("div", { class: "folder__row" }, [toggle, remove]), body]));
+    window.KomorebiUnits.recent(4).forEach(function (unit) {
+      var count = typeof unit.count === "number" ? unit.count : (oldNotes[unit.id] || []).length;
+      foldersEl.appendChild(el("li", { class: "folder" }, [
+        el("a", { class: "folder__toggle", href: "notes.html?unit=" + encodeURIComponent(unit.id), "data-folder": unit.id }, [
+          el("img", { class: "pic folder__icon", src: "assets/img/icon-folder.png", alt: "", "aria-hidden": "true" }),
+          el("span", { class: "folder__name", text: unit.name }),
+          el("span", { class: "folder__count" }, count ? [String(count), el("span", { class: "visually-hidden", text: count === 1 ? " page" : " pages" })] : [])
+        ])
+      ]));
     });
-    // the last row adds a folder: a button, or while naming one, a small form
-    if (addingFolder) {
-      var nameIn = el("input", { type: "text", id: "folder-new-name", maxlength: "40", placeholder: "Folder name", autocomplete: "off" });
-      var addForm = el("form", { class: "folder__new" }, [
-        el("img", { class: "pic folder__icon", src: "assets/img/icon-folder.png", alt: "", "aria-hidden": "true" }),
-        el("label", { class: "visually-hidden", for: "folder-new-name", text: "New folder name" }), nameIn,
-        el("button", { type: "submit", class: "folder__new-btn", text: "Add" }),
-        el("button", { type: "button", class: "folder__new-btn", "data-cancel-folder": "", text: "Cancel" })
-      ]);
-      addForm.addEventListener("submit", function (e) {
-        e.preventDefault();
-        var name = nameIn.value.trim();
-        if (!name) { nameIn.focus(); return; }
-        var id = "f-" + uid();
-        FOLDERS.push({ id: id, name: name });
-        saveFolders();
-        addingFolder = false;
-        renderNotes('[data-folder="' + id + '"]');
-      });
-      addForm.addEventListener("keydown", function (e) {
-        if (e.key === "Escape") { e.preventDefault(); addingFolder = false; renderNotes(); addBtn.focus(); }
-      });
-      foldersEl.appendChild(el("li", { class: "folder folder--add" }, [addForm]));
-    }
-    if (focusSel === "#folder-add") addBtn.focus();
-    else if (focusSel) { var f = foldersEl.querySelector(focusSel); if (f) f.focus(); }
-    else if (addingFolder) { var n = foldersEl.querySelector("#folder-new-name"); if (n) n.focus(); }
-    else if (editing) { var t = foldersEl.querySelector(".note-editor input"); if (t) t.focus(); }
     fitBooks();
   }
 
@@ -613,7 +495,7 @@
     if (!art || !art.offsetWidth || getComputedStyle(art).position !== "absolute") return true;
     var a = art.getBoundingClientRect(), right = notesEl.getBoundingClientRect().right;
     rows.forEach(function (row) {
-      var head = row.querySelector(".folder__toggle, .folder__new");
+      var head = row.querySelector(".folder__toggle");
       if (!head) return;
       var t = head.getBoundingClientRect();
       if (t.bottom <= a.top + 2) return;
@@ -633,37 +515,8 @@
   if (booksArt && !booksArt.complete) booksArt.addEventListener("load", queueFit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueFit);
 
-  foldersEl.addEventListener("click", function (e) {
-    var t;
-    if ((t = e.target.closest("[data-cancel-folder]"))) {
-      addingFolder = false;
-      renderNotes("#folder-add");
-    } else if ((t = e.target.closest("[data-remove-folder]"))) {
-      var fid = t.dataset.removeFolder, i = FOLDERS.findIndex(function (f) { return f.id === fid; });
-      if (i < 0) return;
-      var count = (notes[fid] || []).length;
-      var msg = 'Remove the folder "' + FOLDERS[i].name + '"?' + (count ? " Its " + count + (count === 1 ? " note" : " notes") + " will be deleted too." : "") + " This cannot be undone.";
-      if (!window.confirm(msg)) return;
-      FOLDERS.splice(i, 1);
-      delete notes[fid]; delete openFolders[fid];
-      if (editing && editing.folder === fid) editing = null;
-      saveFolders(); saveNotes();
-      var next = FOLDERS[i] || FOLDERS[i - 1];
-      renderNotes(next ? '[data-folder="' + next.id + '"]' : "#folder-add");
-    } else if ((t = e.target.closest("[data-folder]"))) {
-      var id = t.dataset.folder;
-      openFolders[id] = !openFolders[id];
-      if (!openFolders[id] && editing && editing.folder === id) editing = null;
-      renderNotes('[data-folder="' + id + '"]');
-    } else if ((t = e.target.closest("[data-new]"))) {
-      editing = { folder: t.dataset.new, id: null };
-      renderNotes();
-    } else if ((t = e.target.closest("[data-note]"))) {
-      editing = { folder: t.dataset.in, id: t.dataset.note };
-      renderNotes();
-    }
-  });
-
   renderNotes();
+  window.addEventListener("pageshow", function (e) { if (e.persisted) renderNotes(); });
+  window.addEventListener("storage", function (e) { if (e.key === window.KomorebiUnits.KEY) renderNotes(); });
 
 })();

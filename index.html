@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261206z">
+  <link rel="stylesheet" href="css/styles.css?v=20261207a">
 </head>
 <body class="home">
   <!-- Icon sprite (decorative line icons) -->
@@ -103,7 +103,7 @@
                 </div>
               </div>
             </li>
-            <li><a class="side-link" href="#study-notes"><img src="assets/img/nav-notes.png" alt=""><span>Study Notes</span></a></li>
+            <li><a class="side-link" href="notes.html"><img src="assets/img/nav-notes.png" alt=""><span>Study Notes</span></a></li>
             <li><a class="side-link" href="investment.html"><img src="assets/img/nav-investment.svg" alt=""><span>Investment Learning</span></a></li>
           </ul>
         </nav>
@@ -218,8 +218,7 @@
 
         <section class="sec sec--notes" id="study-notes" aria-labelledby="notes-title">
           <header class="sec__head">
-            <span class="wash wash--3"><img class="pic sec__icon" src="assets/img/home/komorebi-layer-04-icon-books.png" alt="" aria-hidden="true"><h2 id="notes-title">Study Notes</h2></span>
-            <button type="button" class="sec__link sec__add" id="folder-add" aria-controls="folders"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> New folder</button>
+            <span class="wash wash--3 wash--link"><img class="pic sec__icon" src="assets/img/home/komorebi-layer-04-icon-books.png" alt="" aria-hidden="true"><h2 id="notes-title"><a class="sec__title-link" href="notes.html">Study Notes<span class="visually-hidden">: open the notebook</span><span class="sec__title-arrow" aria-hidden="true">→</span></a></h2></span>
           </header>
           <div class="notes" id="notes">
             <ul class="folders" id="folders"></ul>
@@ -280,11 +279,12 @@
     </div>
   </div>
 
-  <script src="js/config.js?v=20261206z"></script>
-  <script src="js/daily-edit/model.js?v=20261206z"></script>
-  <script src="js/daily-edit/editions.js?v=20261206z"></script>
-  <script src="js/calendar/store.js?v=20261206z"></script>
-  <script src="js/app.js?v=20261206z"></script>
-  <script src="js/side-nav.js?v=20261206z"></script>
+  <script src="js/config.js?v=20261207a"></script>
+  <script src="js/daily-edit/model.js?v=20261207a"></script>
+  <script src="js/daily-edit/editions.js?v=20261207a"></script>
+  <script src="js/calendar/store.js?v=20261207a"></script>
+  <script src="js/notes/units.js?v=20261207a"></script>
+  <script src="js/app.js?v=20261207a"></script>
+  <script src="js/side-nav.js?v=20261207a"></script>
 </body>
 </html>

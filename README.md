@@ -7,7 +7,7 @@ A personal dashboard built in plain HTML, CSS and JavaScript. There is no build 
 Double-click `index.html`. It opens in any modern browser (Chrome, Safari, Firefox or Edge).
 
 - Fonts (Cormorant Garamond, Lora and, for the clock, Barlow Condensed) load from Google Fonts. When you're offline, the page falls back to Georgia and a narrow system sans-serif.
-- Tasks and notes are saved in your browser's `localStorage`. They belong to that one browser on that one computer. Clearing site data erases them.
+- Tasks and notes are saved in your browser (`localStorage`, and IndexedDB for Study Notes pages and their files). They belong to that one browser on that one computer. Clearing site data erases them.
 - Where things live: the puzzle links are in `js/config.js`, the newspaper stories in `content/daily-edit/` and the artwork in `assets/img/`.
 
 ## Files
@@ -15,6 +15,7 @@ Double-click `index.html`. It opens in any modern browser (Chrome, Safari, Firef
 ```
 index.html               the dashboard
 calendar.html            the full Calendar page (see below)
+notes.html               Study Notes: units, sections and pages with a note editor (see below)
 mystery.html             Komorebi Daily Case, the logic mystery (see below)
 sudoku.html              Komorebi Sudoku, a new puzzle every day (see below)
 wordsearch.html          Komorebi Wordsearch, Under the Sea (see below)
@@ -26,9 +27,12 @@ css/sudoku.css           styling for the Sudoku page
 css/wordsearch.css       styling for the Wordsearch page
 css/strands.css          styling for the Strands page
 css/calendar.css         styling for the Calendar page
+css/notes.css            styling for the Study Notes page
 js/calendar/store.js     calendar data shared by the dashboard and the Calendar page: tasks, events, monthly notes
 js/calendar/calendar.js  the Calendar page: month themes, grid, agenda, event form, notes card
 js/config.js             PUZZLE_DESTINATIONS: the four puzzle links
+js/notes/units.js        the list of Study Notes units, shared by Home and the Study Notes page
+js/notes/notes.js        the Study Notes page: sections, pages, editor, images, attachments, search, saving
 daily-edit/              The Daily Edit: singapore.html, global.html, archive.html (see below)
 css/daily-edit.css       styling for The Daily Edit pages
 content/daily-edit/      The Daily Edit editions: published/, drafts/, samples/, sources.json
@@ -38,7 +42,7 @@ js/daily-edit/edition.js the Singapore and Global pages
 js/daily-edit/archive.js the Edition Archive page
 tools/daily-edit/edition.js  starts, checks, publishes and builds Daily Edit editions
 .github/workflows/       the daily Daily Edit draft and its publishing check
-js/app.js                Home: clock, calendar and agenda, to-do list, puzzles, newspaper preview and notes
+js/app.js                Home: clock, calendar and agenda, to-do list, puzzles, newspaper preview and recent study units
 js/mystery/              the Daily Case: settings, engine, case files and page logic
 js/sudoku/puzzles.js     Sudoku settings, edition dates and the daily puzzle source
 js/sudoku/app.js         the Sudoku page: board, keypad, notes, undo, saving
@@ -64,6 +68,7 @@ assets/img/wordsearch/   the Wordsearch page border artwork
 assets/img/strands/     the Strands page border artwork and the Hint lantern
 assets/img/daily-edit/   The Daily Edit decoration; photos/ holds the news photos
 assets/img/calendar/     the Calendar's twelve month watercolours and four notes cards
+assets/img/notes/        the Study Notes puppy on its meadow
 assets/img/home/         the Home cover, heading swashes and icons, Snoopy, book stack and accents
 ```
 
@@ -77,7 +82,7 @@ assets/img/home/         the Home cover, heading swashes and icons, Snoopy, book
 - Four lanterns hang from the branch at the upper right, each cord meeting it, with the ribbons 12px above the first rule. On wider windows the branch reaches on toward the koi (`lanterns-branch.png`: a smaller copy of the branch with the cords erased, joined under the original's leafy tip); up to 820px wide a `<picture>` source switches back to the short branch (`lanterns.png`). They fill the cover's height, which is 20% of the window on desktop (18% on windows 740px tall or less), 124px on tablets and 92px on phones.
 - `--vines-w` is 60%, or less when the koi and lanterns need the room (tablets and phones). On phones the vines end at about a third of the width.
 
-On desktop the page fills one window, and its landmarks follow the mockup as shares of the window: the left and right rules at about 16% and 74% of the width, the rule under **Home** at 17% down, The Daily Edit's top rule just under the month's six weeks (about 49% down at 1366 × 768; row 1 is `6 × --day-h + 92px`, so the photos take the room below), Study Notes' heading at about 60% and the bottom rule just above the illustrated strip. It grows and scrolls only when content needs the room, such as an open Study Notes folder. Add `?art=off` to the address to hide the decorative images while checking the layout (a development aid; nothing is saved).
+On desktop the page fills one window, and its landmarks follow the mockup as shares of the window: the left and right rules at about 16% and 74% of the width, the rule under **Home** at 17% down, The Daily Edit's top rule just under the month's six weeks (about 49% down at 1366 × 768; row 1 is `6 × --day-h + 92px`, so the photos take the room below), Study Notes' heading at about 60% and the bottom rule just above the illustrated strip. It grows and scrolls only when content needs the room, such as an open sidebar group. Add `?art=off` to the address to hide the decorative images while checking the layout (a development aid; nothing is saved).
 
 | Column | Holds |
 |---|---|
@@ -89,7 +94,7 @@ On desktop the page fills one window, and its landmarks follow the mockup as sha
 - The top rule starts at the centre column's left edge and runs across the right rail. Full-height rules divide the centre from the sidebar and from the rail.
 - Calendar takes two thirds of the centre's top row and Puzzle Shortcuts the rest. The rule between them runs from the top rule to the rule beneath both.
 - The Daily Edit spans the whole centre. The rule between the Singapore and Global previews starts under the masthead and runs down to the bottom rule.
-- The bottom rule sits directly above the Layer 2 strip, which has its own row. Like the top rule it starts at the centre column (`.home-grid::after`), so there is no rule under the sidebar's foot. The footer koi rises about 11px into that gutter, beside three plants rooted at the page's foot (`accent-seaweed.png`, the olive sprig `home/accent-sprig.png` and `accent-seaweed-2.png`). The plants always stay in view: on desktop the sidebar keeps 80px of open paper under its links. Closed, the dashboard fits one screen; when an open group (or an open Study Notes folder) needs more room, the page grows and scrolls instead, and the links stay above the leaves. The Daily Edit keeps its one-screen height (`max-height` from the window less the cover, row 1 and the footer row), so its photos don't grow when the page does; the extra room is plain paper below it. Below 1100px the rule starts 190px in (165px on phones), just past the koi, and the plants are smaller, and from 821px to 1100px wide the stories leave 26px at their foot so the photo credits stay clear of it.
+- The bottom rule sits directly above the Layer 2 strip, which has its own row. Like the top rule it starts at the centre column (`.home-grid::after`), so there is no rule under the sidebar's foot. The footer koi rises about 11px into that gutter, beside three plants rooted at the page's foot (`accent-seaweed.png`, the olive sprig `home/accent-sprig.png` and `accent-seaweed-2.png`). The plants always stay in view: on desktop the sidebar keeps 80px of open paper under its links. Closed, the dashboard fits one screen; when an open group needs more room, the page grows and scrolls instead, and the links stay above the leaves. The Daily Edit keeps its one-screen height (`max-height` from the window less the cover, row 1 and the footer row), so its photos don't grow when the page does; the extra room is plain paper below it. Below 1100px the rule starts 190px in (165px on phones), just past the koi, and the plants are smaller, and from 821px to 1100px wide the stories leave 26px at their foot so the photo credits stay clear of it.
 - Each section carries its own padding, so these rules meet without gaps. They use the main taupe (`--rule`, `#9C7D66`). Calendar cells and its outer border, task and to-do rows, the clock's rule and the sidebar rows use the lighter taupes (`--rule-mid`, `--rule-soft`), so the panel rules stand out.
 - Narrower windows: below 1100px the sidebar becomes a band across the top, closed by a full rule. From 821px to 1100px the Calendar's agenda sits under the month instead of beside it, so the month keeps its full width and its header fits. Below 820px the sections stack, and each one starts under a full rule. On phones the Singapore and Global previews are split by a rule too. Opening the sidebar groups only moves things down; the column widths never change.
 
@@ -100,7 +105,7 @@ On desktop the page fills one window, and its landmarks follow the mockup as sha
 | Calendar | `calendar.html`, the same page as the dashboard's painted Calendar heading |
 | Mini Games (group) | Sudoku `sudoku.html`, Murdle `mystery.html`, Strands `strands.html`, Wordsearch `wordsearch.html`. Hrefs come from `PUZZLE_DESTINATIONS` in `js/config.js` |
 | The Daily Edit (group) | Singapore News & Politics and Global News & Politics: the latest edition pages, set by `js/app.js` |
-| Study Notes | `#study-notes` |
+| Study Notes | `notes.html` |
 | Investment Learning | `investment.html` |
 
 Connections has no page yet, so it isn't listed; add an `<li>` under Mini Games once it exists. `js/side-nav.js` draws the sage stems (`#90966f`) with rounded elbows into each open group; children sit 26px past the stem (`--child-indent: 46px`). The link matching the page's URL gets `aria-current="page"`, a coral (`#bd7465`) branch and end dot, and its group opens; on Home nothing is highlighted and both groups start closed. It re-checks on `pageshow`, so Back/Forward and refresh keep the right state. Pages that add this sidebar later get the highlight for free; `KomorebiSideNav.markCurrent(path)` and `KomorebiSideNav.open(name, open)` are exposed for testing. Closed groups are `inert`, so their links are out of the tab order, and reduced motion turns off the fold and trace animations. On a laptop the nav scrolls inside the rail if both groups are open on a short screen, so the clock and columns never stretch. Icons: `nav-calendar.png`, `nav-games.png`, `nav-daily.png`, `nav-notes.png`, `nav-investment.svg`, each with an empty `alt`. Below 1100px the clock and links become a band across the top, one link per row, each at least 44px tall.
@@ -117,13 +122,13 @@ Connections has no page yet, so it isn't listed; add an `<li>` under Mini Games 
 
 **To-do List.** Undated tasks: type in the top row and press Enter or +, then tick or remove them. They are saved under `komorebi.todo.v1` as `[{ "id", "text", "done" }]`, separate from the Calendar's dated tasks, so neither list changes the other. Only real tasks get rows; the rest of the space has plain ruled lines. The list keeps three rows (faint rules where there are no tasks), grows to four and then scrolls inside itself with the entry row always visible. Its lines are 4px closer than the agenda's (`--todo-h`, about 21px at 1366 × 768), and a filled row is the same height as a ruled one. Snoopy is centred between the list and Study Notes, with equal paper above and below it (auto margins), at 180px visible width on desktop (at most 70% of the rail; the image is the drawing's own bounds) and 190px on phones.
 
-**Study Notes.** The folders open and close in a compact list. **+ New folder** in the heading adds one (type its name, then Enter or Add; Escape cancels), and hovering a folder shows a × that removes it after a confirmation, along with its notes (on touch screens the × is always shown). The folder list is saved under `komorebi.folders.v1`; until you change it, the six starting folders are used. The shell-topped book stack (`assets/img/home/books-shell.png`, 445 × 338, trimmed to the drawing, so its width is its visible width) anchors the lower right of Study Notes at 150px, beside folder rows about 29px tall. A short script in `js/app.js` (`fitBooks`) stops each folder row beside it where the art's outline begins, so the names keep an uninterrupted column; if a name would be cut short it tries the books at 140px and 130px, and failing that moves them below the list at 140px. While a folder is open, or below 1100px wide, the books wait below the list. The area under the sidebar links has no art of its own.
+**Study Notes.** The four units opened most recently on the Study Notes page, newest first; units you haven't opened follow in their usual order. Each folder (and the painted **Study Notes** heading) goes straight to the notebook, a folder to its own unit (`notes.html?unit=math`). The count beside a folder is its number of pages. Units are added and removed on the Study Notes page, not here. The list is read from `komorebi.folders.v1` (see Komorebi Study Notes below). The shell-topped book stack (`assets/img/home/books-shell.png`, 445 × 338, trimmed to the drawing, so its width is its visible width) anchors the lower right of Study Notes at 150px, beside folder rows about 29px tall. A short script in `js/app.js` (`fitBooks`) stops each folder row beside it where the art's outline begins, so the names keep an uninterrupted column; if a name would be cut short it tries the books at 140px and 130px, and failing that moves them below the list at 140px. Below 1100px wide the books wait below the list. The area under the sidebar links has no art of its own.
 
 All artwork is decoration: it sits in layers that ignore the mouse (`pointer-events: none`) and screen readers skip it.
 
 ## After changing CSS or JS
 
-Every stylesheet and script link ends in a version, such as `css/styles.css?v=20261206z`. Browsers keep old copies of these files, so after you change one, update the version in `index.html`, `calendar.html`, `mystery.html`, `investment.html`, `sudoku.html`, `wordsearch.html`, `strands.html` and the three pages in `daily-edit/` (any new value works, such as today's date). Otherwise visitors may still see the old styling.
+Every stylesheet and script link ends in a version, such as `css/styles.css?v=20261207a`. Browsers keep old copies of these files, so after you change one, update the version in `index.html`, `calendar.html`, `notes.html`, `mystery.html`, `investment.html`, `sudoku.html`, `wordsearch.html`, `strands.html` and the three pages in `daily-edit/` (any new value works, such as today's date). Otherwise visitors may still see the old styling.
 
 ## Fitting one screen on a laptop
 
@@ -250,6 +255,37 @@ A path can't use a letter twice, and found letters can't be used again. The lett
 **Alternate routes.** A word with repeated letters can sometimes be traced over its own squares in a different order. Those orders are listed in the path's `alt` and accepted. The checker also searches each grid for every route that spells a word over any other squares, and fails if it finds one, so no word can be found in a way that would block another. Review any edition you hand-edit by running the checker.
 
 **Artwork.** The border is six transparent pieces in `assets/img/strands/`, cut from the Strands mockup: `top.png` (wisteria along the top), `left.png` (hanging wisteria), `blossom.png` (the branch at the upper right), `bridge.png` (the bridge and stone lantern), `pond.png` (the koi pond along the bottom) and `iris.png` (irises and reeds). `lantern.png` is the Hint button's lantern. The cat in the title bar reuses `assets/img/sudoku/cat-branch.png`. The pieces share one scale (`--u` in `css/strands.css`), sit behind the page with `pointer-events: none` and stay clear of the board and controls. The board is sized from the window. At 1366 × 768 and 1280 × 720 everything fits without scrolling. On phones, the clue moves above the board, the progress and Hint go below it, all six columns stay, and the page scrolls.
+
+## Komorebi Study Notes
+
+`notes.html` is a notebook in three levels, laid out from the Study Notes mockup. **← Home** and the italic *Study Notes* title sit on the left of the header, **Search notes** on the right. Beneath them one row lists the **Units** (Math, CS / Programming, Finance, 日本語, Reading Notes, Resources); the open unit is bold with a muted sage underline. Two narrow sidebars follow: **Sections** for the open unit (the open section on pale sage) and **Pages** for the open section (the open page on pale blush). The editor takes the rest of the width: a compact toolbar, the page title, then the note.
+
+**Getting around.** Choosing a unit opens the section and page you last had open there. **+** beside Sections or Pages adds one; the + in the Units row adds a unit. Each section and page has a **⋯** menu with Rename and Delete (both ask first); double-clicking a section renames it too, and a page is renamed through its title. An empty unit shows **New section** and **Remove this unit**; an empty section shows **New page**. `notes.html?unit=cs` opens a unit directly (Home's folders use this).
+
+**The editor.**
+- Font (Serif, Garamond, Sans, Mono), size (12–32px) and text style (Body, Heading, Subheading, Quote). Subheadings are the pale-sage labels of the mockup ("Base case"). With text selected, a choice changes that text; with only a caret, it applies to what you type next. Choosing from a menu keeps the selection.
+- **B**, *I*, U, and a highlighter (yellow by default; ▾ picks blush, sage, blue or none).
+- Bulleted and numbered lists (▾), and checklists: click an item's box, or press ⌘/Ctrl + Enter, to tick it. Tab and Shift + Tab nest list items.
+- Links (⌘/Ctrl + K): text and an address; plain words become `https://` and email addresses `mailto:`. ⌘/Ctrl-click a link to open it.
+- **Image**: choose a file, paste one, or drop one in. It goes in at the caret at its own proportions (at most 640px wide), with alt text (prefilled from the file name) and an optional caption. Double-click an image to change either or remove it. Images can be up to 15 MB.
+- **Attach**: any file, such as a PDF, up to 25 MB. It appears as a named chip with its size; clicking it opens PDFs, images and text in a new tab and downloads anything else. Pasting or dropping a non-image file attaches it.
+- A file that can't be used (not an image, empty, too large, or not saved) shows a message at the bottom of the page and nothing is inserted.
+
+**Saving.** There is no server. Each change is saved about 0.6 seconds after you stop typing, and the toolbar shows **Saving…**, then **Saved**. If a save fails it says so, with a **Retry** button. Switching page, section or unit, searching, or leaving the page saves straight away, and each save is tied to the page it came from, so a late save can never land on another note. If the browser blocks storage (some private windows), the page says notes will last only until the tab closes.
+
+**Search.** Searches every unit's page titles and text, image captions and attachment names. Each result shows its unit › section and a snippet. Choosing one (click, or arrows and Enter) opens that unit, section and page with both sidebars updated, and selects the first match.
+
+**Small screens.** Below 900px the Units row scrolls sideways, the Sections and Pages sidebars fold behind two buttons that show the current choice, the editor is full width and the toolbar wraps.
+
+### Where the data lives
+
+- `komorebi.folders.v1` (`localStorage`): the units, `[{ "id", "name", "opened", "count" }]`. `opened` is when the unit was last opened here (Home sorts by it); `count` is its number of pages. Shared through `js/notes/units.js`.
+- `komorebi.notes.view.v1` (`localStorage`): the last unit, and the last section and page in each unit.
+- IndexedDB database `komorebi-notes`, three stores: `meta` (one record, `tree`: each unit's sections and their pages' ids and titles), `pages` (`{ id, unit, section, title, html, text, updated }`) and `files` (`{ id, page, name, type, size, blob }`). A page refers to its files with `data-file="<id>"`; their addresses are made when the page opens and are not saved. Deleting a page or section deletes its files.
+- The first visit fills Math with the mockup's example (Proof Techniques: Proof by induction, Direct proof, Proof by contradiction; and empty Sets & Relations, Combinatorics and Revision sections) and moves any notes written in the dashboard's earlier folders (`komorebi.notes.v1`) into a **Saved notes** section of their unit. The old key is left in place.
+- Pasted HTML is cleaned: scripts, styles, frames and outside images are removed, and only basic formatting is kept.
+
+**Artwork.** `assets/img/notes/puppy-meadow.png` (360 × 259, the drawing's own bounds on a transparent background): the brown curly puppy with its pink bone and meadow, at the foot of the Sections sidebar at 138px. The section list scrolls above it, so extra sections never cover it.
 
 ## Komorebi Calendar
 
