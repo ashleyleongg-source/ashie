@@ -129,7 +129,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85em;
    Home dashboard (index.html)
    ===================================================================== */
 .home {
-  --home-paper: #faf5eb;                  /* light ivory; the cover pieces are transparent, so there is no seam */
+  --home-paper: #f6f1e6;                  /* warm ivory; the cover pieces are transparent, so there is no seam */
   --rule: #9c7d66;                         /* primary dividers */
   --rule-mid: rgba(156, 125, 102, .55);    /* rules under section headings */
   --rule-soft: rgba(156, 125, 102, .26);   /* date cells and task rows */
@@ -157,9 +157,9 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85em;
 }
 .cover__art img { position: absolute; top: 0; max-width: none; width: auto; user-select: none; }
 /* left to right, as in the mockup: wisteria 0-65%, koi about 60-75%, chimes 78-97% */
-.cover__wisteria { left: 0; height: calc(var(--cover-h) * 1.6); }
+.cover__wisteria { left: -5%; height: calc(var(--cover-h) * 1.6); }  /* the branch enters from off-canvas */
 /* its leafy tail again, smaller, so the branch tapers on toward the koi */
-.cover__wisteria-tail { left: calc(var(--cover-h) * 1.6 * 2.97); top: -2px !important; height: calc(var(--cover-h) * .98);
+.cover__wisteria-tail { left: calc(var(--cover-h) * 1.6 * 2.97 - 5%); top: -2px !important; height: calc(var(--cover-h) * .98);
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 80%, transparent); mask-image: linear-gradient(90deg, transparent, #000 22%, #000 80%, transparent); }
 .cover__koi--b { left: 60.5%; top: 44%; height: calc(var(--cover-h) * .4); }
 .cover__koi--a { left: 68%; top: 4%; height: calc(var(--cover-h) * .5); }
@@ -168,10 +168,10 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85em;
 .cover__chimes img { position: absolute; top: calc(var(--cover-h) * -.02); max-width: none; width: auto; }
 .chime__branch { top: calc(var(--cover-h) * -.06) !important; left: -2%; height: calc(var(--cover-h) * .337); }
 .chime__branch--2 { left: auto; right: -2%; transform: scaleX(-1); }
-.chime--1 { left: 8%; height: calc(var(--cover-h) * .849); transform: translateX(-63%); }
-.chime--2 { left: 36%; height: calc(var(--cover-h) * .949); transform: translateX(-51%); }
-.chime--3 { left: 64%; height: calc(var(--cover-h) * 1.0); transform: translateX(-46%); }
-.chime--4 { left: 92%; height: calc(var(--cover-h) * .949); transform: translateX(-40%); }
+.chime--1 { left: 8%; height: calc(var(--cover-h) * .77); transform: translateX(-63%); }
+.chime--2 { left: 36%; height: calc(var(--cover-h) * .86); transform: translateX(-51%); }
+.chime--3 { left: 64%; height: calc(var(--cover-h) * .9); transform: translateX(-46%); }
+.chime--4 { left: 92%; height: calc(var(--cover-h) * .86); transform: translateX(-40%); }
 /* left edge on the centre column; baseline just above the first rule */
 .home-title {
   position: relative; z-index: 1;
@@ -180,7 +180,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85em;
   font-size: calc(var(--cover-h) * .46); line-height: .95; letter-spacing: .005em; color: var(--charcoal);
 }
 /* a clear patch of paper behind the lettering */
-.home-title::before { content: ""; position: absolute; z-index: -1; inset: -30% -18% -8% -10%; background: radial-gradient(closest-side, var(--home-paper) 58%, rgba(250, 245, 235, 0)); }
+.home-title::before { content: ""; position: absolute; z-index: -1; inset: -30% -18% -8% -10%; background: radial-gradient(closest-side, var(--home-paper) 58%, rgba(246, 241, 230, 0)); }
 
 /* ---------- The three columns ---------- */
 .home-grid {
@@ -205,7 +205,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85em;
   display: flex; align-items: center; justify-content: space-between; gap: .6rem;
   padding: 1px 0 3px; margin-bottom: 6px; border-bottom: 1px solid var(--rule-mid);
 }
-.wash { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 9px; padding: 3px 22px 3px 8px; min-width: 0; min-height: 30px; }
+.wash { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 9px; padding: 3px 14px 3px 8px; min-width: 0; min-height: 30px; }
 .wash::before {               /* one shared brushstroke, tinted near #F6C4B5: same scale and opacity everywhere */
   content: ""; position: absolute; z-index: -1; inset: 0 0 -1px -4px;
   background: url("../assets/img/home/accent-brushstroke.png") left center / 100% 100% no-repeat;
@@ -377,7 +377,7 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
 .story__photo { width: min(100%, calc((100% + 24px) * .92)); max-width: none; margin: 6px auto 0; display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
 .story__frame { position: relative; overflow: hidden; width: 100%; aspect-ratio: 12 / 5; border: 1px solid var(--rule-soft); border-radius: 3px; background: var(--blush-soft); }
 .story__frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
-.story__photo--contain .story__frame { background: var(--home-paper, #faf5eb); }
+.story__photo--contain .story__frame { background: var(--home-paper, #f6f1e6); }
 .story__photo--contain img { object-fit: contain; }
 .story__photo figcaption { margin-top: 3px; font-size: .62rem; line-height: 1.3; color: var(--ink-soft); overflow-wrap: anywhere; }
 .story__photo figcaption a { color: inherit; }
@@ -387,7 +387,7 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
 .todo__item input[type="checkbox"] { flex: none; width: 14px; height: 14px; margin: 0; }
 .todo__add input { height: var(--row-h); font-size: .86rem; }
 .sec--todo { display: flex; flex-direction: column; }
-.todo__list { display: flex; flex-direction: column; min-height: calc(var(--row-h) * 3); max-height: calc(var(--row-h) * 4); overflow-y: auto; overscroll-behavior: contain; }
+.todo__list { display: flex; flex-direction: column; min-height: calc(var(--row-h) * 4); max-height: calc(var(--row-h) * 5); overflow-y: auto; overscroll-behavior: contain; }
 .todo__list::after {           /* plain ruling for the unused lines */
   content: ""; flex: 1 0 auto; min-height: 0;
   background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--row-h) - 1px), var(--rule-soft) calc(var(--row-h) - 1px) var(--row-h));
@@ -399,18 +399,19 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
 
 /* Snoopy in the blossoms (cut from the mockup): centred, half the rail wide,
    12px under the list; the figure is exactly the drawing's bounds */
-.vignette { flex: none; width: 50%; margin: 8px auto 6px; line-height: 0; }
+/* Snoopy: a small painted vignette between the list and Study Notes */
+.vignette { flex: none; width: clamp(118px, 43%, 150px); margin: 12px auto; line-height: 0; }
 .vignette img { display: block; width: 100%; height: auto; pointer-events: none; user-select: none; }
 
 /* ---------- Right column: Study Notes ---------- */
 /* the books sit low on the right; rows beside them stop where the art begins */
 /* Study Notes fills the rest of the rail; the books anchor its lower-right corner */
 .sec--notes { flex: 1 1 auto; display: flex; flex-direction: column; }
-.notes { position: relative; flex: 1 1 auto; --books-w: clamp(120px, var(--books-share, 60%), 240px); }
+.notes { position: relative; flex: 1 1 auto; --books-w: var(--books-share, 160px); }
 .folders { position: relative; z-index: 1; min-width: 0; }
 
 .folder { border-bottom: 1px solid var(--rule-soft); }
-.folder__toggle { width: 100%; min-height: 26px; display: flex; align-items: center; gap: .45rem; padding: 1px 2px; background: none; border: none; cursor: pointer; text-align: left; font-size: .86rem; }
+.folder__toggle { width: 100%; min-height: 29px; display: flex; align-items: center; gap: .45rem; padding: 1px 2px; background: none; border: none; cursor: pointer; text-align: left; font-size: .86rem; }
 .folder__toggle:hover { background: var(--blush-soft); }
 .folder__icon { width: 19px; height: 16px; }
 .folder__caret { display: inline-flex; justify-content: center; width: .8em; font-size: .55rem; transition: transform .15s ease; }
@@ -437,18 +438,21 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
 .notes.is-open .notes__books, .notes.books-below .notes__books { position: static; display: block; margin: 6px 0 0 auto; }
 
 /* ---------- Bottom strip: aquatic accents along the foot ---------- */
-.home-strip { position: relative; z-index: 0; height: 36px; margin: 0 calc(-1 * var(--pad)); border-top: 1px solid var(--rule); pointer-events: none; }
-.home-strip .accent { position: absolute; bottom: 3px; width: auto; }
-.strip__koi { left: max(12px, 2%); height: calc(100% - 2px); }
-.strip__bubbles { opacity: .9; }
-.strip__bubbles--1 { left: 16%; height: 58%; }
-.strip__bubbles--2 { left: 47%; height: 50%; transform: scaleX(-1); }
-.strip__flecks { height: 34%; bottom: 30%; }
-.strip__flecks--1 { left: 27%; }
-.strip__flecks--2 { left: 56%; transform: scaleX(-1); }
-.strip__flecks--3 { right: 16%; }
-.strip__starfish { left: 69%; height: 82%; transform: rotate(-10deg); }
-.strip__shell { right: max(18px, 5%); height: 86%; }
+/* the main rule runs along the top; the cutouts sit just under it, scattered by hand.
+   Positions are shares of the dashboard's width, sizes are the visible art. */
+.home-strip { position: relative; z-index: 0; height: 38px; margin: 0 calc(-1 * var(--pad)); border-top: 1px solid var(--rule); pointer-events: none; }
+.fx { position: absolute; height: auto; max-width: none; user-select: none; }
+.fx--koi { left: 2.4%; top: 0; width: 84px; }
+.fx--b1 { left: 16.2%; top: 9px; width: 9px; }
+.fx--b2 { left: 17.3%; top: 19px; width: 6px; }
+.fx--b3 { left: 18.3%; top: 12px; width: 11px; }
+.fx--flecks { left: 27.4%; top: 8px; width: 24px; opacity: .9; }
+.fx--b4 { left: 47.3%; top: 17px; width: 6px; }
+.fx--b5 { left: 48.2%; top: 8px; width: 8px; }
+.fx--b6 { left: 49.3%; top: 15px; width: 10px; }
+.fx--starfish { left: 69.6%; top: 6px; width: 24px; transform: rotate(-9deg); }
+.fx--shell { left: 92.4%; top: 8px; width: 22px; }
+.fx--b7 { left: calc(92.4% + 29px); top: 5px; width: 6px; }
 
 /* ---------- Fit one screen on laptop windows ----------
    Spacing and art shrink with the window's height before any text does. */
@@ -476,7 +480,6 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
   .story__more { font-size: .74rem; }
   .sec--calendar, .sec--puzzles { min-height: 0; overflow: visible; }
   .sec--daily { margin-top: 0; }
-  .home-strip { height: var(--strip-h); }
   /* the agenda never makes the month taller: it scrolls within the grid's height */
   .agenda { contain: size; }
   /* the photos keep their full width (92% of the column) and take the height
@@ -528,7 +531,7 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
   .sec--puzzles { grid-column: 1; grid-row: 2; border-left: 0; padding-left: 0; margin-top: 14px; }
   .sec--daily { grid-row: 3; }
   .home-right { padding-left: 0; border-top: 1px solid var(--rule); margin-top: 6px; padding-top: 12px; }
-  .vignette { margin: 10px 0; }
+  .vignette { margin: 10px auto; width: 150px; }
   .puzzle-grid { max-width: 420px; }
 }
 @media (max-width: 600px) {
@@ -552,7 +555,9 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
   .story__frame { aspect-ratio: 2 / 1; }
   .paper__title { font-size: 1.7rem; }
   .paper__sprig { width: 38px; }
-  .home-strip { height: 34px; }
+  .home-strip { height: 38px; }
+  .fx--b2, .fx--b3, .fx--b4, .fx--b6, .fx--flecks { display: none; }
+  .fx--koi { left: 3%; }
   .task__remove { width: 30px; height: 30px; opacity: .6; }
   .todo__item, .task { min-height: 36px; }
 }
