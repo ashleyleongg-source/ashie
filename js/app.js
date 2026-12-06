@@ -8,7 +8,9 @@
 
   var NOTES_KEY = "komorebi.notes.v1";   // { folderId: [{id, title, body, updated}] }
   var TODO_KEY = "komorebi.todo.v1";     // [{id, text, done}]: the To-do List, kept apart from the Calendar's dated tasks
+  var FOLDERS_KEY = "komorebi.folders.v1"; // [{id, name}]: the Study Notes folders, once one is added or removed
 
+  // the starting folders; adding or removing one saves the list under FOLDERS_KEY
   var FOLDERS = [
     { id: "math",      name: "Math" },
     { id: "cs",        name: "CS / Programming" },
@@ -111,7 +113,7 @@
   // passing a date to the full page
   var picked = false;
 
-  var monthFmt = new Intl.DateTimeFormat(undefined, { month: "short", year: "numeric" });
+  var monthFmt = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" });
   var longFmt = new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   var agendaDateFmt = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" });
   var weekdayFmt = new Intl.DateTimeFormat(undefined, { weekday: "long" });
@@ -133,12 +135,15 @@
     updateOpenLink();
     daysEl.textContent = "";
     var y = view.getFullYear(), m = view.getMonth();
-    var offset = new Date(y, m, 1).getDay();
+    // weeks start on Monday; always six rows, so the month never changes the row's height
+    var offset = (new Date(y, m, 1).getDay() + 6) % 7;
     var count = new Date(y, m + 1, 0).getDate();
-    var total = Math.ceil((offset + count) / 7) * 7;
+    var total = 42;
 
     var selInView = selected.getFullYear() === y && selected.getMonth() === m;
     var todayInView = today.getFullYear() === y && today.getMonth() === m;
+    // "today" appears only when the widget has moved away from today
+    $("#cal-today").hidden = todayInView && sameDay(selected, today);
     var tabDay = selInView ? selected.getDate() : todayInView ? today.getDate() : 1;
 
     var evs = CS.eventsByDay(y, m);
@@ -203,8 +208,8 @@
     if (e.key in moves) d.setDate(d.getDate() + moves[e.key]);
     else if (e.key === "PageUp") d.setMonth(d.getMonth() - 1);
     else if (e.key === "PageDown") d.setMonth(d.getMonth() + 1);
-    else if (e.key === "Home") d.setDate(d.getDate() - d.getDay());
-    else if (e.key === "End") d.setDate(d.getDate() + (6 - d.getDay()));
+    else if (e.key === "Home") d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+    else if (e.key === "End") d.setDate(d.getDate() + (6 - (d.getDay() + 6) % 7));
     else return;
     e.preventDefault();
     selectDate(d, true);
@@ -458,9 +463,16 @@
      4. Study Notes
      ===================================================================== */
   var notes = store.get(NOTES_KEY, {});
+  var saved = store.get(FOLDERS_KEY, null);
+  if (Array.isArray(saved)) FOLDERS = saved.filter(function (f) { return f && f.id && typeof f.name === "string"; });
   var openFolders = {};
+  var addingFolder = false;
+  function saveFolders() { store.set(FOLDERS_KEY, FOLDERS); }
   var editing = null; // { folder, id|null }
   var foldersEl = $("#folders");
+  // "New folder" in the heading opens a name field as the list's last row
+  var addBtn = $("#folder-add");
+  addBtn.addEventListener("click", function () { addingFolder = true; renderNotes(); });
   var noteDateFmt = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
 
   function saveNotes() { store.set(NOTES_KEY, notes); }
@@ -543,9 +555,36 @@
         body.appendChild(ul);
         body.appendChild(el("button", { type: "button", class: "btn", "data-new": folder.id }, [icon("plus"), "New note"]));
       }
-      foldersEl.appendChild(el("li", { class: "folder" }, [toggle, body]));
+      var remove = el("button", { type: "button", class: "folder__remove", "data-remove-folder": folder.id, "aria-label": "Remove the folder " + folder.name }, [icon("x")]);
+      foldersEl.appendChild(el("li", { class: "folder" }, [el("div", { class: "folder__row" }, [toggle, remove]), body]));
     });
-    if (focusSel) { var f = foldersEl.querySelector(focusSel); if (f) f.focus(); }
+    // the last row adds a folder: a button, or while naming one, a small form
+    if (addingFolder) {
+      var nameIn = el("input", { type: "text", id: "folder-new-name", maxlength: "40", placeholder: "Folder name", autocomplete: "off" });
+      var addForm = el("form", { class: "folder__new" }, [
+        el("img", { class: "pic folder__icon", src: "assets/img/icon-folder.png", alt: "", "aria-hidden": "true" }),
+        el("label", { class: "visually-hidden", for: "folder-new-name", text: "New folder name" }), nameIn,
+        el("button", { type: "submit", class: "folder__new-btn", text: "Add" }),
+        el("button", { type: "button", class: "folder__new-btn", "data-cancel-folder": "", text: "Cancel" })
+      ]);
+      addForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var name = nameIn.value.trim();
+        if (!name) { nameIn.focus(); return; }
+        var id = "f-" + uid();
+        FOLDERS.push({ id: id, name: name });
+        saveFolders();
+        addingFolder = false;
+        renderNotes('[data-folder="' + id + '"]');
+      });
+      addForm.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") { e.preventDefault(); addingFolder = false; renderNotes(); addBtn.focus(); }
+      });
+      foldersEl.appendChild(el("li", { class: "folder folder--add" }, [addForm]));
+    }
+    if (focusSel === "#folder-add") addBtn.focus();
+    else if (focusSel) { var f = foldersEl.querySelector(focusSel); if (f) f.focus(); }
+    else if (addingFolder) { var n = foldersEl.querySelector("#folder-new-name"); if (n) n.focus(); }
     else if (editing) { var t = foldersEl.querySelector(".note-editor input"); if (t) t.focus(); }
     fitBooks();
   }
@@ -574,7 +613,9 @@
     if (!art || !art.offsetWidth || getComputedStyle(art).position !== "absolute") return true;
     var a = art.getBoundingClientRect(), right = notesEl.getBoundingClientRect().right;
     rows.forEach(function (row) {
-      var t = row.querySelector(".folder__toggle").getBoundingClientRect();
+      var head = row.querySelector(".folder__toggle, .folder__new");
+      if (!head) return;
+      var t = head.getBoundingClientRect();
       if (t.bottom <= a.top + 2) return;
       var y0 = (t.top - a.top) / a.height, y1 = (t.bottom - a.top) / a.height, edge = 1;
       BOOK_EDGE.forEach(function (b, i) {
@@ -594,7 +635,22 @@
 
   foldersEl.addEventListener("click", function (e) {
     var t;
-    if ((t = e.target.closest("[data-folder]"))) {
+    if ((t = e.target.closest("[data-cancel-folder]"))) {
+      addingFolder = false;
+      renderNotes("#folder-add");
+    } else if ((t = e.target.closest("[data-remove-folder]"))) {
+      var fid = t.dataset.removeFolder, i = FOLDERS.findIndex(function (f) { return f.id === fid; });
+      if (i < 0) return;
+      var count = (notes[fid] || []).length;
+      var msg = 'Remove the folder "' + FOLDERS[i].name + '"?' + (count ? " Its " + count + (count === 1 ? " note" : " notes") + " will be deleted too." : "") + " This cannot be undone.";
+      if (!window.confirm(msg)) return;
+      FOLDERS.splice(i, 1);
+      delete notes[fid]; delete openFolders[fid];
+      if (editing && editing.folder === fid) editing = null;
+      saveFolders(); saveNotes();
+      var next = FOLDERS[i] || FOLDERS[i - 1];
+      renderNotes(next ? '[data-folder="' + next.id + '"]' : "#folder-add");
+    } else if ((t = e.target.closest("[data-folder]"))) {
       var id = t.dataset.folder;
       openFolders[id] = !openFolders[id];
       if (!openFolders[id] && editing && editing.folder === id) editing = null;

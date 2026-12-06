@@ -257,6 +257,14 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85em;
 .sec__icon { width: 22px; height: 22px; filter: saturate(1.3); }   /* object-fit: contain (.pic) keeps each icon's shape */
 .sec__link { font-size: .84rem; font-style: italic; white-space: nowrap; text-decoration: none; padding: .1rem .35rem; border-radius: 4px; color: var(--ink); }
 .sec__link:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* a heading that is a link (Calendar): the whole painted swash is the target */
+.sec__title-link { color: inherit; text-decoration: none; }
+.sec__title-link::after { content: ""; position: absolute; inset: -3px -8px -3px -6px; border-radius: 10px; }
+.sec__title-arrow { display: inline-block; margin-left: .3em; font-size: .8em; font-style: normal; opacity: 0; transform: translateX(-4px); transition: opacity .15s ease, transform .15s ease; }
+.wash--link:hover .sec__title-arrow, .sec__title-link:focus-visible .sec__title-arrow { opacity: .75; transform: none; }
+.wash--link:hover::before { opacity: .72; }
+.sec__title-link:focus-visible { outline: none; }
+.sec__title-link:focus-visible::after { box-shadow: 0 0 0 2px var(--focus); }
 
 /* ---------- Left column: clock and links ---------- */
 .clock { position: relative; padding: 14px 0 4px; border-bottom: 1px solid var(--rule-mid); text-align: center; }
@@ -319,40 +327,39 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85em;
 
 /* ---------- 1. Calendar ---------- */
 .sec--calendar { grid-column: 1; grid-row: 1; padding: 8px 14px 8px 16px; display: flex; flex-direction: column; }
-.calendar { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, 35%); gap: 12px; align-items: stretch; }
-.calendar__nav { position: relative; display: flex; align-items: center; justify-content: center; gap: .5rem; height: 28px; margin-bottom: 4px; }
-.calendar__month { font-size: 1.08rem; font-weight: 500; min-width: 6.6em; text-align: center; }
-.calendar__today { position: absolute; right: 0; font-size: .84rem; color: #6c7a4c; text-decoration-color: rgba(108, 122, 76, .6); }
+.calendar { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, 36%); gap: 0; align-items: stretch; }
+/* Layer 6: the month on plain paper (no box or cell lines), the agenda beside it past a fine rule */
+.calendar__main { padding-right: 14px; }
+.calendar__nav { position: relative; display: flex; align-items: center; justify-content: center; gap: .9rem; height: 28px; margin-bottom: 2px; }
+.calendar__month { font-size: 1.12rem; font-weight: 500; min-width: 8.4em; text-align: center; }
+.calendar__today { position: absolute; right: 0; font-size: .8rem; color: #6c7a4c; text-decoration-color: rgba(108, 122, 76, .6); }
+.calendar__today[hidden] { display: none; }
 .calendar__today:hover { color: #4f5c33; }
-.calendar__grid { border: 1px solid var(--rule-mid); background: rgba(255, 251, 245, .55); }
 .calendar__weekdays, .calendar__days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
-.calendar__weekdays span { text-align: center; font-size: .78rem; padding: .14rem 0; background: rgba(242, 215, 211, .42); border-bottom: 1px solid var(--rule-soft); }
-.calendar__days > * { border-right: 1px solid var(--rule-soft); border-bottom: 1px solid var(--rule-soft); }
-.calendar__days > :nth-child(7n) { border-right: none; }
-.calendar__days > :nth-last-child(-n + 7) { border-bottom: none; }
+.calendar__weekdays span { text-align: center; font-size: .76rem; padding: .1rem 0 .2rem; color: var(--charcoal); }
 .day {
   position: relative; display: flex; align-items: center; justify-content: center;
-  height: var(--day-h); padding: 0; background: transparent; border-top: 0; border-left: 0;
+  height: var(--day-h); padding: 0; background: transparent; border: 0;
   font-size: .9rem; cursor: pointer;
 }
-.day:hover { background: var(--blush-soft); }
-.day__num { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 22px; border-radius: 50%; }
-.day.is-today .day__num { width: 24px; height: 24px; box-shadow: inset 0 0 0 1px var(--rose); background: rgba(242, 215, 211, .7); font-weight: 600; color: #7a3f3a; }
-.day.is-selected:not(.is-today) .day__num { background: var(--blush); font-weight: 600; border-radius: 11px; width: 28px; }
-.day.has-tasks::after { content: ""; position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); width: 3px; height: 3px; border-radius: 50%; background: var(--rose); opacity: .8; }
+.day__num { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 24px; border-radius: 50%; transition: background-color .12s ease; }
+.day:hover .day__num { background: var(--blush-soft); }
+.day.is-today .day__num { width: 25px; height: 25px; background: #f3c9c0; box-shadow: inset 0 0 0 1px rgba(214, 140, 128, .75); font-weight: 600; color: #7a3f3a; }
+.day.is-selected:not(.is-today) .day__num { width: 25px; height: 25px; box-shadow: inset 0 0 0 1.5px var(--rose); font-weight: 600; }
+.day.has-tasks::after { content: ""; position: absolute; bottom: 1px; left: 50%; transform: translateX(-50%); width: 3px; height: 3px; border-radius: 50%; background: var(--rose); opacity: .8; }
 .day:focus-visible { outline-offset: -3px; }
 
 .agenda {
   /* header, events, a task list that takes (and scrolls within) the rest, then the form */
   position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; min-width: 0; min-height: 0;
-  padding: 7px 9px 8px; border-radius: 7px;
-  background: var(--grain), linear-gradient(#fbebe7, #f7e1dc);
-  border: 1px solid rgba(222, 178, 170, .85);
+  padding: 2px 4px 4px 16px; border-left: 1px solid var(--rule-mid);
 }
-.agenda__title { font-family: var(--serif-display); font-style: italic; font-weight: 600; font-size: 1.22rem; line-height: 1.1; }
-.agenda__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .5rem; padding: 0 22px 3px 0; margin-bottom: 2px; border-bottom: 1px solid var(--rule-soft); }
-.agenda__date { margin: 0; font-size: .78rem; }
-.agenda__events li { display: flex; gap: .55rem; font-size: .8rem; line-height: 1.25; padding: 3px 0; border-bottom: 1px solid var(--rule-soft); }
+.agenda__title { font-family: var(--serif-display); font-style: italic; font-weight: 600; font-size: 1.28rem; line-height: 1.1; }
+/* the title sits on a short painted brush line, as in Layer 6 */
+.agenda__head { position: relative; isolation: isolate; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .5rem; padding: 0 22px 8px 0; margin-bottom: 4px; }
+.agenda__head::after { content: ""; position: absolute; z-index: -1; left: -4px; bottom: 2px; width: 84px; height: 9px; background: url("../assets/img/home/komorebi-layer-04-swash-1.png") center / 100% 100% no-repeat; opacity: .6; filter: saturate(1.35); pointer-events: none; }
+.agenda__date { margin: 0; font-size: .76rem; color: var(--ink-soft); }
+.agenda__events li { display: flex; gap: .55rem; font-size: .8rem; line-height: 1.25; padding: 2px 0; }
 .agenda__events time, .agenda__events .ev-time { flex: none; min-width: 2.9em; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
 .agenda__events[hidden] { display: none; }
 .agenda__head { grid-row: 1; }
@@ -360,21 +367,29 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85em;
 .agenda__list { grid-row: 3; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .agenda__add { grid-row: 4; }
 .agenda__events { max-height: 5.2em; overflow-y: auto; }
-.task { display: flex; align-items: center; gap: .2rem; min-height: 25px; font-size: .82rem; line-height: 1.25; border-bottom: 1px solid var(--rule-soft); }
-.task label { display: flex; align-items: center; gap: .45rem; flex: 1; min-width: 0; padding: 2px 0; cursor: pointer; }
-.task input[type="checkbox"] { accent-color: var(--rose); width: 14px; height: 14px; margin: 0; flex: none; }
+/* tasks are a list of coral dots: the dot is the checkbox, hollow once done */
+.task { display: flex; align-items: center; gap: .2rem; min-height: 24px; font-size: .84rem; line-height: 1.25; }
+.task label { display: flex; align-items: center; gap: .6rem; flex: 1; min-width: 0; padding: 2px 0; cursor: pointer; }
+.task input[type="checkbox"] { -webkit-appearance: none; appearance: none; flex: none; width: 10px; height: 10px; margin: 0 1px; border-radius: 50%; background: #e7907f; box-shadow: inset 0 0 0 1px #d97c6a; cursor: pointer; }
+.task input[type="checkbox"]:checked { background: transparent; }
+.task input[type="checkbox"]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .task__text { overflow-wrap: anywhere; }
 .task.is-done .task__text { text-decoration: line-through; color: var(--ink-soft); }
 .task__remove { flex: none; width: 22px; height: 22px; padding: 0; border: none; background: none; border-radius: 50%; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; opacity: .45; }
 .task__remove:hover, .task__remove:focus-visible { opacity: 1; background: rgba(255, 255, 255, .7); }
 .task__remove .icon { width: 12px; height: 12px; }
-.agenda__empty { font-size: .78rem; font-style: italic; color: var(--ink-soft); padding: 3px 0; }
+/* with a mouse, a task's × shows on hover (touch screens always show it) */
+@media (hover: hover) {
+  .agenda .task__remove { opacity: 0; }
+  .agenda .task:hover .task__remove, .agenda .task__remove:focus-visible { opacity: .6; }
+}
+.agenda__empty { font-size: .8rem; font-style: italic; color: var(--ink-soft); padding: 3px 0; }
 .agenda__add, .todo__add { display: flex; align-items: center; gap: .25rem; }
-.agenda__add { flex: none; margin-top: 6px; padding: 0 2px 0 6px; background: rgba(255, 255, 255, .6); border: 1px solid rgba(214, 170, 162, .9); border-radius: 5px; }
+.agenda__add { flex: none; margin-top: 4px; padding: 0 0 0 2px; border-bottom: 1px solid var(--rule-soft); }
 .agenda__add input, .todo__add input { flex: 1; min-width: 0; height: 26px; padding: 0 .2rem; font-size: .82rem; border: 0; background: transparent; }
 .agenda__add input:focus, .todo__add input:focus { outline: none; }
 .agenda__add:focus-within, .todo__add:focus-within { box-shadow: 0 0 0 2px var(--focus); border-radius: 5px; }
-.agenda__coral { right: -9px; bottom: -8px; width: 30px; z-index: 2; }
+.agenda__coral { right: -14px; bottom: -14px; width: 26px; z-index: 2; }
 
 /* ---------- 2. Puzzle Shortcuts ---------- */
 .sec--puzzles { grid-column: 2; grid-row: 1; padding: 8px 16px 8px 14px; border-left: 1px solid var(--rule); display: flex; flex-direction: column; }
@@ -483,6 +498,28 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
 .folder__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .folder__count { margin-left: auto; flex: none; min-width: 1.4em; padding: 0 .3em; font-size: .68rem; text-align: center; color: var(--ink-soft); background: rgba(242, 215, 211, .6); border-radius: 8px; }
 .folder__count:empty { display: none; }
+/* each folder row: the toggle, and a × that removes the folder (with a confirmation) */
+.folder__row { display: flex; align-items: center; min-width: 0; }
+.folder__row .folder__toggle { flex: 1; min-width: 0; }
+.folder__remove { flex: none; width: 22px; height: 22px; padding: 0; border: none; background: none; border-radius: 50%; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; opacity: .45; }
+.folder__remove .icon { width: 11px; height: 11px; }
+.folder__remove:hover, .folder__remove:focus-visible { opacity: 1; background: var(--blush-soft); }
+/* with a mouse, the × appears over the row's end on hover, so it never narrows the names */
+@media (hover: hover) {
+  .folder__row { position: relative; }
+  .folder__remove { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); opacity: 0; background: var(--home-paper); }
+  .folder__row:hover .folder__remove, .folder__remove:focus-visible { opacity: .75; }
+}
+/* "New folder" sits in the heading; while naming one, a field is the list's last row */
+.sec__add { display: inline-flex; align-items: center; gap: .25rem; font-size: .8rem; color: var(--ink-soft); background: none; border: none; cursor: pointer; }
+.sec__add .icon { width: 12px; height: 12px; }
+.sec__add:hover { color: var(--ink); }
+.folder--add { border-bottom: 0; }
+.folder__new { display: flex; align-items: center; gap: .4rem; min-height: 29px; padding: 1px 2px; }
+.folder__new input { flex: 1; min-width: 0; height: 24px; padding: 0 .2rem; font-size: .86rem; border: 0; border-bottom: 1px solid var(--rule-mid); background: transparent; }
+.folder__new input:focus { outline: none; border-bottom-color: var(--rose); }
+.folder__new-btn { flex: none; padding: 1px 5px; font-size: .78rem; background: none; border: 1px solid var(--rule-soft); border-radius: 4px; cursor: pointer; }
+.folder__new-btn:hover { background: var(--blush-soft); }
 .folder__body { padding: .1rem .1rem .45rem 1.3rem; }
 .folder__body[hidden] { display: none; }
 .note-list { margin: 0 0 .4rem; }
@@ -546,7 +583,15 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
 @media (min-width: 1101px) {
   /* Landmarks from the 1536 x 1024 mockup, as shares of the window:
      header rule 20% down (17% in the mockup, raised for larger lanterns), The Daily Edit's top rule 50%, bottom rule 94%. */
-  .home { --cover-h: 20vh; --strip-h: 4.4vh; --row1-h: calc(33vh - 14px); --day-h: clamp(20px, 2.9vh, 30px); --row-h: clamp(23px, 3.2vh, 28px); }
+  /* row 1 (the month, Today and the puzzles) is sized to the month's six weeks, so The Daily
+     Edit's divider sits right under them and its photos take the room that frees */
+  .home { --cover-h: 20vh; --strip-h: 4.4vh; --day-h: clamp(19px, 2.6vh, 28px); --row1-h: calc(6 * var(--day-h) + 92px); --row-h: clamp(23px, 3.2vh, 28px); }
+  .calendar__nav { height: 24px; margin-bottom: 1px; }
+  .calendar__weekdays span { padding: 0 0 .1rem; }
+  .task { min-height: 19px; line-height: 1.15; }
+  .agenda .task__remove { height: 18px; }
+  .task label { padding: 1px 0; }
+  .agenda__head { padding-bottom: 6px; margin-bottom: 2px; }
   /* the page is exactly one window tall: the cover, the grid, the strip.
      The Daily Edit takes what is left, and its photos take what it leaves. */
   .home-page { min-height: max(100svh, 560px); }
@@ -637,6 +682,9 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
    (the month shrank to 185px and its header spilled out), so the agenda goes underneath */
 @media (min-width: 821px) and (max-width: 1100px) {
   .calendar { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  /* stacked: the agenda sits under the month past a fine rule instead of beside it */
+  .calendar__main { padding-right: 0; }
+  .agenda { border-left: 0; border-top: 1px solid var(--rule-mid); padding: 8px 0 4px; }
   /* the photo credits sit just above the footer koi here, so leave it a clear gutter to rise into */
   .story { padding-bottom: 26px; }
 }
@@ -664,7 +712,9 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
   .home-side { flex-direction: column; align-items: stretch; gap: 8px; }
   .clock { width: 100%; }
   .clock__tiles .flip { max-width: 84px; }
-  .calendar { grid-template-columns: minmax(0, 1fr); }
+  .calendar { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .calendar__main { padding-right: 0; }
+  .agenda { border-left: 0; border-top: 1px solid var(--rule-mid); padding: 8px 0 4px; }
   .day { height: 38px; }
   .agenda__list { max-height: none; }
   .paper__columns { grid-template-columns: minmax(0, 1fr); }
