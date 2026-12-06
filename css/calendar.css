@@ -17,8 +17,7 @@
    in its corner and the grid stretches between fixed margins to fill the
    rest of the page.
 
-     data-layout="right"  grid on the right, card top left
-     data-layout="left"   grid on the left, card bottom right
+     Every month: the notes card top left, the grid to its right.
    ===================================================================== */
 
 .cal-page {
@@ -133,14 +132,13 @@
 
 /* ---------- The grid ---------- */
 /* margins in mockup units, clear of the art; calendar.js sets --gb (the
-   space below) and --gl-month (a wider left margin) for months that need them */
+   space below), --gl-month and --gr-month (wider side margins) for months that need them */
 .cal-grid {
   --gl: 418; --gr: 94;
   position: absolute; top: calc(236 * var(--u)); bottom: calc(var(--gb, 110) * var(--u));
-  left: calc(var(--gl-month, var(--gl)) * var(--u)); right: calc(var(--gr) * var(--u));
+  left: calc(var(--gl-month, var(--gl)) * var(--u)); right: calc(var(--gr-month, var(--gr)) * var(--u));
   display: flex; flex-direction: column;
 }
-.cal-window[data-layout="left"] .cal-grid { --gl: 95; --gr: 378; }
 .cal-weekdays {
   display: grid; grid-template-columns: repeat(7, 1fr);
   height: calc(36 * var(--u)); align-items: center; text-align: center;
@@ -205,7 +203,6 @@ button.cal-day:hover { background: color-mix(in srgb, var(--cal-soft) 55%, trans
   aspect-ratio: var(--card-ratio, 560 / 409);
   filter: drop-shadow(0 2px 5px rgba(100, 70, 50, .1));
 }
-.cal-window[data-layout="left"] .cal-card { left: auto; top: auto; right: calc(14 * var(--u)); bottom: calc(33 * var(--u)); width: calc(372 * var(--u)); }
 .cal-card__art { display: block; width: 100%; height: 100%; pointer-events: none; user-select: none; }
 .cal-card__notes {
   --lh: max(19px, calc(27 * var(--u)));
@@ -344,7 +341,7 @@ button.cal-day:hover { background: color-mix(in srgb, var(--cal-soft) 55%, trans
   .cal-brand, .cal-title { text-shadow: 0 0 4px var(--cal-paper), 0 0 10px var(--cal-paper), 0 0 18px var(--cal-paper); }
   .cal-subhead { gap: 8px; margin: 6px 0 14px; }
   .cal-rule { width: 110px; }
-  .cal-grid, .cal-window[data-layout="left"] .cal-grid { width: 100%; max-width: 560px; }
+  .cal-grid { width: 100%; max-width: 560px; }
   .cal-weekdays { height: 28px; font-size: 11px; letter-spacing: .04em; }
   .cal-days { flex: none; height: auto; grid-template-rows: none; grid-auto-rows: minmax(54px, auto); }
   .cal-day { padding: 4px 3px 5px; align-items: center; gap: 3px; }
@@ -355,6 +352,6 @@ button.cal-day:hover { background: color-mix(in srgb, var(--cal-soft) 55%, trans
   .cal-dot { font-size: 10px; line-height: 14px; padding: 0 4px; border-radius: 999px; color: #fff; background: var(--cal-accent); }
   .cal-dot--task { color: var(--cal-ink); background: color-mix(in srgb, var(--cal-soft) 80%, white); border: 1px solid var(--cal-line); }
   .cal-dot--task.is-done { opacity: .6; }
-  .cal-card, .cal-window[data-layout="left"] .cal-card { width: min(100%, 430px); margin-top: 18px; left: auto; top: auto; right: auto; bottom: auto; }
+  .cal-card { width: min(100%, 430px); margin-top: 18px; left: auto; top: auto; right: auto; bottom: auto; }
   .cal-card__notes { --lh: 22px; font-size: 15px; }
 }

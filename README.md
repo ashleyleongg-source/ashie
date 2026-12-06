@@ -241,24 +241,24 @@ Dates are local days (`YYYY-MM-DD`) in the browser's own time zone; the site has
 
 ### Month artwork
 
-The twelve watercolours and four cards were taken from the embedded images in `Komorebi_Calendar_Dec2026_Nov2027.pdf` and live in `assets/img/calendar/`: `jan.jpg` … `dec.jpg` (762 × 506) and `card-lily.png`, `card-pin.png`, `card-stars.png`, `card-frame.png` (560 px wide, transparent). Each calendar month keeps its design every year; `THEMES` at the top of `js/calendar/calendar.js` sets its palette, card and layout:
+The twelve watercolours and four cards were taken from the embedded images in `Komorebi_Calendar_Dec2026_Nov2027.pdf` and live in `assets/img/calendar/`: `jan.jpg` … `dec.jpg` (762 × 506) and `card-lily.png`, `card-pin.png`, `card-stars.png`, `card-frame.png` (560 px wide, transparent). Each calendar month keeps its design every year; `THEMES` at the top of `js/calendar/calendar.js` sets its palette and card. In every month the card sits at the top left with the grid to its right:
 
-| Month | Artwork | Card | Layout |
-|---|---|---|---|
-| January | slate-blue fish, plum blossom | blue paper, safety pin | grid right, card top left |
-| February | pink lilies | pink paper, lily, paperclip | grid left, card bottom right |
-| March | waterfall, sleeping white cat | gilt frame, butterfly, pin | grid right, card top left |
-| April | wisteria, wind chime, violets | blue paper, safety pin | grid left, card bottom right |
-| May | yellow tulips | kraft paper, stars, clip | grid right, card top left |
-| June | scallop shell, starfish | blue paper, safety pin | grid left, card bottom right |
-| July | koi, lotus | kraft paper, stars, clip | grid right, card top left |
-| August | morning glories | gilt frame, butterfly, pin | grid left, card bottom right |
-| September | fawn in a scarf, ginkgo | gilt frame, butterfly, pin | grid right, card top left |
-| October | puppy in a sweater, lantern | kraft paper, stars, clip | grid right, card top left |
-| November | teddy bear, winter berries | kraft paper, stars, clip | grid right, card top left |
-| December | sleeping puppy, rose ornaments | pink paper, lily, paperclip | grid right, card top left |
+| Month | Artwork | Card |
+|---|---|---|
+| January | slate-blue fish, plum blossom | blue paper, safety pin |
+| February | pink lilies | pink paper, lily, paperclip |
+| March | waterfall, sleeping white cat | gilt frame, butterfly, pin |
+| April | wisteria, wind chime, violets | blue paper, safety pin |
+| May | yellow tulips | kraft paper, stars, clip |
+| June | scallop shell, starfish | blue paper, safety pin |
+| July | koi, lotus | kraft paper, stars, clip |
+| August | morning glories | gilt frame, butterfly, pin |
+| September | fawn in a scarf, ginkgo | gilt frame, butterfly, pin |
+| October | puppy in a sweater, lantern | kraft paper, stars, clip |
+| November | teddy bear, winter berries | kraft paper, stars, clip |
+| December | sleeping puppy, rose ornaments | pink paper, lily, paperclip |
 
-The page fills the browser window. The watercolour sits behind it with `pointer-events: none`; the dates, notes and controls are live HTML on top. Everything is sized in mockup units (`--u`, one pixel of the 1536 × 1024 mockup, the largest that fits the window). The watercolour is drawn at that scale twice, pinned to the top-right corner for its upper art and to the bottom-left corner for the animal or flowers, each fading out across the plain paper between them, so it is never cropped or stretched whatever the window's shape. The card sits in its corner, and the grid stretches between fixed margins to fill the rest of the page; the number of event labels in each day follows the room it has. The card's paper edge overlaps the grid's border by a few pixels, never a date. The grid always starts right of the animals in the lower left, and December's starts further right (`gridLeft`), so the faces of the fawn, the puppy in a sweater, the teddy bear and the December puppy keep open space around them. `CARDS` sets each card's writing area, clear of its flowers, stars, clips and pins. On phones the page becomes one column (title, all seven days, then the card), with the watercolour's upper-right corner behind the title and its animal below the card.
+The page fills the browser window. The watercolour sits behind it with `pointer-events: none`; the dates, notes and controls are live HTML on top. Everything is sized in mockup units (`--u`, one pixel of the 1536 × 1024 mockup, the largest that fits the window). The watercolour is drawn at that scale twice, pinned to the top-right corner for its upper art and to the bottom-left corner for the animal or flowers, each fading out across the plain paper between them, so it is never cropped or stretched whatever the window's shape. The card sits in its corner, and the grid stretches between fixed margins to fill the rest of the page; the number of event labels in each day follows the room it has. The card's paper edge overlaps the grid's border by a few pixels, never a date. The grid always starts right of the animals in the lower left, and December's starts just right of the sleeping puppy (`gridLeft`), so the faces of the fawn, the puppy in a sweater, the teddy bear and the December puppy keep open space around them. February, April, June and August keep a wider right margin (`gridRight`) so their lilies, wisteria and wind chime, shell and morning glories stay in view. `CARDS` sets each card's writing area, clear of its flowers, stars, clips and pins. On phones the page becomes one column (title, all seven days, then the card), with the watercolour's upper-right corner behind the title and its animal below the card.
 
 ## Komorebi Daily Case
 

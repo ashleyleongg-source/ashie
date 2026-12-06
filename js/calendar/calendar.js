@@ -20,24 +20,25 @@
   var ART = "assets/img/calendar/";
 
   /* ---------- one theme per calendar month ----------
-     layout "right": grid on the right, card top left (the mockup's Dec, Jan,
-     Mar, May, Jul, Sep, Oct, Nov); "left": grid on the left, card bottom right
-     (Feb, Apr, Jun, Aug). gridLeft and gapBelow (mockup units, 1536 × 1024)
-     widen the grid's margins where an animal needs room: December's grid
-     starts right of the sleeping puppy's face. */
+     Every month has its card at the top left and the grid to its right.
+     gridLeft, gridRight and gapBelow (mockup units, 1536 × 1024) change the
+     grid's margins where the art needs room: December's grid starts just
+     right of the sleeping puppy's face, and the months with large art on
+     the right (February's lilies, April's wisteria, June's shell, August's
+     morning glories) keep more of it in view. */
   var THEMES = [
-    { key: "jan", name: "slate-blue fish and plum blossom", card: "pin",   layout: "right", ink: "#3d5673", accent: "#6d88a8", soft: "#e4ebf3" },
-    { key: "feb", name: "pink lilies",                      card: "lily",  layout: "left",  ink: "#7a4a5f", accent: "#b97b8f", soft: "#f6e4e9" },
-    { key: "mar", name: "waterfall and sleeping white cat", card: "frame", layout: "right", ink: "#3e5a40", accent: "#7f9a72", soft: "#e6eedf" },
-    { key: "apr", name: "wisteria, wind chime and violets", card: "pin",   layout: "left",  ink: "#564a7e", accent: "#8f82b8", soft: "#ebe7f5" },
-    { key: "may", name: "yellow tulips",                    card: "stars", layout: "right", ink: "#755f2a", accent: "#b99d53", soft: "#f4edd8" },
-    { key: "jun", name: "scallop shell and starfish",       card: "pin",   layout: "left",  ink: "#2e5859", accent: "#6c9a98", soft: "#e0edeb" },
-    { key: "jul", name: "koi and lotus",                    card: "stars", layout: "right", ink: "#8f4f2e", accent: "#c78962", soft: "#f6e6da" },
-    { key: "aug", name: "morning glories",                  card: "frame", layout: "left",  ink: "#3b4579", accent: "#7c86bf", soft: "#e6e8f5" },
-    { key: "sep", name: "fawn in a scarf and ginkgo",       card: "frame", layout: "right", ink: "#59632f", accent: "#a2a75e", soft: "#eef0dc" },
-    { key: "oct", name: "puppy in a sweater and lantern",   card: "stars", layout: "right", ink: "#784830", accent: "#bf8059", soft: "#f5e6da" },
-    { key: "nov", name: "teddy bear and winter berries",    card: "stars", layout: "right", ink: "#5e4255", accent: "#9e7890", soft: "#f2e6ec" },
-    { key: "dec", name: "sleeping puppy and rose ornaments", card: "lily", layout: "right", ink: "#8a4858", accent: "#c07f8c", soft: "#f8e4e7", gridLeft: 620 }
+    { key: "jan", name: "slate-blue fish and plum blossom", card: "pin",   ink: "#3d5673", accent: "#6d88a8", soft: "#e4ebf3" },
+    { key: "feb", name: "pink lilies",                      card: "lily",  ink: "#7a4a5f", accent: "#b97b8f", soft: "#f6e4e9", gridRight: 300 },
+    { key: "mar", name: "waterfall and sleeping white cat", card: "frame", ink: "#3e5a40", accent: "#7f9a72", soft: "#e6eedf" },
+    { key: "apr", name: "wisteria, wind chime and violets", card: "pin",   ink: "#564a7e", accent: "#8f82b8", soft: "#ebe7f5", gridRight: 300 },
+    { key: "may", name: "yellow tulips",                    card: "stars", ink: "#755f2a", accent: "#b99d53", soft: "#f4edd8" },
+    { key: "jun", name: "scallop shell and starfish",       card: "pin",   ink: "#2e5859", accent: "#6c9a98", soft: "#e0edeb", gridRight: 300 },
+    { key: "jul", name: "koi and lotus",                    card: "stars", ink: "#8f4f2e", accent: "#c78962", soft: "#f6e6da" },
+    { key: "aug", name: "morning glories",                  card: "frame", ink: "#3b4579", accent: "#7c86bf", soft: "#e6e8f5", gridRight: 300 },
+    { key: "sep", name: "fawn in a scarf and ginkgo",       card: "frame", ink: "#59632f", accent: "#a2a75e", soft: "#eef0dc" },
+    { key: "oct", name: "puppy in a sweater and lantern",   card: "stars", ink: "#784830", accent: "#bf8059", soft: "#f5e6da" },
+    { key: "nov", name: "teddy bear and winter berries",    card: "stars", ink: "#5e4255", accent: "#9e7890", soft: "#f2e6ec" },
+    { key: "dec", name: "sleeping puppy and rose ornaments", card: "lily", ink: "#8a4858", accent: "#c07f8c", soft: "#f8e4e7", gridLeft: 575 }
   ];
   // The writing area on each card, as insets of the card image (top right bottom left),
   // clear of its flowers, stars, clips and pins.
@@ -123,7 +124,6 @@
     win.style.setProperty("--card-ratio", c.w + " / " + c.h);
     ["--card-t", "--card-r", "--card-b", "--card-l"].forEach(function (p, i) { win.style.setProperty(p, c.inset[i] + "%"); });
     win.setAttribute("data-month", t.key);
-    win.setAttribute("data-layout", t.layout);
     win.setAttribute("data-card", t.card);
     if (cardArt.getAttribute("src") !== ART + "card-" + t.card + ".png") {
       cardArt.src = ART + "card-" + t.card + ".png"; cardArt.width = c.w; cardArt.height = c.h;
@@ -168,6 +168,7 @@
     win.style.setProperty("--rows", rows);
     win.style.setProperty("--gb", t.gapBelow || GAP_BELOW);
     if (t.gridLeft) win.style.setProperty("--gl-month", t.gridLeft); else win.style.removeProperty("--gl-month");
+    if (t.gridRight) win.style.setProperty("--gr-month", t.gridRight); else win.style.removeProperty("--gr-month");
     var lines = eventLines(rows);
 
     var evs = CS.eventsByDay(y, m), tasks = CS.allTasks();
