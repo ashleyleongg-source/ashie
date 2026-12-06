@@ -564,6 +564,11 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
   .home-main { border-left: 0; }
   .sec--calendar, .sec--daily { padding-left: 0; }
 }
+/* 821-1100px: the centre is too narrow for the month and the agenda side by side
+   (the month shrank to 185px and its header spilled out), so the agenda goes underneath */
+@media (min-width: 821px) and (max-width: 1100px) {
+  .calendar { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}
 @media (max-width: 1100px) {
   /* a narrow rail or a phone: the books go below the folders */
   .notes .notes__books { position: static; display: block; margin: 6px 0 0 auto; }

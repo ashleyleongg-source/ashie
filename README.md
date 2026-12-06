@@ -87,7 +87,7 @@ On desktop the page fills one window, and its landmarks follow the mockup as sha
 - The Daily Edit spans the whole centre. The rule between the Singapore and Global previews starts under the masthead and runs down to the bottom rule.
 - One full-width rule sits directly above the Layer 2 strip, which has its own row.
 - Each section carries its own padding, so these rules meet without gaps. They use the main taupe (`--rule`, `#9C7D66`). Calendar cells and its outer border, task and to-do rows, the clock's rule and the sidebar rows use the lighter taupes (`--rule-mid`, `--rule-soft`), so the panel rules stand out.
-- Narrower windows: below 1100px the sidebar becomes a band across the top, closed by a full rule. Below 820px the sections stack, and each one starts under a full rule. On phones the Singapore and Global previews are split by a rule too. Opening the sidebar groups only moves things down; the column widths never change.
+- Narrower windows: below 1100px the sidebar becomes a band across the top, closed by a full rule. From 821px to 1100px the Calendar's agenda sits under the month instead of beside it, so the month keeps its full width and its header fits. Below 820px the sections stack, and each one starts under a full rule. On phones the Singapore and Global previews are split by a rule too. Opening the sidebar groups only moves things down; the column widths never change.
 
 **Section links** (`<nav class="side-nav" aria-label="Sections">`, left column): a branched menu. Two entries are groups that open and close on their own (buttons with `aria-expanded`); the rest are plain links.
 
@@ -119,7 +119,7 @@ All artwork is decoration: it sits in layers that ignore the mouse (`pointer-eve
 
 ## After changing CSS or JS
 
-Every stylesheet and script link ends in a version, such as `css/styles.css?v=20261206p`. Browsers keep old copies of these files, so after you change one, update the version in `index.html`, `calendar.html`, `mystery.html`, `investment.html`, `sudoku.html`, `wordsearch.html`, `strands.html` and the three pages in `daily-edit/` (any new value works, such as today's date). Otherwise visitors may still see the old styling.
+Every stylesheet and script link ends in a version, such as `css/styles.css?v=20261206q`. Browsers keep old copies of these files, so after you change one, update the version in `index.html`, `calendar.html`, `mystery.html`, `investment.html`, `sudoku.html`, `wordsearch.html`, `strands.html` and the three pages in `daily-edit/` (any new value works, such as today's date). Otherwise visitors may still see the old styling.
 
 ## Fitting one screen on a laptop
 
