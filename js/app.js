@@ -553,9 +553,9 @@
   // The book stack sits at the foot of Study Notes. Each folder row beside it
   // stops where the art's outline begins (shell, then each book, from the top);
   // if that would cut a folder's name short, the art moves below the list.
-  var BOOK_EDGE = [[0, .34], [.37, .15], [.52, .05], [.66, 0]]; // [fraction down the art, where its left edge is]
+  var BOOK_EDGE = [[0, .43], [.1, .37], [.2, .33], [.3, .24], [.4, .09], [.55, .02], [.6, 0]]; // [fraction down the art, where its left edge is]
   // widths to try before the art moves below the list
-  var BOOK_SIZES = ["160px", "145px", "130px"];
+  var BOOK_SIZES = ["150px", "140px", "130px"];
   function fitBooks() {
     var notesEl = foldersEl.parentNode;
     notesEl.classList.remove("books-below");

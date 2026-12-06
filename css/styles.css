@@ -448,29 +448,30 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
 /* ---------- Right column: To-do List ---------- */
 .todo__add { gap: .45rem; padding: 0 0 0 2px; border-bottom: 1px solid var(--rule-soft); }
 .todo__item input[type="checkbox"] { flex: none; width: 14px; height: 14px; margin: 0; }
-.todo__add input { height: var(--row-h); font-size: .86rem; }
-.sec--todo { display: flex; flex-direction: column; }
-.todo__list { display: flex; flex-direction: column; min-height: calc(var(--row-h) * 4); max-height: calc(var(--row-h) * 5); overflow-y: auto; overscroll-behavior: contain; }
+.todo__add input { height: var(--todo-h); font-size: .86rem; }
+.sec--todo { display: flex; flex-direction: column; --todo-h: calc(var(--row-h) - 4px); }   /* the list's lines sit a little closer than the agenda's */
+.todo__list { display: flex; flex-direction: column; min-height: calc(var(--todo-h) * 3); max-height: calc(var(--todo-h) * 4); overflow-y: auto; overscroll-behavior: contain; }
 .todo__list::after {           /* plain ruling for the unused lines */
   content: ""; flex: 1 0 auto; min-height: 0;
-  background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--row-h) - 1px), var(--rule-soft) calc(var(--row-h) - 1px) var(--row-h));
+  background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--todo-h) - 1px), var(--rule-soft) calc(var(--todo-h) - 1px) var(--todo-h));
 }
-.todo__item { display: flex; align-items: center; gap: .2rem; min-height: var(--row-h); font-size: .86rem; line-height: 1.25; border-bottom: 1px solid var(--rule-soft); padding-left: 2px; }
-.todo__item label { display: flex; align-items: center; gap: .55rem; flex: 1; min-width: 0; padding: 3px 0; cursor: pointer; }
+.todo__item { display: flex; align-items: center; gap: .2rem; min-height: var(--todo-h); font-size: .86rem; line-height: 1.25; border-bottom: 1px solid var(--rule-soft); padding-left: 2px; }
+.todo__item label { display: flex; align-items: center; gap: .55rem; flex: 1; min-width: 0; padding: 1px 0; cursor: pointer; }
 .todo__item input[type="checkbox"] { accent-color: var(--rose); }
+.todo__item .task__remove { height: calc(var(--todo-h) - 1px); }   /* so a filled row is no taller than a ruled one */
 .todo__item.is-done .task__text { text-decoration: line-through; color: var(--ink-soft); }
 
-/* Snoopy in the blossoms (cut from the mockup): centred, half the rail wide,
-   12px under the list; the figure is exactly the drawing's bounds */
-/* Snoopy: a small painted vignette between the list and Study Notes */
-.vignette { flex: none; width: clamp(118px, 43%, 150px); margin: 12px auto; line-height: 0; }
+/* Snoopy in the blossoms: the image is the drawing's own bounds, so its width is the visible
+   width (about 146px on desktop). Auto margins centre it in the space between the To-do List
+   and Study Notes; the padding keeps 8px of paper above and below when that space runs short. */
+.vignette { flex: none; width: min(146px, 62%); margin: auto; padding: 8px 0; line-height: 0; }
 .vignette img { filter: saturate(1.25); display: block; width: 100%; height: auto; pointer-events: none; user-select: none; }
 
 /* ---------- Right column: Study Notes ---------- */
 /* the books sit low on the right; rows beside them stop where the art begins */
 /* Study Notes fills the rest of the rail; the books anchor its lower-right corner */
-.sec--notes { flex: 1 1 auto; display: flex; flex-direction: column; }
-.notes { position: relative; flex: 1 1 auto; --books-w: var(--books-share, 160px); }
+.sec--notes { flex: none; display: flex; flex-direction: column; }
+.notes { position: relative; flex: 1 1 auto; --books-w: var(--books-share, 150px); }
 .folders { position: relative; z-index: 1; min-width: 0; }
 
 .folder { border-bottom: 1px solid var(--rule-soft); }
@@ -495,10 +496,10 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
 .note-editor textarea { min-height: 100px; resize: vertical; line-height: 1.45; }
 .note-editor__actions { display: flex; gap: .4rem; flex-wrap: wrap; }
 .note-editor__actions .btn--danger { margin-left: auto; }
-.notes__books { position: absolute; z-index: 0; right: -10px; bottom: 0; width: var(--books-w); height: auto; pointer-events: none; user-select: none; }
+.notes__books { position: absolute; z-index: 0; right: 0; bottom: 0; width: var(--books-w); height: auto; pointer-events: none; user-select: none; }
 /* while a folder is open (or the rail is narrow), the rows run full width and the books wait below */
 /* while a folder is open, or a name would be cut short, the books wait below the list */
-.notes.is-open .notes__books, .notes.books-below .notes__books { position: static; display: block; margin: 6px 0 0 auto; }
+.notes.is-open .notes__books, .notes.books-below .notes__books { position: static; display: block; width: 140px; margin: 6px 0 0 auto; }
 
 /* ---------- Bottom row: Layer 2 under the dashboard's last rule ----------
    Eight motifs cut from komorebi-layer-02-footer.png (2172 x 162 once trimmed). Each keeps
@@ -639,7 +640,7 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
 }
 @media (max-width: 1100px) {
   /* a narrow rail or a phone: the books go below the folders */
-  .notes .notes__books { position: static; display: block; margin: 6px 0 0 auto; }
+  .notes .notes__books { position: static; display: block; width: 140px; margin: 6px 0 0 auto; }
 }
 @media (max-width: 820px) {
   .home-strip { --p: .75; }   /* the folders end higher, beside the books */
@@ -652,7 +653,7 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
   .sec--puzzles { grid-column: 1; grid-row: 2; border-left: 0; border-top: 1px solid var(--rule); padding: 12px 0 14px; }
   .sec--daily { grid-row: 3; }
   .home-right { padding-left: 0; border-top: 1px solid var(--rule); margin-top: 6px; padding-top: 12px; }
-  .vignette { margin: 10px auto; width: 150px; }
+  .vignette { margin: 10px auto; width: 160px; padding: 0; }
   .puzzle-grid { max-width: 420px; }
 }
 @media (max-width: 600px) {
@@ -681,7 +682,7 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
   .fx--bubbles-1 { left: 36%; }
   .fx--starfish { left: 60%; }
   .fx--shell { left: 84%; }
-  .task__remove { width: 30px; height: 30px; opacity: .6; }
+  .task__remove, .todo__item .task__remove { width: 30px; height: 30px; opacity: .6; }
   .todo__item, .task { min-height: 36px; }
 }
 
