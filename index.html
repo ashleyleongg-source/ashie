@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261206q">
+  <link rel="stylesheet" href="css/styles.css?v=20261206r">
 </head>
 <body class="home">
   <!-- Icon sprite (decorative line icons) -->
@@ -22,9 +22,14 @@
   <a class="skip-link" href="#dashboard">Skip to dashboard</a>
 
   <div class="home-page">
-    <!-- The whole wrapper's background is one watercolour
-         (assets/img/home/komorebi-layer-01-background.png: wisteria, koi, wind chimes).
-         The heading, sidebar and panels are live elements above it. -->
+    <!-- Cover artwork (Layer 1-2), three transparent pieces placed on their own:
+         the wisteria at the upper left, clear of the clock, and the koi pair and the four
+         lanterns on their branch at the upper right, clear of the first rule. -->
+    <div class="cover-art" aria-hidden="true">
+      <img class="cover-art__wisteria" src="assets/img/home/komorebi-layer-01-2-wisteria.png" alt="">
+      <img class="cover-art__koi" src="assets/img/home/komorebi-layer-01-2-koi.png" alt="">
+      <img class="cover-art__lanterns" src="assets/img/home/komorebi-layer-01-2-lanterns.png" alt="">
+    </div>
     <header class="home-cover">
       <h1 class="home-title">Home</h1>
     </header>
@@ -214,11 +219,11 @@
     </div>
   </div>
 
-  <script src="js/config.js?v=20261206q"></script>
-  <script src="js/daily-edit/model.js?v=20261206q"></script>
-  <script src="js/daily-edit/editions.js?v=20261206q"></script>
-  <script src="js/calendar/store.js?v=20261206q"></script>
-  <script src="js/app.js?v=20261206q"></script>
-  <script src="js/side-nav.js?v=20261206q"></script>
+  <script src="js/config.js?v=20261206r"></script>
+  <script src="js/daily-edit/model.js?v=20261206r"></script>
+  <script src="js/daily-edit/editions.js?v=20261206r"></script>
+  <script src="js/calendar/store.js?v=20261206r"></script>
+  <script src="js/app.js?v=20261206r"></script>
+  <script src="js/side-nav.js?v=20261206r"></script>
 </body>
 </html>

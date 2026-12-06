@@ -129,7 +129,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85em;
    Home dashboard (index.html)
    ===================================================================== */
 .home {
-  --home-paper: #f6f1e6;                  /* warm ivory; the cover pieces are transparent, so there is no seam */
+  --home-paper: #f8ecda;                  /* warm ivory, the cover painting's own paper, so its keyed pieces have no seam */
   --rule: #9c7d66;                         /* primary dividers */
   --rule-mid: rgba(156, 125, 102, .55);    /* rules under section headings */
   --rule-soft: rgba(156, 125, 102, .26);   /* date cells and task rows */
@@ -138,6 +138,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85em;
   --row-h: 27px;                           /* one to-do / agenda row */
   --day-h: 26px;                           /* one calendar week */
   --cover-h: 112px;
+  --clock-top: calc(var(--cover-h) + 28px);   /* the clock's top edge: the sidebar's and the clock's padding below the cover */
   --pad: clamp(12px, 1.5vw, 26px);
   background-color: var(--home-paper);
   background-image: var(--grain);
@@ -149,25 +150,31 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85em;
   padding: 0 max(var(--pad), calc((100% - 1680px) / 2 + var(--pad))); }
 .home [id] { scroll-margin-top: 12px; }
 
-/* ---------- Background: one watercolour behind the whole Home wrapper ----------
-   assets/img/home/komorebi-layer-01-background.png (1672x941): wisteria top left,
-   koi and wind chimes top right, plain paper below. Everything else sits above it. */
-.home-page {
-  min-height: 100svh;
-  background-color: var(--home-paper);
-  background-image: url("../assets/img/home/komorebi-layer-01-background.png");
-  background-size: cover; background-position: top center; background-repeat: no-repeat;
+/* ---------- Cover artwork: Layer 1-2, cut into three transparent pieces ----------
+   assets/img/home/komorebi-layer-01-2-*.png, keyed against the painting's paper (#f8ecda),
+   which is also the page colour, so the pieces sit on it without a seam.
+   - wisteria (825 x 338, lowest full-strength vine at row 314): pinned top left. Its height is set from the
+     clock's top (--clock-top) so the lowest vine stops about 16px above the clock.
+   - lanterns (559 x 327) and koi (329 x 308): one composition at the upper right, at one
+     scale, as in the painting. The lanterns' crop ends at their ribbons, so their bottom sits
+     12px above the first rule (the cover's foot); the koi's tails end higher still.
+   Sizes follow --cover-h, so the artwork shrinks with the cover on short and narrow windows. */
+.home-page { min-height: 100svh; background: var(--grain), var(--home-paper); }
+.cover-art { position: absolute; top: 0; left: 0; right: 0; height: 0; z-index: 0; pointer-events: none; }
+.cover-art img { position: absolute; top: 0; max-width: none; user-select: none; pointer-events: none; }
+.cover-art__wisteria {
+  /* its lowest vine is at 93% of the crop's height (row 314 of 338 at full strength),
+     so this height puts that vine 16px above the clock */
+  --wis-h: calc((var(--clock-top) - 16px) * 338 / 314);
+  left: 0; height: var(--wis-h);
+  /* on phones its leafy tail is trimmed so it never reaches the koi */
+  width: min(calc(var(--wis-h) * 825 / 338), var(--wisteria-max-w, 100vw));
+  object-fit: cover; object-position: left top;
 }
-/* Below 1100px the stacked page is far taller than the window, so cover would blow the
-   artwork up and crop the chimes and wisteria. Show its full width instead; the plain
-   page colour carries on below it. */
-@media (max-width: 1100px) {
-  .home-page {
-    /* the painting's paper is warmer than the page's, so its lower third fades into it */
-    background-image: linear-gradient(rgba(246, 241, 230, 0) 55%, var(--home-paper)), url("../assets/img/home/komorebi-layer-01-background.png");
-    background-size: 100% calc(100vw * 941 / 1672), 100% auto;
-  }
-}
+.cover-art { --art-h: calc(var(--cover-h) - 12px); }   /* the lanterns' height: their foot clears the rule by 12px */
+.cover-art__lanterns { right: 0; height: var(--art-h); width: auto; }
+/* the koi's crop starts 18 source px lower and ends 543 px left of the lanterns' right edge */
+.cover-art__koi { right: calc(var(--art-h) * 543 / 327); top: calc(var(--art-h) * 18 / 327); height: calc(var(--art-h) * 308 / 327); width: auto; }
 .home-cover { position: relative; isolation: isolate; height: var(--cover-h); margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); display: flex; align-items: flex-end; }
 /* left edge on the centre column; baseline just above the first rule */
 .home-title {
@@ -189,6 +196,9 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85em;
    rail; the centre and rail are divided by full-height rules. Every section carries its own
    padding, so the rules inside the centre run edge to edge and meet the column rules. */
 .home-cover + .home-grid::before { content: ""; position: absolute; top: 0; left: 16%; right: 0; border-top: 1px solid var(--rule); }
+/* the bottom rule above the footer row, also from the centre column: it stops short of the
+   sidebar's foot, so the footer koi can rise into that gutter without a rule crossing it */
+.home-grid::after { content: ""; position: absolute; bottom: 0; left: var(--foot-rule-left, 16%); right: 0; border-bottom: 1px solid var(--rule); pointer-events: none; }
 .home-side { position: relative; align-self: stretch; padding: 14px 16px 12px 2px; }
 .home-main {
   position: relative; align-self: stretch; padding: 0;
@@ -279,7 +289,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85em;
 .side-link:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 4px; }
 /* the sprig steps aside while a group is open, so it never sits under the branches */
 .home-side:has(.side-group[data-open]) .side__sprig { opacity: 0; }
-.side__sprig { transition: opacity .25s ease; left: -2px; bottom: 2px; height: clamp(90px, 16vh, 150px); width: auto; transform: rotate(-6deg); transform-origin: 50% 100%; }
+.side__sprig { transition: opacity .25s ease; left: -2px; bottom: 24px; height: clamp(90px, 16vh, 150px); width: auto; transform: rotate(-6deg); transform-origin: 50% 100%; }
 
 /* ---------- 1. Calendar ---------- */
 .sec--calendar { grid-column: 1; grid-row: 1; padding: 8px 14px 8px 16px; display: flex; flex-direction: column; }
@@ -471,11 +481,12 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
    scale of its own, --fx-koi, so it can be larger than the rest. The row spans the whole window. */
 .home-strip {
   --fx: .25; --fx-koi: .35;
-  position: relative; z-index: 0; height: 60px; pointer-events: none;
-  margin: 0 calc(50% - 50vw); border-top: 1px solid var(--rule);
+  position: relative; z-index: 2; height: 60px; pointer-events: none;
+  margin: 0 calc(50% - 50vw);   /* no rule of its own: the dashboard's bottom rule is .home-grid::after */
 }
-.fx { position: absolute; height: auto; max-width: none; user-select: none; top: calc(50% + (var(--y) - 81) * var(--fx) * 1px); width: calc(var(--w) * var(--fx) * 1px); }
-.fx--koi       { left: .74%;  --y: 0;  --w: 344; --fx: var(--fx-koi); }
+.fx { position: absolute; height: auto; max-width: none; user-select: none; pointer-events: none; top: calc(50% + (var(--y) - 81) * var(--fx) * 1px); width: calc(var(--w) * var(--fx) * 1px); }
+/* the koi rises about 11px past the bottom rule's line into the sidebar's empty foot, where the rule stops */
+.fx--koi       { left: .74%;  --y: 0;  --w: 344; --fx: var(--fx-koi); top: -14px; }
 .fx--bubbles-1 { left: 18.46%; --y: 29; --w: 120; }
 .fx--flecks-1  { left: 30.06%; --y: 60; --w: 77; }
 .fx--bubbles-2 { left: 45.63%; --y: 38; --w: 95; }
@@ -531,6 +542,7 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
   .home-right { justify-content: flex-start; }
 }
 @media (min-width: 1101px) and (max-height: 800px) {
+  .home { --clock-top: calc(var(--cover-h) + 20px); }   /* the sidebar's top padding is 6px here */
   .home-right, .story { padding-bottom: 4px; }
   .side-link { min-height: 40px; }
   .home-side { padding-top: 6px; padding-bottom: 2px; }
@@ -545,6 +557,9 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
 
 /* ---------- Narrower windows: the side column becomes a band on top ---------- */
 @media (max-width: 1100px) {
+  /* the clock sits in the band: 10px band padding and 6px clock padding below the cover.
+     The bottom rule starts just past the footer koi, which rises into the gap it leaves. */
+  .home { --clock-top: calc(var(--cover-h) + 16px); --foot-rule-left: 132px; }
   .home-grid { grid-template-columns: minmax(0, 1fr) minmax(250px, 31%); align-content: start; }
   .home-main { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
   .calendar__today { position: static; margin-left: .2rem; }
@@ -568,6 +583,8 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
    (the month shrank to 185px and its header spilled out), so the agenda goes underneath */
 @media (min-width: 821px) and (max-width: 1100px) {
   .calendar { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  /* the photo credits sit just above the footer koi here, so leave it a clear gutter to rise into */
+  .story { padding-bottom: 26px; }
 }
 @media (max-width: 1100px) {
   /* a narrow rail or a phone: the books go below the folders */
@@ -586,7 +603,7 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
   .puzzle-grid { max-width: 420px; }
 }
 @media (max-width: 600px) {
-  .home { --cover-h: 82px; }
+  .home { --cover-h: 82px; --wisteria-max-w: 48vw; }
   .home-side { flex-direction: column; align-items: stretch; gap: 8px; }
   .clock { width: 100%; }
   .clock__tiles .flip { max-width: 84px; }
