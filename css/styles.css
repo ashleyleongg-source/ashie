@@ -461,22 +461,25 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
 /* while a folder is open, or a name would be cut short, the books wait below the list */
 .notes.is-open .notes__books, .notes.books-below .notes__books { position: static; display: block; margin: 6px 0 0 auto; }
 
-/* ---------- Bottom strip: aquatic accents along the foot ---------- */
-/* the main rule runs along the top; the cutouts sit just under it, scattered by hand.
-   Positions are shares of the dashboard's width, sizes are the visible art. */
-.home-strip { position: relative; z-index: 0; height: 38px; margin: 0 calc(-1 * var(--pad)); border-top: 1px solid var(--rule); pointer-events: none; }
-.fx { position: absolute; height: auto; max-width: none; user-select: none; }
-.fx--koi { left: 2.4%; top: 0; width: 84px; }
-.fx--b1 { left: 16.2%; top: 9px; width: 9px; }
-.fx--b2 { left: 17.3%; top: 19px; width: 6px; }
-.fx--b3 { left: 18.3%; top: 12px; width: 11px; }
-.fx--flecks { left: 27.4%; top: 8px; width: 24px; opacity: .9; }
-.fx--b4 { left: 47.3%; top: 17px; width: 6px; }
-.fx--b5 { left: 48.2%; top: 8px; width: 8px; }
-.fx--b6 { left: 49.3%; top: 15px; width: 10px; }
-.fx--starfish { left: 69.6%; top: 6px; width: 24px; transform: rotate(-9deg); }
-.fx--shell { left: 92.4%; top: 8px; width: 22px; }
-.fx--b7 { left: calc(92.4% + 29px); top: 5px; width: 6px; }
+/* ---------- Bottom row: Layer 2 under the dashboard's last rule ----------
+   Eight motifs cut from komorebi-layer-02-footer.png (2172 x 162 once trimmed). Each keeps
+   its place in the strip: left is its share of the strip's width, top its offset in the
+   strip, both scaled by --fx (one source pixel = --fx CSS px). At .25 the strip is 40px tall
+   and the koi about 37px from fin to fin. The row spans the whole window. */
+.home-strip {
+  --fx: .25;
+  position: relative; z-index: 0; height: 44px; pointer-events: none;
+  margin: 0 calc(50% - 50vw); border-top: 1px solid var(--rule);
+}
+.fx { position: absolute; height: auto; max-width: none; user-select: none; top: calc(2px + var(--y) * var(--fx) * 1px); width: calc(var(--w) * var(--fx) * 1px); }
+.fx--koi       { left: .74%;  --y: 0;  --w: 344; }
+.fx--bubbles-1 { left: 18.46%; --y: 29; --w: 120; }
+.fx--flecks-1  { left: 30.06%; --y: 60; --w: 77; }
+.fx--bubbles-2 { left: 45.63%; --y: 38; --w: 95; }
+.fx--flecks-2  { left: 57.37%; --y: 58; --w: 105; }
+.fx--starfish  { left: 68.09%; --y: 26; --w: 107; }
+.fx--bubbles-3 { left: 80.62%; --y: 41; --w: 91; }
+.fx--shell     { left: 90.24%; --y: 26; --w: 120; }
 
 /* ---------- Fit one screen on laptop windows ----------
    Spacing and art shrink with the window's height before any text does. */
@@ -580,9 +583,13 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
   .story__frame { aspect-ratio: 2 / 1; }
   .paper__title { font-size: 1.7rem; }
   .paper__sprig { width: 38px; }
-  .home-strip { height: 38px; }
-  .fx--b2, .fx--b3, .fx--b4, .fx--b6, .fx--flecks { display: none; }
+  /* phones: four motifs, spaced out, a little smaller */
+  .home-strip { --fx: .22; height: 40px; }
+  .fx--flecks-1, .fx--bubbles-2, .fx--flecks-2, .fx--bubbles-3 { display: none; }
   .fx--koi { left: 3%; }
+  .fx--bubbles-1 { left: 36%; }
+  .fx--starfish { left: 60%; }
+  .fx--shell { left: 84%; }
   .task__remove { width: 30px; height: 30px; opacity: .6; }
   .todo__item, .task { min-height: 36px; }
 }
@@ -590,5 +597,5 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
 /* Development only: index.html?art=off hides the artwork (keeping its space)
    so the plain layout can be checked against the mockup. */
 .dev-no-art .home-page { background-image: none; }
-.dev-no-art .dev-no-art .accent, .dev-no-art .vignette img, .dev-no-art .notes__books, .dev-no-art .home-strip img { visibility: hidden; }
+.dev-no-art .accent, .dev-no-art .vignette img, .dev-no-art .notes__books, .dev-no-art .home-strip img { visibility: hidden; }
 .dev-no-art .wash::before { display: none; }

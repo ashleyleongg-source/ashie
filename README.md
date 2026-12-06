@@ -69,7 +69,7 @@ assets/img/home/         the Home cover, heading brushstroke, Snoopy, book stack
 
 ## The Home page
 
-`index.html` is laid out like a journal page, after the mockup `Dashboard 3.png`: one watercolour behind the whole page (`assets/img/home/komorebi-layer-01-background.png`, 1672 × 941: wisteria at the top left, koi and wind chimes at the top right, plain paper below). The heading **Home** in warm charcoal (`#514B49`), the sidebar and every panel are live elements above it. Then come three columns divided by fine taupe rules (`--rule`, `#9C7D66`), with a strip of koi, bubbles, gold flecks, a starfish and a shell along the foot. The page colour is warm ivory (`--home-paper`, `#F6F1E6`) with a faint grain.
+`index.html` is laid out like a journal page, after the mockup `Dashboard 3.png`: one watercolour behind the whole page (`assets/img/home/komorebi-layer-01-background.png`, 1672 × 941: wisteria at the top left, koi and wind chimes at the top right, plain paper below). The heading **Home** in warm charcoal (`#514B49`), the sidebar and every panel are live elements above it. Then come three columns divided by fine taupe rules (`--rule`, `#9C7D66`), with a full-width row of koi, bubbles, gold flecks, a starfish and a shell under the last rule (Layer 2). The page colour is warm ivory (`--home-paper`, `#F6F1E6`) with a faint grain.
 
 **Background framing.** The painting is the `.home-page` wrapper's background: `min-height: 100svh`, `background-size: cover`, `background-position: top center`, no repeat. The wrapper spans the whole window, and the content stays within 1680px through its side padding, so the painting reaches both edges on wide screens. At 1366 × 768 and 1280 × 720 the whole painting shows with almost no crop. Below 1100px the stacked page is much taller than the window, so `cover` would enlarge the painting and crop the chimes and wisteria at the sides. There it is drawn at the full window width instead (`100% auto`), and its lower part fades into the page colour, because the painting's paper is a little warmer.
 
@@ -111,7 +111,7 @@ All artwork is decoration: it sits in layers that ignore the mouse (`pointer-eve
 
 ## After changing CSS or JS
 
-Every stylesheet and script link ends in a version, such as `css/styles.css?v=20261206m`. Browsers keep old copies of these files, so after you change one, update the version in `index.html`, `calendar.html`, `mystery.html`, `investment.html`, `sudoku.html`, `wordsearch.html`, `strands.html` and the three pages in `daily-edit/` (any new value works, such as today's date). Otherwise visitors may still see the old styling.
+Every stylesheet and script link ends in a version, such as `css/styles.css?v=20261206n`. Browsers keep old copies of these files, so after you change one, update the version in `index.html`, `calendar.html`, `mystery.html`, `investment.html`, `sudoku.html`, `wordsearch.html`, `strands.html` and the three pages in `daily-edit/` (any new value works, such as today's date). Otherwise visitors may still see the old styling.
 
 ## Fitting one screen on a laptop
 
@@ -469,7 +469,8 @@ The Home artwork is in `assets/img/home/`, cut from the supplied illustrations: 
 | `book-stack-shell.png` | lower right of Study Notes (its leafy sprig moved from the upper left to the upper right, so it stays clear of the folder names) |
 | `accent-sprig.png` | the olive sprig at the foot of the left column |
 | `accent-coral.png` | beside the Calendar agenda's lower corner |
-| `footer-koi.png`, `footer-bubble-blue.png`, `footer-bubble-lilac.png`, `footer-bubble-pink.png`, `footer-flecks.png`, `footer-starfish.png`, `footer-shell.png` | the bottom strip, 38px under the main rule: koi at about 2.4% (84px), bubbles at 16–19%, flecks at 27%, bubbles at 47–50%, starfish at 70% (24px, tilted), shell at 92% (22px) with a tiny bubble beside it. Phones show the koi, two bubbles, the starfish and the shell |
+| `komorebi-layer-02-footer.png` | Layer 2, the bottom row's artwork, trimmed to the motifs (2172 × 162). Not placed itself: it is the source for the eight pieces below |
+| `komorebi-layer-02-koi.png`, `-bubbles-1/2/3.png`, `-flecks-1/2.png`, `-starfish.png`, `-shell.png` | the bottom row, each motif cut from `komorebi-layer-02-footer.png` so it can be sized and placed on its own. A 44px row runs the whole window width under the dashboard's last rule. Each motif keeps its place in the strip (left as its share of the strip's width, top as its offset), all scaled by `--fx` (.25: the koi is 86 × 40px). Phones (≤600px) show four, the koi, one cluster of bubbles, the starfish and the shell, at `--fx: .22`. The older `footer-*.png` pieces are no longer placed but kept in the folder |
 
 From the earlier accent sheet, Home still uses the brushstroke, olive sprig and coral. Elsewhere on Home: `sprig-horizontal.png` above the clock and beside the newspaper masthead, `puzzle-sudoku.png` and `icon-search.png` on the puzzle tiles, and the section icons `icon-calendar.png`, `icon-puzzle.png`, `icon-news.png`, `icon-book.png` and `icon-folder.png`. The To-do List heading's ticked box is drawn in the page.
 
