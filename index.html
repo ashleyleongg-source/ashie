@@ -7,263 +7,196 @@
   <meta name="description" content="Komorebi: a personal place to plan, grow, study, and simply be.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261206f">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=20261206g">
 </head>
-<body>
+<body class="home">
   <!-- Icon sprite (decorative line icons) -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
-    <symbol id="i-min" viewBox="0 0 24 24"><path d="M7 16h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
-    <symbol id="i-max" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
   </svg>
 
   <a class="skip-link" href="#dashboard">Skip to dashboard</a>
 
-  <!-- The scene carries the watercolor background (assets/img/dashboard-background.png) -->
-  <div class="scene">
-  <div class="window" id="top">
-    <!-- Title bar -->
-    <header class="titlebar">
-      <img class="pic titlebar__icon" src="assets/img/icon-folder.png" alt="" aria-hidden="true">
-      <span class="titlebar__name">Komorebi</span>
-      <img class="pic titlebar__star" src="assets/img/icon-sparkle.png" alt="" aria-hidden="true">
-      <span class="window-controls" aria-hidden="true">
-        <span class="wc"><svg class="icon"><use href="#i-min"/></svg></span>
-        <span class="wc"><svg class="icon"><use href="#i-max"/></svg></span>
-        <span class="wc"><svg class="icon"><use href="#i-x"/></svg></span>
-      </span>
+  <div class="home-page">
+    <!-- Cover: the wisteria band (assets/img/masthead-band.jpg) with the koi and
+         wind chimes laid over it. All decoration; the heading is live text. -->
+    <header class="home-cover">
+      <div class="art" aria-hidden="true">
+        <img class="accent cover__koi" src="assets/img/masthead-koi.png" alt="">
+        <img class="accent cover__chimes" src="assets/img/masthead-chimes.png" alt="">
+      </div>
+      <h1 class="home-title">Home</h1>
     </header>
 
-    <!-- Toolbar -->
-    <nav class="toolbar" aria-label="Main">
-      <span class="toolbar__icons" aria-hidden="true">
-        <img class="pic" src="assets/img/icon-globe.png" alt=""><i class="sep"></i>
-        <img class="pic" src="assets/img/icon-link.png" alt=""><i class="sep"></i>
-        <img class="pic" src="assets/img/icon-search.png" alt=""><i class="sep"></i>
-        <img class="pic" src="assets/img/icon-heart.png" alt=""><i class="sep"></i>
-        <img class="pic" src="assets/img/icon-folder.png" alt=""><i class="sep"></i>
-        <img class="pic" src="assets/img/icon-page.png" alt="">
-      </span>
-      <ul class="nav-links">
-        <li><a href="#top" aria-current="page">home</a></li>
-        <li><a href="#dashboard">dashboard</a></li>
-        <li><a href="#study-notes">archive</a></li>
-        <li><a href="#settings">settings</a></li>
-      </ul>
-    </nav>
-
-    <div class="window__body">
-      <!-- Masthead -->
-      <header class="masthead">
-        <div class="masthead__text">
-          <h1 class="wordmark">Komorebi <img class="pic wordmark__star" src="assets/img/icon-sparkle.png" alt="" aria-hidden="true"></h1>
+    <div class="home-grid">
+      <!-- Left column: clock and the four section links -->
+      <aside class="home-side" aria-label="Clock and sections">
+        <div class="clock" id="clock">
+          <img class="accent clock__sprig" src="assets/img/sprig-horizontal.png" alt="" aria-hidden="true">
+          <p class="visually-hidden" id="clock-text"></p>
+          <div class="clock__tiles" aria-hidden="true">
+            <span class="flip" id="clock-h">--</span>
+            <span class="flip" id="clock-m">--</span>
+          </div>
+          <p class="clock__label" aria-hidden="true"><span id="clock-ampm"></span><span id="clock-day"></span></p>
         </div>
-        <!-- koi and wind chimes, shown in the short-window header (see "Fit one screen" in styles.css) -->
-        <img class="masthead__koi" src="assets/img/masthead-koi.png" alt="" aria-hidden="true">
-        <img class="masthead__chimes" src="assets/img/masthead-chimes.png" alt="" aria-hidden="true">
-      </header>
 
-      <div class="layout">
-        <!-- Sidebar -->
-        <aside class="sidebar" aria-label="Portrait and sections">
-          <figure class="portrait">
-            <img src="assets/img/cat-portrait.png" alt="Watercolor of a ginger-and-cream cat gazing up at wisteria" width="210" height="207">
-          </figure>
-          <!-- Compact section tabs beneath the cat -->
-          <nav class="side-tabs" aria-label="Sections">
-            <ul>
-              <li><a class="side-tab" href="calendar.html"><img src="assets/img/nav-calendar.png" alt=""><span>Calendar</span></a></li>
-              <li><a class="side-tab" href="#puzzles"><img src="assets/img/nav-games.png" alt=""><span>Mini Games</span></a></li>
-              <li><a class="side-tab" href="#daily-edit"><img src="assets/img/nav-daily.png" alt=""><span>The Daily Edit</span></a></li>
-              <li><a class="side-tab" href="#study-notes"><img src="assets/img/nav-notes.png" alt=""><span>Study Notes</span></a></li>
-              <li><a class="side-tab" href="investment.html"><img src="assets/img/nav-investment.svg" alt=""><span>Investment Learning</span></a></li>
+        <nav class="side-nav" aria-label="Sections">
+          <ul>
+            <li><a class="side-link" href="calendar.html"><img src="assets/img/nav-calendar.png" alt=""><span>Calendar</span></a></li>
+            <li><a class="side-link" href="#puzzles"><img src="assets/img/nav-games.png" alt=""><span>Mini Games</span></a></li>
+            <li><a class="side-link" href="#study-notes"><img src="assets/img/nav-notes.png" alt=""><span>Study Notes</span></a></li>
+            <li><a class="side-link" href="investment.html"><img src="assets/img/nav-investment.svg" alt=""><span>Investment Learning</span></a></li>
+          </ul>
+        </nav>
+
+        <div class="art" aria-hidden="true">
+          <img class="accent side__sprig" src="assets/img/accent-seaweed-2.png" alt="">
+          <img class="accent side__bubble side__bubble--1" src="assets/img/bubble-pearl-sm.png" alt="">
+          <img class="accent side__bubble side__bubble--2" src="assets/img/bubble-blue-sm.png" alt="">
+        </div>
+      </aside>
+
+      <main id="dashboard" class="home-main" tabindex="-1">
+        <h2 class="visually-hidden">Dashboard</h2>
+
+        <!-- 1. Calendar: the month and the selected day's agenda -->
+        <section class="sec sec--calendar" id="calendar" aria-labelledby="calendar-title">
+          <header class="sec__head">
+            <span class="wash"><img class="pic sec__icon" src="assets/img/icon-calendar.png" alt="" aria-hidden="true"><h2 id="calendar-title">Calendar</h2></span>
+            <a class="sec__link" id="cal-open" href="calendar.html">Open Calendar <span aria-hidden="true">→</span></a>
+          </header>
+          <div class="calendar">
+            <div class="calendar__main">
+              <div class="calendar__nav">
+                <button type="button" class="icon-btn" id="cal-prev" aria-label="Previous month"><svg class="icon" aria-hidden="true"><use href="#i-chev-left"/></svg></button>
+                <h3 class="calendar__month" id="cal-month" aria-live="polite">Month</h3>
+                <button type="button" class="icon-btn" id="cal-next" aria-label="Next month"><svg class="icon" aria-hidden="true"><use href="#i-chev-right"/></svg></button>
+                <button type="button" class="text-btn calendar__today" id="cal-today" aria-label="Jump to today">today</button>
+              </div>
+              <div class="calendar__grid" role="group" aria-labelledby="cal-month" aria-describedby="cal-help">
+                <div class="calendar__weekdays" aria-hidden="true">
+                  <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                </div>
+                <div class="calendar__days" id="cal-days"></div>
+              </div>
+              <p id="cal-help" class="visually-hidden">Choose a date to see its agenda. Arrow keys move between dates, Page Up and Page Down change month.</p>
+            </div>
+
+            <!-- the selected day's agenda: its events, then its tasks (shared with calendar.html) -->
+            <div class="agenda" role="region" aria-labelledby="tasks-title">
+              <h3 class="agenda__title" id="tasks-title">Today</h3>
+              <p class="agenda__date" id="agenda-date"></p>
+              <ul class="agenda__events" id="agenda-events" hidden></ul>
+              <ul class="agenda__list" id="task-list"></ul>
+              <form class="agenda__add" id="task-form" autocomplete="off">
+                <label class="visually-hidden" for="task-input">New task for the selected date</label>
+                <input id="task-input" type="text" placeholder="Add task…" maxlength="80">
+                <button type="submit" class="icon-btn icon-btn--small" aria-label="Add task"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+              </form>
+              <img class="accent agenda__coral" src="assets/img/accent-coral-2.png" alt="" aria-hidden="true">
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Puzzle Shortcuts -->
+        <section class="sec sec--puzzles" id="puzzles" aria-labelledby="puzzles-title">
+          <header class="sec__head">
+            <span class="wash"><img class="pic sec__icon" src="assets/img/icon-puzzle.png" alt="" aria-hidden="true"><h2 id="puzzles-title">Puzzle Shortcuts</h2></span>
+          </header>
+          <div class="puzzles">
+            <ul class="puzzle-grid">
+              <li><a class="puzzle-tile" data-puzzle="murdle" href="#" target="_blank" rel="noopener noreferrer">
+                <span class="tile-art tile-art--murdle" aria-hidden="true"><span class="clue-card"></span><img src="assets/img/icon-search.png" alt=""></span>
+                <span class="puzzle-tile__label">Murdle</span></a></li>
+              <li><a class="puzzle-tile" data-puzzle="sudoku" href="#" target="_blank" rel="noopener noreferrer"><img class="tile-art" src="assets/img/puzzle-sudoku.png" alt="" aria-hidden="true"><span class="puzzle-tile__label">Sudoku</span></a></li>
+              <li><a class="puzzle-tile" data-puzzle="strands" href="#" target="_blank" rel="noopener noreferrer">
+                <span class="tile-art letter-grid letter-grid--strands" aria-hidden="true">
+                  <svg class="letter-grid__path" viewBox="0 0 48 48"><polyline points="18,6 30,18 30,30 30,42"/></svg>
+                  <i>S</i><i class="on">T</i><i>O</i><i>R</i><i>K</i><i>A</i><i class="on">I</i><i>M</i><i>W</i><i>E</i><i class="on">D</i><i>N</i><i>L</i><i>U</i><i class="on">E</i><i>B</i>
+                </span>
+                <span class="puzzle-tile__label">Strands</span></a></li>
+              <li><a class="puzzle-tile" data-puzzle="wordsearch" href="#" target="_blank" rel="noopener noreferrer">
+                <span class="tile-art letter-grid letter-grid--search" aria-hidden="true">
+                  <b class="letter-grid__found"></b>
+                  <i>P</i><i>L</i><i>M</i><i>Q</i><i>R</i><i class="on">K</i><i class="on">O</i><i class="on">I</i><i>N</i><i>F</i><i>R</i><i>C</i><i>W</i><i>A</i><i>V</i><i>T</i><i>S</i><i>E</i><i>A</i><i>H</i>
+                </span>
+                <span class="puzzle-tile__label">Wordsearch</span></a></li>
             </ul>
-          </nav>
-          <div class="art" aria-hidden="true">
-            <img class="accent sidebar__wisteria" src="assets/img/accent-wisteria-2.png" alt="">
-            <img class="accent sidebar__speck sidebar__speck--1" src="assets/img/speck-gold.png" alt="">
-            <img class="accent sidebar__speck sidebar__speck--2" src="assets/img/speck-gold.png" alt="">
-            <img class="accent sidebar__speck sidebar__speck--3" src="assets/img/speck-gold.png" alt="">
-            <img class="accent sidebar__bubble" src="assets/img/bubble-pearl-sm.png" alt="">
-            <img class="accent sidebar__sprig sidebar__sprig--rise" src="assets/img/accent-seaweed-2.png" alt="">
-            <img class="accent sidebar__sprig sidebar__sprig--trail" src="assets/img/accent-seaweed-2.png" alt="">
           </div>
-        </aside>
+        </section>
 
-        <main id="dashboard" class="dashboard" tabindex="-1">
-          <h2 class="visually-hidden">Dashboard</h2>
-
-          <div class="row row--top">
-            <!-- 1. Calendar -->
-            <section class="panel panel--calendar" id="calendar" aria-labelledby="calendar-title">
-              <header class="panel__head">
-                <img class="pic panel__icon" src="assets/img/icon-calendar.png" alt="" aria-hidden="true">
-                <h2 id="calendar-title">Calendar</h2>
-                <a class="panel__link" id="cal-open" href="calendar.html">Open Calendar <span aria-hidden="true">→</span></a>
-                <span class="panel__controls" aria-hidden="true"><span class="wc"><svg class="icon"><use href="#i-min"/></svg></span><span class="wc"><svg class="icon"><use href="#i-x"/></svg></span></span>
-              </header>
-              <div class="panel__body calendar">
-                <div class="art" aria-hidden="true">
-                  <img class="accent calendar__fish" src="assets/img/accent-goldfish.png" alt="">
-                  <img class="accent calendar__bubble calendar__bubble--1" src="assets/img/bubble-blue-md.png" alt="">
-                  <img class="accent calendar__bubble calendar__bubble--2" src="assets/img/bubble-pearl-sm.png" alt="">
-                  <img class="accent calendar__bubble calendar__bubble--3" src="assets/img/bubble-blue-sm.png" alt="">
-                  <img class="accent calendar__sprig" src="assets/img/accent-seaweed-2.png" alt="">
-                </div>
-                <div class="calendar__main">
-                  <div class="calendar__nav">
-                    <button type="button" class="icon-btn" id="cal-prev" aria-label="Previous month"><svg class="icon" aria-hidden="true"><use href="#i-chev-left"/></svg></button>
-                    <h3 class="calendar__month" id="cal-month" aria-live="polite">Month</h3>
-                    <button type="button" class="icon-btn" id="cal-next" aria-label="Next month"><svg class="icon" aria-hidden="true"><use href="#i-chev-right"/></svg></button>
-                    <button type="button" class="text-btn calendar__today" id="cal-today" aria-label="Jump to today">today</button>
-                  </div>
-                  <div class="calendar__grid" role="group" aria-labelledby="cal-month" aria-describedby="cal-help">
-                    <div class="calendar__weekdays" aria-hidden="true">
-                      <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
-                    </div>
-                    <div class="calendar__days" id="cal-days"></div>
-                  </div>
-                  <p id="cal-help" class="visually-hidden">Use arrow keys to move between dates. Page Up and Page Down change month.</p>
-                </div>
-
-                <div class="checklist" aria-labelledby="tasks-title">
-                  <h3 class="checklist__title" id="tasks-title">Today <span aria-hidden="true">♡</span></h3>
-                  <ul class="checklist__list" id="task-list"></ul>
-                  <form class="checklist__add" id="task-form" autocomplete="off">
-                    <label class="visually-hidden" for="task-input">New task for the selected date</label>
-                    <input id="task-input" type="text" placeholder="add a task…" maxlength="80">
-                    <button type="submit" class="icon-btn icon-btn--small" aria-label="Add task"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
-                  </form>
-                  <div class="art" aria-hidden="true">
-                    <img class="accent checklist__coral" src="assets/img/accent-coral-2.png" alt="">
-                    <img class="accent checklist__starfish" src="assets/img/accent-starfish.png" alt="">
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            <!-- 2. Puzzle Shortcuts -->
-            <section class="panel panel--puzzles" id="puzzles" aria-labelledby="puzzles-title">
-              <header class="panel__head">
-                <img class="pic panel__icon" src="assets/img/icon-puzzle.png" alt="" aria-hidden="true">
-                <h2 id="puzzles-title">Puzzle Shortcuts</h2>
-                <span class="panel__controls" aria-hidden="true"><span class="wc"><svg class="icon"><use href="#i-min"/></svg></span><span class="wc"><svg class="icon"><use href="#i-x"/></svg></span></span>
-              </header>
-              <div class="panel__body puzzles">
-                <div class="art" aria-hidden="true">
-                  <img class="accent puzzles__twig" src="assets/img/accent-seaweed-2.png" alt="">
-                  <img class="accent puzzles__bubble puzzles__bubble--1" src="assets/img/bubble-blue-md.png" alt="">
-                  <img class="accent puzzles__bubble puzzles__bubble--2" src="assets/img/bubble-blue-sm.png" alt="">
-                  <img class="accent puzzles__speck puzzles__speck--1" src="assets/img/speck-gold.png" alt="">
-                  <img class="accent puzzles__speck puzzles__speck--2" src="assets/img/speck-gold.png" alt="">
-                  <img class="accent puzzles__shrimp" src="assets/img/accent-shrimp-2.png" alt="">
-                </div>
-                <ul class="puzzle-grid">
-                  <li><a class="puzzle-tile" data-puzzle="murdle" href="#" target="_blank" rel="noopener noreferrer">
-                    <span class="tile-art tile-art--murdle" aria-hidden="true"><span class="clue-card"></span><img src="assets/img/icon-search.png" alt=""></span>
-                    <span class="puzzle-tile__label">Murdle</span></a></li>
-                  <li><a class="puzzle-tile" data-puzzle="sudoku" href="#" target="_blank" rel="noopener noreferrer"><img class="tile-art" src="assets/img/puzzle-sudoku.png" alt="" aria-hidden="true"><span class="puzzle-tile__label">Sudoku</span></a></li>
-                  <li><a class="puzzle-tile" data-puzzle="strands" href="#" target="_blank" rel="noopener noreferrer">
-                    <span class="tile-art letter-grid letter-grid--strands" aria-hidden="true">
-                      <svg class="letter-grid__path" viewBox="0 0 48 48"><polyline points="18,6 30,18 30,30 30,42"/></svg>
-                      <i>S</i><i class="on">T</i><i>O</i><i>R</i><i>K</i><i>A</i><i class="on">I</i><i>M</i><i>W</i><i>E</i><i class="on">D</i><i>N</i><i>L</i><i>U</i><i class="on">E</i><i>B</i>
-                    </span>
-                    <span class="puzzle-tile__label">Strands</span></a></li>
-                  <li><a class="puzzle-tile" data-puzzle="wordsearch" href="#" target="_blank" rel="noopener noreferrer">
-                    <span class="tile-art letter-grid letter-grid--search" aria-hidden="true">
-                      <b class="letter-grid__found"></b>
-                      <i>P</i><i>L</i><i>M</i><i>Q</i><i>R</i><i class="on">K</i><i class="on">O</i><i class="on">I</i><i>N</i><i>F</i><i>R</i><i>C</i><i>W</i><i>A</i><i>V</i><i>T</i><i>S</i><i>E</i><i>A</i><i>H</i>
-                    </span>
-                    <span class="puzzle-tile__label">Wordsearch</span></a></li>
-                </ul>
-              </div>
-            </section>
+        <!-- 3. The Daily Edit: the latest lead from each section -->
+        <section class="sec sec--daily" id="daily-edit" aria-labelledby="daily-title">
+          <header class="sec__head">
+            <span class="wash"><img class="pic sec__icon" src="assets/img/icon-news.png" alt="" aria-hidden="true"><h2 id="daily-title">The Daily Edit</h2></span>
+          </header>
+          <div class="paper">
+            <div class="paper__masthead" aria-hidden="true">
+              <img class="pic paper__sprig paper__sprig--left" src="assets/img/sprig-horizontal.png" alt="">
+              <p class="paper__title">The Daily Edit</p>
+              <img class="pic paper__sprig" src="assets/img/sprig-horizontal.png" alt="">
+            </div>
+            <p class="paper__tagline"><span>Ideas · Context · A wider view</span></p>
+            <div class="paper__columns" id="paper-columns"></div>
           </div>
+        </section>
+      </main>
 
-          <div class="row row--bottom">
-            <!-- 3. The Daily Edit -->
-            <section class="panel panel--daily" id="daily-edit" aria-labelledby="daily-title">
-              <header class="panel__head">
-                <img class="pic panel__icon" src="assets/img/icon-news.png" alt="" aria-hidden="true">
-                <h2 id="daily-title">The Daily Edit</h2>
-                <span class="panel__controls" aria-hidden="true"><span class="wc"><svg class="icon"><use href="#i-min"/></svg></span><span class="wc"><svg class="icon"><use href="#i-x"/></svg></span></span>
-              </header>
-              <div class="panel__body paper">
-                <div class="paper__masthead">
-                  <img class="pic paper__sprig paper__sprig--left" src="assets/img/sprig-horizontal.png" alt="" aria-hidden="true">
-                  <p class="paper__title" aria-hidden="true">The Daily Edit</p>
-                  <img class="pic paper__sprig" src="assets/img/sprig-horizontal.png" alt="" aria-hidden="true">
-                </div>
-                <div class="paper__dateline">
-                  <time id="paper-date"></time>
-                  <span class="paper__label" id="paper-label"></span>
-                  <span id="paper-tagline"></span>
-                </div>
-                <div class="paper__columns" id="paper-columns"></div>
-              </div>
-            </section>
+      <!-- Right column: to-do list, a small vignette, Study Notes -->
+      <aside class="home-right" aria-label="To-do list and study notes">
+        <section class="sec sec--todo" id="todo" aria-labelledby="todo-title">
+          <header class="sec__head">
+            <span class="wash"><svg class="sec__check" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="2"/><path d="M6 10.4l2.7 2.7L14.4 7"/></svg><h2 id="todo-title">To-do List</h2></span>
+          </header>
+          <form class="todo__add" id="todo-form" autocomplete="off">
+            <span class="todo__box" aria-hidden="true"></span>
+            <label class="visually-hidden" for="todo-input">New to-do</label>
+            <input id="todo-input" type="text" placeholder="Add task…" maxlength="100">
+            <button type="submit" class="icon-btn icon-btn--small" aria-label="Add to-do"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+          </form>
+          <ul class="todo__list" id="todo-list"></ul>
+        </section>
 
-            <!-- 4. Study Notes -->
-            <section class="panel panel--notes" id="study-notes" aria-labelledby="notes-title">
-              <header class="panel__head">
-                <img class="pic panel__icon" src="assets/img/icon-book.png" alt="" aria-hidden="true">
-                <h2 id="notes-title">Study Notes</h2>
-                <span class="panel__controls" aria-hidden="true"><span class="wc"><svg class="icon"><use href="#i-min"/></svg></span><span class="wc"><svg class="icon"><use href="#i-x"/></svg></span></span>
-              </header>
-              <div class="panel__body notes">
-                <div class="art" aria-hidden="true">
-                  <img class="accent notes__stem" src="assets/img/accent-seaweed-2.png" alt="">
-                  <img class="accent notes__bubble notes__bubble--1" src="assets/img/bubble-pearl-md.png" alt="">
-                  <img class="accent notes__bubble notes__bubble--2" src="assets/img/bubble-blue-sm.png" alt="">
-                  <img class="accent notes__bubble notes__bubble--3" src="assets/img/bubble-blue-md.png" alt="">
-                  <img class="accent notes__bubble notes__bubble--4" src="assets/img/bubble-pearl-sm.png" alt="">
-                  <img class="accent notes__bubble notes__bubble--5" src="assets/img/bubble-blue-sm.png" alt="">
-                  <img class="accent notes__speck notes__speck--1" src="assets/img/speck-gold.png" alt="">
-                  <img class="accent notes__speck notes__speck--2" src="assets/img/speck-gold.png" alt="">
-                  <img class="accent notes__speck notes__speck--3" src="assets/img/speck-gold.png" alt="">
-                  <img class="accent notes__sprig" src="assets/img/accent-seaweed-2.png" alt="">
-                  <img class="accent notes__scallop" src="assets/img/accent-scallop-2.png" alt="">
-                  <img class="accent notes__starfish" src="assets/img/accent-starfish.png" alt="">
-                </div>
-                <img class="cutout notes__books" src="assets/img/book-stack.png" alt="" aria-hidden="true">
-                <ul class="folders" id="folders"></ul>
-              </div>
-            </section>
+        <figure class="vignette" aria-hidden="true">
+          <img src="assets/img/daily-edit/cat-branch.png" alt="">
+        </figure>
+
+        <section class="sec sec--notes" id="study-notes" aria-labelledby="notes-title">
+          <header class="sec__head">
+            <span class="wash"><img class="pic sec__icon" src="assets/img/icon-book.png" alt="" aria-hidden="true"><h2 id="notes-title">Study Notes</h2></span>
+          </header>
+          <div class="notes" id="notes">
+            <ul class="folders" id="folders"></ul>
+            <div class="notes__art" aria-hidden="true">
+              <img class="accent notes__sprig" src="assets/img/accent-seaweed-2.png" alt="">
+              <img class="notes__books" src="assets/img/book-stack.png" alt="">
+            </div>
           </div>
-        </main>
-      </div>
+        </section>
+      </aside>
+    </div>
 
+    <!-- bottom strip: coral koi, starfish, bubbles and a shell on a dotted trail -->
+    <div class="home-strip" aria-hidden="true">
+      <img class="accent strip__koi" src="assets/img/border-koi.png" alt="">
+      <img class="accent strip__bubble strip__bubble--1" src="assets/img/bubble-pearl-md.png" alt="">
+      <img class="accent strip__bubble strip__bubble--2" src="assets/img/bubble-blue-sm.png" alt="">
+      <img class="accent strip__bubble strip__bubble--3" src="assets/img/bubble-pearl-sm.png" alt="">
+      <img class="accent strip__starfish" src="assets/img/border-starfish.png" alt="">
+      <img class="accent strip__bubble strip__bubble--4" src="assets/img/bubble-blue-md.png" alt="">
+      <img class="accent strip__shell" src="assets/img/accent-scallop.png" alt="">
     </div>
   </div>
-    <!-- illustrated strip below the window frame in short desktop windows (see "Watercolor details" in styles.css) -->
-    <div class="scene__border" aria-hidden="true">
-      <img class="scene__trail" src="assets/img/border-trail.png" alt="">
-      <img class="scene__koi" src="assets/img/border-koi.png" alt="">
-      <img class="scene__starfish" src="assets/img/border-starfish.png" alt="">
-    </div>
-  </div><!-- /.scene -->
 
-  <dialog class="settings" id="settings" aria-labelledby="settings-title">
-    <form method="dialog">
-      <h2 id="settings-title">Settings</h2>
-      <ul>
-        <li>Puzzle links: <code>js/config.js</code></li>
-        <li>Daily Edit editions: <code>content/daily-edit/</code> (see the README)</li>
-        <li>Artwork: <code>assets/img/</code></li>
-      </ul>
-      <p>Tasks and notes are saved in this browser only. See <code>README.md</code> for details.</p>
-      <button class="btn btn--primary" value="close">Close</button>
-    </form>
-  </dialog>
-
-  <script src="js/config.js?v=20261206f"></script>
-  <script src="js/daily-edit/model.js?v=20261206f"></script>
-  <script src="js/daily-edit/editions.js?v=20261206f"></script>
-  <script src="js/calendar/store.js?v=20261206f"></script>
-  <script src="js/app.js?v=20261206f"></script>
+  <script src="js/config.js?v=20261206g"></script>
+  <script src="js/daily-edit/model.js?v=20261206g"></script>
+  <script src="js/daily-edit/editions.js?v=20261206g"></script>
+  <script src="js/calendar/store.js?v=20261206g"></script>
+  <script src="js/app.js?v=20261206g"></script>
 </body>
 </html>

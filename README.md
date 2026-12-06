@@ -6,9 +6,9 @@ A personal dashboard built in plain HTML, CSS and JavaScript. There is no build 
 
 Double-click `index.html`. It opens in any modern browser (Chrome, Safari, Firefox or Edge).
 
-- Fonts (Cormorant Garamond and Lora) load from Google Fonts. When you're offline, the page falls back to Georgia.
+- Fonts (Cormorant Garamond, Lora and, for the clock, Barlow Condensed) load from Google Fonts. When you're offline, the page falls back to Georgia and a narrow system sans-serif.
 - Tasks and notes are saved in your browser's `localStorage`. They belong to that one browser on that one computer. Clearing site data erases them.
-- The **settings** link in the toolbar opens a small dialog listing where the puzzle links, the newspaper stories and the artwork live.
+- Where things live: the puzzle links are in `js/config.js`, the newspaper stories in `content/daily-edit/` and the artwork in `assets/img/`.
 
 ## Files
 
@@ -20,7 +20,7 @@ sudoku.html              Komorebi Sudoku, a new puzzle every day (see below)
 wordsearch.html          Komorebi Wordsearch, Under the Sea (see below)
 strands.html             Komorebi Strands, a new themed board every day (see below)
 investment.html          Investment Learning, the landing page for the fifth sidebar tab
-css/styles.css           all dashboard styling, including the responsive rules at the bottom
+css/styles.css           the shared base (colours, type, buttons) and the Home dashboard, with its responsive rules at the bottom
 css/mystery.css          styling for the Daily Case page
 css/sudoku.css           styling for the Sudoku page
 css/wordsearch.css       styling for the Wordsearch page
@@ -38,7 +38,7 @@ js/daily-edit/edition.js the Singapore and Global pages
 js/daily-edit/archive.js the Edition Archive page
 tools/daily-edit/edition.js  starts, checks, publishes and builds Daily Edit editions
 .github/workflows/       the daily Daily Edit draft and its publishing check
-js/app.js                calendar, checklist, puzzles, newspaper and notes logic
+js/app.js                Home: clock, calendar and agenda, to-do list, puzzles, newspaper preview and notes
 js/mystery/              the Daily Case: settings, engine, case files and page logic
 js/sudoku/puzzles.js     Sudoku settings, edition dates and the daily puzzle source
 js/sudoku/app.js         the Sudoku page: board, keypad, notes, undo, saving
@@ -66,36 +66,57 @@ assets/img/daily-edit/   The Daily Edit decoration; photos/ holds the news photo
 assets/img/calendar/     the Calendar's twelve month watercolours and four notes cards
 ```
 
-## Sidebar tabs
+## The Home page
 
-Five small tabs sit under the cat in the sidebar, inside `<nav aria-label="Sections">` in `index.html`:
+`index.html` is laid out like a journal page, after the mockup `Dashboard 3.png`: a shallow watercolour cover with the heading **Home**, then three columns divided by fine taupe rules (`--rule`, `#9C7D66`), with a strip of koi, bubbles, a starfish and a shell along the foot.
 
-| Tab | Goes to |
+| Column | Holds |
+|---|---|
+| Left, 15% | the flip clock, then the four section links |
+| Centre, 61% | **Calendar** (about two thirds) beside **Puzzle Shortcuts**, then **The Daily Edit** across the full width |
+| Right, 24% | **To-do List**, a small vignette (the white cat asleep on a cherry-blossom branch, `assets/img/daily-edit/cat-branch.png`), and **Study Notes** |
+
+**Section links** (`<nav aria-label="Sections">`, left column):
+
+| Link | Goes to |
 |---|---|
 | Calendar | `calendar.html`, the full Calendar page on this month with today selected |
 | Mini Games | `#puzzles` |
-| The Daily Edit | `#daily-edit` |
 | Study Notes | `#study-notes` |
 | Investment Learning | `investment.html`, which has links back to the dashboard |
 
-To add or rename a tab, copy one `<li>` in that list. Each icon is a 64px image in `assets/img/` (`nav-calendar.png`, `nav-games.png`, `nav-daily.png`, `nav-notes.png`, `nav-investment.svg`) with an empty `alt`, because the label already names the link. On phones the same tabs wrap into rows under the cat, each at least 44px tall.
+The Daily Edit isn't in this list: its two story links on Home open the editions. To add or rename a link, copy one `<li>`. Each icon is an image in `assets/img/` (`nav-calendar.png`, `nav-games.png`, `nav-notes.png`, `nav-investment.svg`) with an empty `alt`, because the label already names the link. `nav-daily.png` is kept but no longer placed. Below 1100px wide the clock and links become a band across the top, and on phones the links sit two to a row, each at least 44px tall.
 
-`investment.html` reuses the Daily Case page frame. Its three lesson cards are placeholders marked "Coming soon": replace the text in each `<li class="m-card">` when a lesson is ready.
+**Clock.** Two pink flip tiles show the hour (12-hour) and minutes in Barlow Condensed Bold, `#514B49`, with AM/PM and the weekday beneath. It uses the browser's local time, the same as the Calendar (the site has no time-zone setting; only The Daily Edit and the daily puzzles follow Singapore time). It changes at each minute boundary and catches up as soon as the tab becomes visible again. Screen readers get one sentence, such as "The time is 9:54 PM, Sunday."
+
+**Section headings.** Calendar, Puzzle Shortcuts, The Daily Edit, To-do List and Study Notes share one style: the icon and an italic serif title on a light coral wash (`.wash` in `css/styles.css`, drawn in CSS so every wash has the same scale and opacity). The newspaper's own masthead inside The Daily Edit stays on plain paper.
+
+**Calendar.** The month grid sits beside the agenda for the selected day. The agenda's title is "Today", or the weekday when you pick another date, with the full date beneath. It lists that day's events (time and title; edit them on the Calendar page) and its tasks, which you can add, tick and remove here. These are the Calendar's dated tasks, shared with `calendar.html`. **Open Calendar →** carries the month and the day you picked.
+
+**Puzzle Shortcuts.** Murdle, Sudoku, Strands and Wordsearch in a 2 × 2 grid, with their links in `js/config.js`.
+
+**The Daily Edit.** One short preview each for Singapore News & Politics and Global News & Politics: the latest published lead on or before today in Singapore, from `js/daily-edit/editions.js`, with its real date, standfirst and a link to its page in `daily-edit/`. A lead's photo shows only once it is approved (`review.photo: true`), with its credit and licence beneath. Without one, or if the file fails to load, the image area is left out.
+
+**To-do List.** Undated tasks: type in the top row and press Enter or +, then tick or remove them. They are saved under `komorebi.todo.v1` as `[{ "id", "text", "done" }]`, separate from the Calendar's dated tasks, so neither list changes the other. Only real tasks get rows; the rest of the space has plain ruled lines.
+
+**Study Notes.** The six folders open and close in a compact list, with the shell-topped book stack in the lower right. While a folder is open, the list takes the full width and the books wait below it.
+
+All artwork is decoration: it sits in layers that ignore the mouse (`pointer-events: none`) and screen readers skip it.
 
 ## After changing CSS or JS
 
-Every stylesheet and script link ends in a version, such as `css/styles.css?v=20261206f`. Browsers keep old copies of these files, so after you change one, update the version in `index.html`, `calendar.html`, `mystery.html`, `investment.html`, `sudoku.html`, `wordsearch.html`, `strands.html` and the three pages in `daily-edit/` (any new value works, such as today's date). Otherwise visitors may still see the old styling.
+Every stylesheet and script link ends in a version, such as `css/styles.css?v=20261206g`. Browsers keep old copies of these files, so after you change one, update the version in `index.html`, `calendar.html`, `mystery.html`, `investment.html`, `sudoku.html`, `wordsearch.html`, `strands.html` and the three pages in `daily-edit/` (any new value works, such as today's date). Otherwise visitors may still see the old styling.
 
 ## Fitting one screen on a laptop
 
 On desktop windows up to 1000px tall, the dashboard, the Daily Case and Investment Learning fit the window without scrolling. Most laptop browsers leave 650–800px of height once the toolbar is counted. I checked each page at 1366 × 768 and 1280 × 720 in the browser's own viewport, at 100% zoom.
 
-- The rules are at the end of `css/styles.css` and `css/mystery.css`, under "Fit one screen". They use `max-height: 1000px` and size things from `100dvh`, the window's height. They apply from 1101px wide on the dashboard and from 1160px wide on the Daily Case.
-- **Dashboard:** the window bars and masthead are slimmer. The calendar row is as tall as its month needs, and The Daily Edit and Study Notes take the rest, so the two illustrations fill their shared row at the foot of the columns. The portrait scales with the window, and the task list scrolls inside its card, which matches the height of the month. A strip of illustrated paper (about 38px at 768 tall, 31px at 720) sits below the window frame.
+- The rules are near the end of `css/styles.css` and `css/mystery.css`, under "Fit one screen". On the Daily Case they use `max-height: 1000px`, size things from `100dvh` and apply from 1160px wide.
+- **Dashboard:** these rules apply from 1101px wide at any height. The cover, the calendar's week rows and the to-do rows are sized from the window height, and at 760px tall or less the cover, the bottom strip and the puzzle tiles get a little tighter (text keeps its size). The Daily Edit's two photos take whatever room is left at the foot of the centre column (between 60px and 210px tall), side by side on one row. The agenda never makes the calendar taller: its list scrolls within the month's height. A six-week month still fits at both sizes.
 - **Daily Case:** the header collapses to three short lines, and the corner artwork is sized against the window (wisteria and lantern about 34% across, blossom 28%, koi pond 24%, with the accusation starting just past the pond). The grid's squares are sized from the window height, and the case file and clues share one column the height of the grid, which scrolls on its own if a case needs more room. A hint or the accusation's answer makes the squares a little smaller, so the grid and the accusation stay in view.
 - **When things don't fit:** nothing is cut off. An open note, a full story, a narrow window or browser zoom just makes the page taller, and it scrolls as usual. Taller windows and phones keep their earlier layouts.
 
-In this layout the masthead and the bottom strip use six images made from `dashboard-background.png`:
+The Home cover and bottom strip use six images made from `dashboard-background.png`:
 
 | File | What it is |
 |---|---|
@@ -106,7 +127,7 @@ In this layout the masthead and the bottom strip use six images made from `dashb
 | `border-starfish.png` | the honey starfish from the bottom border, cut out |
 | `border-trail.png` | the bottom border's bubbles and gold flecks, moved closer together so they fit the shorter strip |
 
-If you replace `dashboard-background.png`, remake these six, or the old artwork will show on laptops.
+If you replace `dashboard-background.png`, remake these six as well; Home uses them, not the background itself.
 
 ## Changing the puzzle links
 
@@ -216,12 +237,12 @@ A path can't use a letter twice, and found letters can't be used again. The lett
 
 `calendar.html` shows one illustrated month at a time: the month's watercolour, a serif title with Previous month, Today and Next month beside it, a Sunday-first grid built for the real month and year (four, five or six weeks, leap years included), and a torn-paper card for the month's notes.
 
-**Getting there.** The **Calendar** tab under the cat opens this month with today selected. In the dashboard's Calendar panel, **Open Calendar →** opens the month the panel is showing, with the day you picked there (`calendar.html?month=2026-12&date=2026-12-10`); if you haven't picked a day in that month, it passes only the month. The panel's arrows, dates and checklist work as before. **← Dashboard** goes back to the panel (`index.html#calendar`). The page keeps `?month=` and `&date=` in the address as you move around, so any day can be bookmarked or shared; a link with only `?month=` shows that month with nothing selected.
+**Getting there.** The **Calendar** link in Home's left column opens this month with today selected. In the dashboard's Calendar section, **Open Calendar →** opens the month the panel is showing, with the day you picked there (`calendar.html?month=2026-12&date=2026-12-10`); if you haven't picked a day in that month, it passes only the month. The section's arrows, dates and agenda work as before. **← Dashboard** goes back to it (`index.html#calendar`). The page keeps `?month=` and `&date=` in the address as you move around, so any day can be bookmarked or shared; a link with only `?month=` shows that month with nothing selected.
 
 **Days.** Today has a filled date; the selected day has a ring. A day shows its first events (all-day events as filled labels, then times) and "+N more" when they don't fit, plus a small ✓ count of its tasks (done/total). On phones each day shows a dot with the number of events and the task count instead. Choosing a day opens its agenda:
 
 - **Events**: add, edit and delete. A title and a date are required; then either **All day** or a start time, with an optional end time (after the start), location and details. They're listed all-day first, then by start time. Changing an event's date moves it to that day.
-- **Tasks**: add, tick and remove the day's tasks. These are the dashboard checklist's tasks: a task added or ticked here shows on the dashboard, and the other way round.
+- **Tasks**: add, tick and remove the day's tasks. These are the tasks in the dashboard's Calendar agenda: a task added or ticked here shows on the dashboard, and the other way round. Home's To-do List is separate.
 
 **Monthly notes.** Write on the card. Each month keeps its own notes (December 2026 and December 2027 are separate) and they save as you type. The card has no visible label; screen readers announce it as, for example, "December 2026 monthly notes".
 
@@ -231,11 +252,11 @@ Everything is in this browser's `localStorage`, read and written by `js/calendar
 
 | Key | Holds |
 |---|---|
-| `komorebi.tasks.v1` | the daily tasks, the dashboard checklist's own key and format: `{ "YYYY-MM-DD": [{ "id", "text", "done" }] }` |
+| `komorebi.tasks.v1` | the daily tasks, shared with the dashboard's Calendar agenda: `{ "YYYY-MM-DD": [{ "id", "text", "done" }] }` |
 | `komorebi.events.v1` | events by id: `{ "ev-…": { "id", "date", "title", "allDay", "start", "end", "location", "details", "created", "updated" } }`, times as `"HH:MM"` |
 | `komorebi.monthNotes.v1` | monthly notes: `{ "YYYY-MM": "text" }` |
 
-Dates are local days (`YYYY-MM-DD`) in the browser's own time zone; the site has no time-zone setting. On every load the store tidies the task list without losing anything: a task saved as plain text becomes an unticked task, a task without an id gets one, and every tick is kept. Days whose key isn't a date are left as they are, and running it again changes nothing. The first visit still adds the five example tasks for today, as the dashboard always did. Coming back to the dashboard (the Back button, switching tabs, or a change in another tab) redraws its calendar and checklist from storage.
+Dates are local days (`YYYY-MM-DD`) in the browser's own time zone; the site has no time-zone setting. On every load the store tidies the task list without losing anything: a task saved as plain text becomes an unticked task, a task without an id gets one, and every tick is kept. Days whose key isn't a date are left as they are, and running it again changes nothing. The first visit still adds the five example tasks for today, as the dashboard always did. Coming back to the dashboard (the Back button, switching tabs, or a change in another tab) redraws its calendar and agenda from storage.
 
 `tests/calendar-tests.html` checks the store in a browser: the task format, the migration, event rules and ordering, notes, leap years and four-to-six-week months. It puts your saved calendar back as it was when it finishes.
 
@@ -428,86 +449,29 @@ osascript -l JavaScript tools/daily-edit/edition.js build
 
 ## Swapping the artwork
 
-Each illustration is its own PNG in `assets/img/`. To replace one, save your new file under the same name. Apart from the background and the cat portrait, every image is a transparent PNG and shows exactly as it is, so a replacement should have a transparent background too.
+Each illustration is its own PNG in `assets/img/`. To replace one, save your new file under the same name. Apart from `dashboard-background.png`, `masthead-band.jpg` and `cat-portrait.png`, every image is a transparent PNG and shows exactly as it is, so a replacement should have a transparent background too.
 
-### The dashboard background
+### Home
 
-`dashboard-background.png` (1448 × 1086) is the backdrop behind the whole window. It supplies the wisteria, the goldfish and wind chimes beside the wordmark, and the koi and starfish along the bottom. The `.scene` rules near the top of `css/styles.css` draw it in two slices of the same file:
-
-- the top of the image sits behind the title bar, masthead and sidebar
-- the bottom 118 pixels (koi, starfish, bubbles) stay pinned to the bottom edge, however tall the dashboard grows
-
-To use a different background, replace that file. It works best at the same 4:3 shape, with the artwork around the edges and plain paper in the middle. If its paper is a different colour, update `--scene-paper` at the top of `css/styles.css` so the gap between the two slices blends in.
-
-### Panel frames
-
-The panel frames are drawn in CSS, not images: a 1px taupe outline with a faint inner rule, a 9px corner radius, an ivory body and a pale blush title strip. They're in the "Panel: fine stationery" block of `css/styles.css`. Change `--line`, `--line-soft`, `--panel-ivory` and `--radius` at the top of that file to adjust every panel at once.
-
-### Toolbar and panel icons
-
-Twelve painted icons were cut from `Toolbar and Panel Icons.png` as transparent PNGs. They're all decorative, so screen readers skip them and keyboard focus never lands on them.
-
-| File | Where it appears |
+| Where | Artwork |
 |---|---|
-| `icon-folder.png` | title bar (before "Komorebi"), toolbar, and beside each Study Notes folder |
-| `icon-sparkle.png` | after "Komorebi" in the title bar and in the masthead wordmark |
-| `icon-globe.png`, `icon-link.png`, `icon-search.png`, `icon-heart.png`, `icon-page.png` | toolbar, in that order (the folder sits between heart and page) |
-| `icon-search.png` | also the Murdle tile, toned sepia over a cream clue card drawn in CSS |
-| `icon-calendar.png` | Calendar heading |
-| `icon-puzzle.png` | Puzzle Shortcuts heading |
-| `icon-news.png` | The Daily Edit heading |
-| `icon-book.png` | Study Notes heading |
-| `icon-leaf.png` | not currently placed (the newspaper masthead now uses the finer `sprig-horizontal.png`) |
+| Cover | `masthead-band.jpg` (wisteria, fading into the paper at its lower edge), with `masthead-koi.png` and `masthead-chimes.png` laid over it |
+| Clock | one `sprig-horizontal.png` at its upper right |
+| Left column | `accent-seaweed-2.png` rising from the lower-left corner, with two small bubbles |
+| Calendar agenda | a small `accent-coral-2.png` in its top-right corner |
+| Puzzle Shortcuts | `puzzle-sudoku.png` and `icon-search.png` (Murdle); the Strands and Wordsearch tiles are drawn in HTML so their letters stay crisp |
+| The Daily Edit | two `sprig-horizontal.png` sprigs beside the masthead (one mirrored), and each lead's approved photo from `assets/img/daily-edit/photos/` |
+| Right column | `daily-edit/cat-branch.png` between the To-do List and Study Notes, with ivory space around it |
+| Study Notes | `book-stack.png` (the shell-topped books) in the lower right, with a sprig behind them |
+| Bottom strip | `border-trail.png`, `border-koi.png`, `border-starfish.png`, `accent-scallop.png` and four bubbles |
 
-The display size of each is set in the "Painted icons" block of `css/styles.css`. The tiny window buttons, month arrows, add (+) and remove (×) controls still use simple line icons drawn in the page.
+Section icons: `icon-calendar.png`, `icon-puzzle.png`, `icon-news.png` and `icon-book.png`; the To-do List's ticked box is drawn in the page. `icon-folder.png` sits beside each Study Notes folder.
 
-### Main panel illustrations (transparent)
+`dashboard-background.png`, `cat-portrait.png`, `singapore-parliament.png`, `globe.png`, the `accent-*` files not listed above, `bubble-*`, `speck-gold.png`, `seaweed-starfish.png` and the toolbar icons (`icon-globe`, `icon-link`, `icon-heart`, `icon-page`, `icon-sparkle`, `icon-leaf`) are kept in `assets/img/`, ready to swap in, but Home doesn't place them now.
 
-These eight were cut from `Individual Illustrations.png` as transparent PNGs, so they show in their true colours with no blending.
+**The vignette.** The mockup shows a well-known cartoon dog in the blossoms. That character belongs to someone else, so Home uses the site's own cat-on-a-blossom-branch watercolour instead. To use your own picture, replace the `src` of the image inside `<figure class="vignette">` in `index.html`; a transparent PNG about 375 × 255 fits the space.
 
-| File | Where it appears |
-|---|---|
-| `puzzle-sudoku.png` | the Sudoku tile. The Murdle, Strands and Wordsearch tiles are drawn in HTML and CSS so their letters stay crisp; `puzzle-jigsaw.png`, `puzzle-nonogram.png` and `puzzle-crossword.png` are kept but not used |
-| `book-stack.png` | Study Notes, beside the folders |
-| `singapore-parliament.png` | The Daily Edit preview on the dashboard, Singapore column (set in `js/app.js`) |
-| `globe.png` | The Daily Edit preview on the dashboard, Global column (set in `js/app.js`) |
-| `seaweed-starfish.png` | not currently placed, ready to swap in |
-
-To replace one, use a PNG with a transparent background. The page shows it exactly as it is.
-
-### Watercolour accents
-
-Sixteen motifs were cut from `Watercolour Accents 1.png` and `Watercolour Accents 2.png` as transparent PNGs. Files from the second sheet end in `-2` where both sheets have the same subject.
-
-| Sheet | Files |
-|---|---|
-| Accents 1 | `accent-koi`, `accent-seahorse`, `accent-shrimp`, `accent-scallop`, `accent-coral`, `accent-seaweed`, `accent-bubbles`, `accent-wisteria` |
-| Accents 2 | `accent-goldfish`, `accent-shrimp-2`, `accent-scallop-2`, `accent-starfish`, `accent-coral-2`, `accent-seaweed-2`, `accent-bubbles-2`, `accent-wisteria-2` |
-
-Placement follows `Komorebi Dashboard 1.png` and uses mostly the second sheet, which was drawn to match the mockup. A few extra files were made from these:
-
-- `bubble-blue-lg/md/sm.png` and `bubble-pearl-lg/md/sm.png`: the bubbles from `accent-bubbles` and `accent-bubbles-2`, split apart so each can be placed on its own
-- `speck-gold.png`: the small gold sparkle from `accent-bubbles-2`
-- `sprig-horizontal.png`: `accent-seaweed-2` turned on its side, for the newspaper masthead
-
-| Where | Accents |
-|---|---|
-| Sidebar | The sidebar has its own thin ivory frame. `accent-wisteria-2` trails down the outer left edge beside the tabs, never across them. Below the tabs the frame stays open, with one faint bubble and three gold flecks. In the bottom-left inner corner: one `accent-seaweed-2` stem rising and one sweeping right along the floor |
-| Calendar | `accent-goldfish` at the upper-left edge (its tail crosses the frame); three small bubbles below it; an upright `accent-seaweed-2` stem growing from the bottom border |
-| Calendar checklist | `accent-coral-2` along its lower edge and `accent-starfish` at its bottom-right corner, in a strip kept clear below the add-task row |
-| Puzzle Shortcuts | in the right margin: `accent-seaweed-2` bending down from the corner, two blue bubbles, two faint gold specks and `accent-shrimp-2` at the bottom right |
-| The Daily Edit | two small `sprig-horizontal` sprigs beside the masthead (one mirrored) |
-| Study Notes | `book-stack.png` on the left, raised a little off the floor, with a tall `accent-seaweed-2` stem rising behind it. In the lower-right corner: `accent-scallop-2` and a tilted `accent-starfish` sitting close together, with a taller sprig rising up the frame behind them. Five single bubbles, plus three gold flecks curving from the books toward the shell |
-
-The rest of the sheet files are in `assets/img/`, ready to swap in.
-
-Each panel keeps its decorations in a `<div class="art">` layer: a positioned wrapper that sits behind the content and ignores the mouse, so nothing can block a click. Every image inside it has the `accent` class and its own position in `css/styles.css`. The Study Notes art is anchored to the bottom of the panel, so it moves down when a folder opens. I checked at 1448px and 1024px wide, with every folder and story open, that no accent overlaps any text or control. On phones the panel accents are hidden. The cat, the puzzle icons, a smaller book stack and the two newspaper illustrations stay.
-
-### Cat portrait
-
-`cat-portrait.png` (the framed cat in the sidebar) is the only artwork still cropped from the reference image. It is low resolution. For a sharper result, replace it with a square image at about twice the displayed size.
-
-When an image file is missing, the page shows a dashed box with the path it expected, such as `missing: assets/img/globe.png`. That tells you exactly which file to add.
+When an image file is missing, the page shows a dashed box with the path it expected, such as `missing: assets/img/book-stack.png`. That tells you exactly which file to add.
 
 ## Keyboard
 

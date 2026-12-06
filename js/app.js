@@ -1,11 +1,13 @@
 /* =====================================================================
    Komorebi — app logic (plain JS, no build step)
-   Tasks and notes are stored in this browser's localStorage.
+   The Home dashboard (index.html). Calendar tasks, the to-do list and
+   study notes are stored in this browser's localStorage.
    ===================================================================== */
 (function () {
   "use strict";
 
   var NOTES_KEY = "komorebi.notes.v1";   // { folderId: [{id, title, body, updated}] }
+  var TODO_KEY = "komorebi.todo.v1";     // [{id, text, done}]: the To-do List, kept apart from the Calendar's dated tasks
 
   var FOLDERS = [
     { id: "math",      name: "Math" },
@@ -67,7 +69,31 @@
   });
 
   /* =====================================================================
-     1. Calendar + checklist
+     0. Clock: the browser's local time, like the Calendar
+     ===================================================================== */
+  (function clock() {
+    var hEl = $("#clock-h"), mEl = $("#clock-m"), apEl = $("#clock-ampm"), dayEl = $("#clock-day"), textEl = $("#clock-text");
+    if (!hEl) return;
+    var dayFmt = new Intl.DateTimeFormat("en-US", { weekday: "long" });
+    var timer = null;
+    function tick() {
+      var now = new Date(), h = now.getHours(), h12 = h % 12 || 12, ap = h < 12 ? "AM" : "PM", day = dayFmt.format(now);
+      hEl.textContent = pad(h12);
+      mEl.textContent = pad(now.getMinutes());
+      apEl.textContent = ap;
+      dayEl.textContent = day;
+      textEl.textContent = "The time is " + h12 + ":" + pad(now.getMinutes()) + " " + ap + ", " + day + ".";
+      clearTimeout(timer);
+      // next minute boundary (plus a little, so the minute has turned)
+      timer = setTimeout(tick, 60000 - (now.getSeconds() * 1000 + now.getMilliseconds()) + 50);
+    }
+    tick();
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") tick(); });
+    window.addEventListener("pageshow", function (e) { if (e.persisted) tick(); });
+  })();
+
+  /* =====================================================================
+     1. Calendar + the selected day's agenda
      ===================================================================== */
   var today = startOfDay(new Date());
   var selected = new Date(today);
@@ -84,7 +110,9 @@
 
   var monthFmt = new Intl.DateTimeFormat(undefined, { month: "short", year: "numeric" });
   var longFmt = new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-  var shortFmt = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short" });
+  var agendaDateFmt = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" });
+  var weekdayFmt = new Intl.DateTimeFormat(undefined, { weekday: "long" });
+  var timeFmt = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" });
 
   var daysEl = $("#cal-days");
   var monthEl = $("#cal-month");
@@ -179,23 +207,37 @@
     selectDate(d, true);
   });
 
-  /* checklist */
+  /* agenda: the selected day's events (read-only here) and tasks */
   var listEl = $("#task-list");
   var titleEl = $("#tasks-title");
+  var agendaDateEl = $("#agenda-date");
+  var eventsEl = $("#agenda-events");
   var form = $("#task-form");
   var input = $("#task-input");
 
+  function eventTime(e) {
+    if (e.allDay || !e.start) return "All day";
+    var p = e.start.split(":");
+    return timeFmt.format(new Date(2000, 0, 1, +p[0], +p[1]));
+  }
+
   function renderTasks(focusSel) {
     var isToday = sameDay(selected, today);
-    titleEl.textContent = "";
-    titleEl.appendChild(document.createTextNode(isToday ? "Today " : shortFmt.format(selected) + " "));
-    titleEl.appendChild(el("span", { "aria-hidden": "true", text: "♡" }));
+    titleEl.textContent = isToday ? "Today" : weekdayFmt.format(selected);
+    agendaDateEl.textContent = agendaDateFmt.format(selected);
     input.setAttribute("aria-label", "New task for " + longFmt.format(selected));
+
+    var evs = CS.eventsFor(dateKey(selected));
+    eventsEl.textContent = "";
+    eventsEl.hidden = !evs.length;
+    evs.forEach(function (e) {
+      eventsEl.appendChild(el("li", null, [el("span", { class: "ev-time", text: eventTime(e) }), el("span", { text: e.title })]));
+    });
 
     listEl.textContent = "";
     var items = tasksFor(selected);
-    if (!items.length) {
-      listEl.appendChild(el("li", { class: "checklist__empty", text: "Nothing planned yet." }));
+    if (!items.length && !evs.length) {
+      listEl.appendChild(el("li", { class: "agenda__empty", text: "Nothing planned yet." }));
     }
     items.forEach(function (t) {
       var cb = el("input", { type: "checkbox", "data-id": t.id, checked: t.done });
@@ -254,6 +296,61 @@
   window.addEventListener("storage", function (e) { if (!e.key || e.key === CS.KEYS.tasks || e.key === CS.KEYS.events) refreshCalendar(); });
 
   /* =====================================================================
+     1b. To-do List: undated tasks, separate from the Calendar's
+     ===================================================================== */
+  (function todo() {
+    var listEl = $("#todo-list"), formEl = $("#todo-form"), inputEl = $("#todo-input");
+    if (!listEl) return;
+    function load() { var a = store.get(TODO_KEY, []); return Array.isArray(a) ? a.filter(function (t) { return t && typeof t.text === "string"; }) : []; }
+    var items = load();
+    function save() { store.set(TODO_KEY, items); }
+    function render(focusSel) {
+      listEl.textContent = "";
+      items.forEach(function (t) {
+        listEl.appendChild(el("li", { class: "todo__item" + (t.done ? " is-done" : "") }, [
+          el("label", null, [el("input", { type: "checkbox", "data-id": t.id, checked: !!t.done }), el("span", { class: "task__text", text: t.text })]),
+          el("button", { type: "button", class: "task__remove", "data-remove": t.id, "aria-label": "Remove: " + t.text }, [icon("x")])
+        ]));
+      });
+      if (focusSel) { var f = listEl.querySelector(focusSel); if (f) f.focus(); }
+    }
+    formEl.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var text = inputEl.value.trim().slice(0, 100);
+      if (!text) { inputEl.focus(); return; }
+      items = load();
+      items.push({ id: uid(), text: text, done: false });
+      save();
+      inputEl.value = "";
+      render();
+      listEl.scrollTop = listEl.scrollHeight;
+    });
+    listEl.addEventListener("change", function (e) {
+      if (!e.target.matches('input[type="checkbox"]')) return;
+      items = load();
+      var t = items.find(function (x) { return x.id === e.target.dataset.id; });
+      if (!t) { render(); return; }
+      t.done = e.target.checked;
+      save();
+      e.target.closest(".todo__item").classList.toggle("is-done", t.done);
+    });
+    listEl.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-remove]");
+      if (!btn) return;
+      items = load();
+      var i = items.findIndex(function (x) { return x.id === btn.dataset.remove; });
+      if (i < 0) return;
+      items.splice(i, 1);
+      save();
+      var next = items[i] || items[i - 1];
+      render(next ? '[data-remove="' + next.id + '"]' : null);
+      if (!next) inputEl.focus();
+    });
+    window.addEventListener("storage", function (e) { if (e.key === TODO_KEY || !e.key) { items = load(); render(); } });
+    render();
+  })();
+
+  /* =====================================================================
      2. Puzzle Shortcuts
      ===================================================================== */
   var puzzles = window.PUZZLE_DESTINATIONS || {};
@@ -279,52 +376,47 @@
      3. The Daily Edit
      ===================================================================== */
   function renderDailyEdit() {
-    // The preview shows the current Singapore and Global leads from
-    // js/daily-edit/editions.js and links to the full pages in daily-edit/.
+    // One short preview per section: the latest published lead on or before
+    // today in Singapore, from js/daily-edit/editions.js. Each links to its
+    // section page in daily-edit/, which opens that same latest edition.
     var DE = window.KomorebiDailyEdit, all = window.DAILY_EDIT_EDITIONS || [];
     var cols = $("#paper-columns");
     if (!DE || !cols) return;
     var todayKey = DE.editionDate(new Date());
-    var art = { singapore: "assets/img/singapore-parliament.png", global: "assets/img/globe.png" };
+    var sample = DE.samples(all)[0];
     var picks = DE.CONFIG.sections.map(function (k) {
       var ed = DE.latestOnOrBefore(all, todayKey, k);
-      return { key: k, ed: ed, sample: false };
-    });
-    var sample = DE.samples(all)[0];
-    if (!picks.some(function (p) { return p.ed; }) && sample) picks.forEach(function (p) { p.ed = sample; p.sample = true; });
-    picks = picks.filter(function (p) { return p.ed && p.ed.sections[p.key]; });
-
-    var newest = picks.filter(function (p) { return !p.sample; }).map(function (p) { return p.ed.date; }).sort().pop();
-    var dateEl = $("#paper-date"), labelEl = $("#paper-label");
-    if (newest) {
-      dateEl.setAttribute("datetime", newest);
-      dateEl.textContent = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", year: "numeric" }).format(new Date(newest + "T00:00:00Z"));
-      labelEl.textContent = newest === todayKey ? "" : "Latest edition";
-    } else {
-      dateEl.removeAttribute("datetime"); dateEl.textContent = "";
-      labelEl.textContent = sample ? sample.label || "Sample edition" : "No edition yet";
-    }
-    labelEl.hidden = !labelEl.textContent;
-    $("#paper-tagline").textContent = ["ideas", "context", "a wider view"].join("  ·  ");
+      return ed ? { key: k, ed: ed, sample: false } : sample && sample.sections[k] ? { key: k, ed: sample, sample: true } : null;
+    }).filter(Boolean);
+    var dateFmt = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short", year: "numeric" });
 
     cols.textContent = "";
     picks.forEach(function (p, i) {
-      var lead = p.ed.sections[p.key].lead;
+      var lead = p.ed.sections[p.key].lead, name = DE.CONFIG.names[p.key];
       var href = "daily-edit/" + p.key + ".html" + (p.sample ? "?sample=1" : "");
-      var img = el("img", { class: "cutout story__img", src: art[p.key], alt: "", "aria-hidden": "true" });
-      img.addEventListener("error", function () { markMissing(img); }, { once: true });
-      cols.appendChild(el("article", { class: "story", "aria-labelledby": "story-h-" + i }, [
-        el("div", { class: "story__text" }, [
-          el("p", { class: "story__section", text: DE.CONFIG.names[p.key] + " News & Politics" }),
-          el("h3", { class: "story__headline", id: "story-h-" + i }, [el("a", { class: "story__link", href: href, text: lead.headline })]),
-          el("p", { class: "story__summary", text: lead.standfirst }),
-          el("div", { class: "story__actions" }, [
-            el("a", { class: "text-btn story__more", href: href, text: "Read the " + DE.CONFIG.names[p.key] + " edition →" })
-          ])
-        ]),
-        el("div", { class: "story__art" }, [img])
-      ]));
+      var dateLine = p.sample
+        ? el("p", { class: "story__date", text: p.ed.label || "Sample edition" })
+        : el("p", { class: "story__date" }, [el("time", { datetime: p.ed.date, text: dateFmt.format(new Date(p.ed.date + "T00:00:00Z")) })]);
+      var kids = [el("div", { class: "story__text" }, [
+        el("p", { class: "story__section", text: name + " News & Politics" }),
+        el("h3", { class: "story__headline", id: "story-h-" + i }, [el("a", { class: "story__link", href: href, text: lead.headline })]),
+        dateLine,
+        el("p", { class: "story__summary", text: lead.standfirst }),
+        el("a", { class: "story__more", href: href, "aria-label": "Read the " + name + " edition: " + lead.headline, text: "Read the " + name + " edition →" })
+      ])];
+      // the lead's photo only once it is approved; no photo, no image area
+      var ph = lead.photo, approved = ph && ph.src && lead.review && lead.review.photo === true;
+      if (approved) {
+        var img = el("img", { src: ph.src, alt: ph.alt || "", width: ph.width, height: ph.height, loading: "lazy", decoding: "async" });
+        var credit = [ph.credit, ph.agency].filter(Boolean).join(" / ");
+        var cap = el("figcaption", null, ["Photo: " + credit + (ph.licence ? ", " : "")].concat(ph.licence ? [ph.licenceUrl ? el("a", { href: ph.licenceUrl, rel: "license noopener", target: "_blank", text: ph.licence }) : ph.licence] : []));
+        var fig = el("figure", { class: "story__photo" }, [el("div", { class: "story__frame" }, [img]), cap]);
+        img.addEventListener("error", function () { fig.remove(); }, { once: true });
+        kids.push(fig);
+      }
+      cols.appendChild(el("article", { class: "story", "aria-labelledby": "story-h-" + i }, kids));
     });
+    if (!picks.length) cols.appendChild(el("p", { class: "story__summary", text: "No edition has been published yet." }));
   }
   window.renderDailyEdit = renderDailyEdit; // call again after loading a new edition
   renderDailyEdit();
@@ -387,6 +479,7 @@
 
   function renderNotes(focusSel) {
     foldersEl.textContent = "";
+    foldersEl.parentNode.classList.toggle("is-open", FOLDERS.some(function (f) { return openFolders[f.id]; }));
     FOLDERS.forEach(function (folder) {
       var list = notes[folder.id] || [];
       var open = !!openFolders[folder.id];
@@ -395,7 +488,7 @@
         el("img", { class: "pic folder__icon", src: "assets/img/icon-folder.png", alt: "", "aria-hidden": "true" }),
         el("span", { class: "folder__caret", "aria-hidden": "true", text: "▶" }),
         el("span", { class: "folder__name", text: folder.name }),
-        el("span", { class: "folder__count", text: list.length ? list.length + (list.length === 1 ? " note" : " notes") : "" })
+        el("span", { class: "folder__count" }, list.length ? [String(list.length), el("span", { class: "visually-hidden", text: list.length === 1 ? " note" : " notes" })] : [])
       ]);
       var body = el("div", { class: "folder__body", id: bodyId, hidden: !open });
       if (open) {
@@ -441,20 +534,4 @@
 
   renderNotes();
 
-  /* =====================================================================
-     Settings dialog (opened from the toolbar's "settings" link)
-     ===================================================================== */
-  var settings = $("#settings");
-  var settingsLink = document.querySelector('.nav-links a[href="#settings"]');
-  if (settings && settingsLink && typeof settings.showModal === "function") {
-    settingsLink.setAttribute("aria-haspopup", "dialog");
-    settingsLink.addEventListener("click", function (e) {
-      e.preventDefault();
-      settings.showModal();
-    });
-    settings.addEventListener("click", function (e) {
-      if (e.target === settings) settings.close(); // click on the backdrop
-    });
-    settings.addEventListener("close", function () { settingsLink.focus(); });
-  }
 })();
