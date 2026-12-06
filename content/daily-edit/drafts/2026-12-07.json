@@ -1,0 +1,128 @@
+{
+  "id": "daily-edit-2026-12-07",
+  "date": "2026-12-07",
+  "publishedAt": "",
+  "status": "draft",
+  "notes": "Fill in the stories, check every fact against the sources and record each photo's permission. Set review.facts and review.photo to true for each story, then set status to \"reviewed\". Remove a section you aren't publishing today. Candidates are leads to check, not facts.",
+  "candidates": [],
+  "sections": {
+    "singapore": {
+      "lead": {
+        "slug": "",
+        "headline": "",
+        "sources": [],
+        "review": {
+          "facts": false,
+          "photo": false
+        },
+        "standfirst": "",
+        "sections": [
+          {
+            "heading": "What happened",
+            "paragraphs": [
+              ""
+            ]
+          },
+          {
+            "heading": "Why it matters",
+            "paragraphs": [
+              ""
+            ]
+          },
+          {
+            "heading": "What to watch next",
+            "paragraphs": [
+              ""
+            ]
+          }
+        ],
+        "photo": null
+      },
+      "briefs": [
+        {
+          "slug": "",
+          "headline": "",
+          "sources": [],
+          "review": {
+            "facts": false,
+            "photo": false
+          },
+          "body": [
+            ""
+          ]
+        },
+        {
+          "slug": "",
+          "headline": "",
+          "sources": [],
+          "review": {
+            "facts": false,
+            "photo": false
+          },
+          "body": [
+            ""
+          ]
+        }
+      ]
+    },
+    "global": {
+      "lead": {
+        "slug": "",
+        "headline": "",
+        "sources": [],
+        "review": {
+          "facts": false,
+          "photo": false
+        },
+        "standfirst": "",
+        "sections": [
+          {
+            "heading": "What happened",
+            "paragraphs": [
+              ""
+            ]
+          },
+          {
+            "heading": "Why it matters",
+            "paragraphs": [
+              ""
+            ]
+          },
+          {
+            "heading": "What to watch next",
+            "paragraphs": [
+              ""
+            ]
+          }
+        ],
+        "photo": null
+      },
+      "briefs": [
+        {
+          "slug": "",
+          "headline": "",
+          "sources": [],
+          "review": {
+            "facts": false,
+            "photo": false
+          },
+          "body": [
+            ""
+          ]
+        },
+        {
+          "slug": "",
+          "headline": "",
+          "sources": [],
+          "review": {
+            "facts": false,
+            "photo": false
+          },
+          "body": [
+            ""
+          ]
+        }
+      ]
+    }
+  }
+}
