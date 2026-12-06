@@ -69,7 +69,9 @@ assets/img/home/         the Home cover, heading brushstroke, Snoopy, book stack
 
 ## The Home page
 
-`index.html` is laid out like a journal page, after the mockup `Dashboard 3.png`: a shallow watercolour cover (wisteria on the left, koi and wind chimes on the right) with the heading **Home** in warm charcoal (`#514B49`), then three columns divided by fine taupe rules (`--rule`, `#9C7D66`), with a strip of koi, bubbles, gold flecks, a starfish and a shell along the foot. The page is warm ivory (`--home-paper`, `#F6F1E6`) with a faint grain; the cover pieces are transparent, so there's no seam.
+`index.html` is laid out like a journal page, after the mockup `Dashboard 3.png`: one watercolour behind the whole page (`assets/img/home/komorebi-layer-01-background.png`, 1672 × 941: wisteria at the top left, koi and wind chimes at the top right, plain paper below). The heading **Home** in warm charcoal (`#514B49`), the sidebar and every panel are live elements above it. Then come three columns divided by fine taupe rules (`--rule`, `#9C7D66`), with a strip of koi, bubbles, gold flecks, a starfish and a shell along the foot. The page colour is warm ivory (`--home-paper`, `#F6F1E6`) with a faint grain.
+
+**Background framing.** The painting is the `.home-page` wrapper's background: `min-height: 100svh`, `background-size: cover`, `background-position: top center`, no repeat. The wrapper spans the whole window, and the content stays within 1680px through its side padding, so the painting reaches both edges on wide screens. At 1366 × 768 and 1280 × 720 the whole painting shows with almost no crop. Below 1100px the stacked page is much taller than the window, so `cover` would enlarge the painting and crop the chimes and wisteria at the sides. There it is drawn at the full window width instead (`100% auto`), and its lower part fades into the page colour, because the painting's paper is a little warmer.
 
 On desktop the page fills one window, and its landmarks follow the mockup as shares of the window: the left and right rules at about 16% and 74% of the width, the rule under **Home** at 17% down, The Daily Edit's top rule at about 49%, Study Notes' heading at about 60% and the bottom rule just above the illustrated strip. It grows and scrolls only when content needs the room, such as an open Study Notes folder. Add `?art=off` to the address to hide the decorative images while checking the layout (a development aid; nothing is saved).
 
@@ -109,7 +111,7 @@ All artwork is decoration: it sits in layers that ignore the mouse (`pointer-eve
 
 ## After changing CSS or JS
 
-Every stylesheet and script link ends in a version, such as `css/styles.css?v=20261206l`. Browsers keep old copies of these files, so after you change one, update the version in `index.html`, `calendar.html`, `mystery.html`, `investment.html`, `sudoku.html`, `wordsearch.html`, `strands.html` and the three pages in `daily-edit/` (any new value works, such as today's date). Otherwise visitors may still see the old styling.
+Every stylesheet and script link ends in a version, such as `css/styles.css?v=20261206m`. Browsers keep old copies of these files, so after you change one, update the version in `index.html`, `calendar.html`, `mystery.html`, `investment.html`, `sudoku.html`, `wordsearch.html`, `strands.html` and the three pages in `daily-edit/` (any new value works, such as today's date). Otherwise visitors may still see the old styling.
 
 ## Fitting one screen on a laptop
 
@@ -461,7 +463,7 @@ The Home artwork is in `assets/img/home/`, cut from the supplied illustrations: 
 
 | File | Where it appears |
 |---|---|
-| `cover-wisteria.png`, `cover-wisteria-tail.png`, `koi-a.png`, `koi-b.png`, `chime-branch.png`, `chime-0.png` … `chime-3.png` | the cover, cut from the panoramic watercolour and keyed to transparency: the wisteria from the left edge with its leafy tail repeated smaller so it tapers to about 62%, the two koi side by side around 60–75%, and the four chimes cut apart and spaced along their twig from 78% to 97%. Only the cover's foot fades into the paper |
+| `komorebi-layer-01-background.png` | the whole Home background (Layer 1): wisteria, koi and wind chimes on paper. It replaces the cover pieces `cover-wisteria.png`, `cover-wisteria-tail.png`, `koi-a.png`, `koi-b.png`, `chime-branch.png` and `chime-0.png` … `chime-3.png`, which are no longer placed but kept in the folder |
 | `accent-brushstroke.png` | behind each section heading |
 | `snoopy-blossoms.png` | the watercolour Snoopy peeking out of the petals, between the To-do List and Study Notes |
 | `book-stack-shell.png` | lower right of Study Notes (its leafy sprig moved from the upper left to the upper right, so it stays clear of the folder names) |

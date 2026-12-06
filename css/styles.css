@@ -144,34 +144,31 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85em;
 }
 .home h2, .home h3 { margin: 0; }
 .home ul { list-style: none; margin: 0; padding: 0; }
-.home-page { position: relative; overflow-x: clip; display: flex; flex-direction: column; min-height: 100vh; max-width: 1680px; margin: 0 auto; padding: 0 var(--pad); }
+.home-page { position: relative; overflow-x: clip; display: flex; flex-direction: column;
+  /* full window width so the painting reaches both edges; the content still stops at 1680px */
+  padding: 0 max(var(--pad), calc((100% - 1680px) / 2 + var(--pad))); }
 .home [id] { scroll-margin-top: 12px; }
 
-/* ---------- Cover: wisteria, the koi pair and the wind chimes ----------
-   Three transparent pieces of one panoramic watercolour (assets/img/home/cover-*.png),
-   top-aligned and clipped to the cover; only its foot fades into the paper. */
-.home-cover { position: relative; isolation: isolate; height: var(--cover-h); margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); display: flex; align-items: flex-end; }
-.cover__art {
-  position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
-  -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent);
+/* ---------- Background: one watercolour behind the whole Home wrapper ----------
+   assets/img/home/komorebi-layer-01-background.png (1672x941): wisteria top left,
+   koi and wind chimes top right, plain paper below. Everything else sits above it. */
+.home-page {
+  min-height: 100svh;
+  background-color: var(--home-paper);
+  background-image: url("../assets/img/home/komorebi-layer-01-background.png");
+  background-size: cover; background-position: top center; background-repeat: no-repeat;
 }
-.cover__art img { position: absolute; top: 0; max-width: none; width: auto; user-select: none; }
-/* left to right, as in the mockup: wisteria 0-65%, koi about 60-75%, chimes 78-97% */
-.cover__wisteria { left: -5%; height: calc(var(--cover-h) * 1.6); }  /* the branch enters from off-canvas */
-/* its leafy tail again, smaller, so the branch tapers on toward the koi */
-.cover__wisteria-tail { left: calc(var(--cover-h) * 1.6 * 2.97 - 5%); top: -2px !important; height: calc(var(--cover-h) * .98);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 80%, transparent); mask-image: linear-gradient(90deg, transparent, #000 22%, #000 80%, transparent); }
-.cover__koi--b { left: 60.5%; top: 44%; height: calc(var(--cover-h) * .4); }
-.cover__koi--a { left: 68%; top: 4%; height: calc(var(--cover-h) * .5); }
-/* the four chimes are cut apart and spaced along a twig, each at the same scale */
-.cover__chimes { position: absolute; left: 78%; width: 19%; top: 0; bottom: 0; }
-.cover__chimes img { position: absolute; top: calc(var(--cover-h) * -.02); max-width: none; width: auto; }
-.chime__branch { top: calc(var(--cover-h) * -.06) !important; left: -2%; height: calc(var(--cover-h) * .337); }
-.chime__branch--2 { left: auto; right: -2%; transform: scaleX(-1); }
-.chime--1 { left: 8%; height: calc(var(--cover-h) * .77); transform: translateX(-63%); }
-.chime--2 { left: 36%; height: calc(var(--cover-h) * .86); transform: translateX(-51%); }
-.chime--3 { left: 64%; height: calc(var(--cover-h) * .9); transform: translateX(-46%); }
-.chime--4 { left: 92%; height: calc(var(--cover-h) * .86); transform: translateX(-40%); }
+/* Below 1100px the stacked page is far taller than the window, so cover would blow the
+   artwork up and crop the chimes and wisteria. Show its full width instead; the plain
+   page colour carries on below it. */
+@media (max-width: 1100px) {
+  .home-page {
+    /* the painting's paper is warmer than the page's, so its lower third fades into it */
+    background-image: linear-gradient(rgba(246, 241, 230, 0) 55%, var(--home-paper)), url("../assets/img/home/komorebi-layer-01-background.png");
+    background-size: 100% calc(100vw * 941 / 1672), 100% auto;
+  }
+}
+.home-cover { position: relative; isolation: isolate; height: var(--cover-h); margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); display: flex; align-items: flex-end; }
 /* left edge on the centre column; baseline just above the first rule */
 .home-title {
   position: relative; z-index: 1;
@@ -489,7 +486,7 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
   .home { --cover-h: 17vh; --strip-h: 4.4vh; --row1-h: calc(33vh - 14px); --day-h: clamp(20px, 2.9vh, 30px); --row-h: clamp(23px, 3.2vh, 28px); }
   /* the page is exactly one window tall: the cover, the grid, the strip.
      The Daily Edit takes what is left, and its photos take what it leaves. */
-  .home-page { min-height: max(100vh, 560px); }
+  .home-page { min-height: max(100svh, 560px); }
   .home-grid { min-height: 0; align-items: stretch; }
   /* the sidebar takes the row's height and never sets it: opening a group moves
      the rows below it down, and the menu scrolls within the rail if it must */
@@ -569,8 +566,6 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
 }
 @media (max-width: 600px) {
   .home { --cover-h: 82px; }
-  .cover__koi { display: none; }
-  .cover__chimes { height: 74px; }
   .home-side { flex-direction: column; align-items: stretch; gap: 8px; }
   .clock { width: 100%; }
   .clock__tiles .flip { max-width: 84px; }
@@ -594,5 +589,6 @@ img.tile-art { object-fit: contain; transform: scale(.94); }
 
 /* Development only: index.html?art=off hides the artwork (keeping its space)
    so the plain layout can be checked against the mockup. */
-.dev-no-art .cover__art, .dev-no-art .accent, .dev-no-art .vignette img, .dev-no-art .notes__books, .dev-no-art .home-strip img { visibility: hidden; }
+.dev-no-art .home-page { background-image: none; }
+.dev-no-art .dev-no-art .accent, .dev-no-art .vignette img, .dev-no-art .notes__books, .dev-no-art .home-strip img { visibility: hidden; }
 .dev-no-art .wash::before { display: none; }
