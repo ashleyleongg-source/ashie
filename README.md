@@ -64,7 +64,7 @@ assets/img/wordsearch/   the Wordsearch page border artwork
 assets/img/strands/     the Strands page border artwork and the Hint lantern
 assets/img/daily-edit/   The Daily Edit decoration; photos/ holds the news photos
 assets/img/calendar/     the Calendar's twelve month watercolours and four notes cards
-assets/img/home/         the Home cover, heading brushstroke, Snoopy, book stack and accents
+assets/img/home/         the Home cover, heading swashes and icons, Snoopy, book stack and accents
 ```
 
 ## The Home page
@@ -105,7 +105,7 @@ Connections has no page yet, so it isn't listed; add an `<li>` under Mini Games 
 
 **Clock.** Two shallow pink flip tiles, 5px apart, show the hour (12-hour) and minutes in Barlow Condensed Bold, `#514B49`, with AM/PM and the weekday beneath. It uses the browser's local time, the same as the Calendar (the site has no time-zone setting; only The Daily Edit and the daily puzzles follow Singapore time). It changes at each minute boundary and catches up as soon as the tab becomes visible again. Screen readers get one sentence, such as "The time is 9:54 PM, Sunday."
 
-**Section headings.** Calendar, Puzzle Shortcuts, The Daily Edit, To-do List and Study Notes share one style: the icon and an italic serif title on the light-coral brushstroke (`assets/img/home/accent-brushstroke.png`, placed by `.wash` in `css/styles.css` so every heading gets the same scale and opacity). The brushstroke is tinted near `#F6C4B5` and ends just past each heading; a separate hairline rule carries across the section. The newspaper's own masthead inside The Daily Edit stays on plain paper.
+**Section headings** (Layer 4). Calendar, Puzzle Shortcuts, The Daily Edit, To-do List and Study Notes share one style: a 22px icon, an 8px gap and the title in the dark italic serif (`--serif-display`, `--charcoal`), on a pale blush swash. The swash reaches just past the icon and the text, at half strength; the rule under each heading is the header's own border, separate from it. Icons are `komorebi-layer-04-icon-calendar.png`, `-puzzle.png`, `-newspaper.png` (The Daily Edit), `-checklist.png` (To-do List) and `-books.png` (Study Notes). Swashes are `komorebi-layer-04-swash-1.png` (Calendar, To-do List), `-swash-2.png` (The Daily Edit) and `-swash-3.png` (Puzzle Shortcuts, Study Notes), chosen with the `wash--1/2/3` class. The sidebar and its sub-rows stay on plain ivory, and the Home title has no swash.
 
 **Calendar.** The month grid sits beside the agenda for the selected day. The agenda's title is "Today", or the weekday when you pick another date, with the full date beneath. It lists that day's events (time and title; edit them on the Calendar page) and its tasks, which you can add, tick and remove here. These are the Calendar's dated tasks, shared with `calendar.html`. **Open Calendar →** carries the month and the day you picked. The agenda is a header, a task list that scrolls on its own, and the add-task form, so every task stays reachable and the form is never covered.
 
@@ -121,7 +121,7 @@ All artwork is decoration: it sits in layers that ignore the mouse (`pointer-eve
 
 ## After changing CSS or JS
 
-Every stylesheet and script link ends in a version, such as `css/styles.css?v=20261206r`. Browsers keep old copies of these files, so after you change one, update the version in `index.html`, `calendar.html`, `mystery.html`, `investment.html`, `sudoku.html`, `wordsearch.html`, `strands.html` and the three pages in `daily-edit/` (any new value works, such as today's date). Otherwise visitors may still see the old styling.
+Every stylesheet and script link ends in a version, such as `css/styles.css?v=20261206s`. Browsers keep old copies of these files, so after you change one, update the version in `index.html`, `calendar.html`, `mystery.html`, `investment.html`, `sudoku.html`, `wordsearch.html`, `strands.html` and the three pages in `daily-edit/` (any new value works, such as today's date). Otherwise visitors may still see the old styling.
 
 ## Fitting one screen on a laptop
 
@@ -474,7 +474,7 @@ The Home artwork is in `assets/img/home/`, cut from the supplied illustrations: 
 | File | Where it appears |
 |---|---|
 | `komorebi-layer-01-2-wisteria.png`, `-koi.png`, `-lanterns.png` | the cover (Layer 1-2), cut from one painting and keyed to transparency: the wisteria (825 × 338), the koi pair with their bubbles (329 × 308) and the four lanterns on their branch (559 × 327). `komorebi-layer-01-background.png` (Layer 1) and the older cover pieces `cover-wisteria.png`, `cover-wisteria-tail.png`, `koi-a.png`, `koi-b.png`, `chime-branch.png` and `chime-0.png` … `chime-3.png` are no longer placed but kept in the folder |
-| `accent-brushstroke.png` | behind each section heading |
+| `komorebi-layer-04-swash-1/2/3.png`, `komorebi-layer-04-icon-*.png` | the section headings (Layer 4): three swashes (480px wide) and five icons (96px on the long side), cut from `Layer 4.png` with 10px of padding so their feathered edges stay whole, checked on the ivory page. `accent-brushstroke.png` and the older `assets/img/icon-*.png` heading icons are no longer placed |
 | `snoopy-blossoms.png` | the watercolour Snoopy peeking out of the petals, between the To-do List and Study Notes |
 | `book-stack-shell.png` | lower right of Study Notes (its leafy sprig moved from the upper left to the upper right, so it stays clear of the folder names) |
 | `accent-sprig.png` | the olive sprig at the foot of the left column |
@@ -482,7 +482,7 @@ The Home artwork is in `assets/img/home/`, cut from the supplied illustrations: 
 | `komorebi-layer-02-footer.png` | Layer 2, the bottom row's artwork, trimmed to the motifs (2172 × 162). Not placed itself: it is the source for the eight pieces below |
 | `komorebi-layer-02-koi.png`, `-bubbles-1/2/3.png`, `-flecks-1/2.png`, `-starfish.png`, `-shell.png` | the bottom row, each motif cut from `komorebi-layer-02-footer.png` so it can be sized and placed on its own. A 60px row runs the whole window width under the dashboard's bottom rule. Each motif keeps its place in the strip (left as its share of the strip's width, top as its offset from the strip's centre line), scaled by `--fx` (.25, so the starfish and shell are about 26px). The koi has its own scale, `--fx-koi` (.35: 120 × 57px). On laptop windows 740px tall or less the row is 52px and the koi .31 (107 × 50px), so the Daily Edit photos keep their room. Phones (≤600px) show four, the koi, one cluster of bubbles, the starfish and the shell, in a 52px row at `--fx: .22` with the koi at .3 (103 × 49px). The older `footer-*.png` pieces are no longer placed but kept in the folder |
 
-From the earlier accent sheet, Home still uses the brushstroke, olive sprig and coral. Elsewhere on Home: `sprig-horizontal.png` above the clock and beside the newspaper masthead, `puzzle-sudoku.png` and `icon-search.png` on the puzzle tiles, and the section icons `icon-calendar.png`, `icon-puzzle.png`, `icon-news.png`, `icon-book.png` and `icon-folder.png`. The To-do List heading's ticked box is drawn in the page.
+From the earlier accent sheet, Home still uses the olive sprig and coral. Elsewhere on Home: `sprig-horizontal.png` above the clock and beside the newspaper masthead, `puzzle-sudoku.png` and `icon-search.png` on the puzzle tiles, and the section icons `icon-calendar.png`, `icon-puzzle.png`, `icon-news.png`, `icon-book.png` and `icon-folder.png`. The To-do List heading's ticked box is drawn in the page.
 
 Every decorative image has an empty `alt`, sits inside an `aria-hidden` layer or carries `aria-hidden`, and has `pointer-events: none`, so none of them can take focus or block a click.
 

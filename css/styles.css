@@ -208,25 +208,30 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85em;
 .home-main:focus { outline: none; }
 .home-right { position: relative; align-self: stretch; padding: 8px 2px 10px 16px; display: flex; flex-direction: column; }
 
-/* ---------- Section headings: icon and title on a light coral wash ---------- */
+/* ---------- Section headings: icon and title on a pale blush swash (Layer 4) ----------
+   The swash sits behind the icon and the title and reaches just past the text; the rule
+   under the heading is the header's own border, separate from the swash. Swashes are
+   assets/img/home/komorebi-layer-04-swash-1..3.png, icons komorebi-layer-04-icon-*.png. */
 .sec { position: relative; min-width: 0; }
 .sec__head {
   display: flex; align-items: center; justify-content: space-between; gap: .6rem;
   padding: 1px 0 3px; margin-bottom: 6px; border-bottom: 1px solid var(--rule-mid);
 }
-.wash { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 9px; padding: 3px 14px 3px 8px; min-width: 0; min-height: 30px; }
-.wash::before {               /* one shared brushstroke, tinted near #F6C4B5: same scale and opacity everywhere */
-  content: ""; position: absolute; z-index: -1; inset: 0 0 -1px -4px;
-  background: url("../assets/img/home/accent-brushstroke.png") left center / 100% 100% no-repeat;
-  opacity: .8;
+.wash { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 8px; padding: 3px 10px 3px 6px; min-width: 0; min-height: 30px; }
+.wash::before {
+  content: ""; position: absolute; z-index: -1; inset: -3px -8px -3px -6px; pointer-events: none;
+  background: var(--swash) center / 100% 100% no-repeat;
+  opacity: .5;   /* pale blush: the painted swash at half strength */
 }
+.wash--1 { --swash: url("../assets/img/home/komorebi-layer-04-swash-1.png"); }
+.wash--2 { --swash: url("../assets/img/home/komorebi-layer-04-swash-2.png"); }
+.wash--3 { --swash: url("../assets/img/home/komorebi-layer-04-swash-3.png"); }
 .wash h2 {
   font-family: var(--serif-display); font-style: italic; font-weight: 600;
   font-size: 1.42rem; line-height: 1.12; letter-spacing: .005em; color: var(--charcoal);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.sec__icon { width: 24px; height: 22px; }
-.sec__check { width: 20px; height: 20px; flex: none; fill: #fdf3ef; stroke: #b9746d; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.sec__icon { width: 22px; height: 22px; }   /* object-fit: contain (.pic) keeps each icon's shape */
 .sec__link { font-size: .84rem; font-style: italic; white-space: nowrap; text-decoration: none; padding: .1rem .35rem; border-radius: 4px; color: var(--ink); }
 .sec__link:hover { text-decoration: underline; text-underline-offset: 3px; }
 
