@@ -14,6 +14,7 @@ Double-click `index.html`. It opens in any modern browser (Chrome, Safari, Firef
 
 ```
 index.html               the dashboard
+calendar.html            the full Calendar page (see below)
 mystery.html             Komorebi Daily Case, the logic mystery (see below)
 sudoku.html              Komorebi Sudoku, a new puzzle every day (see below)
 wordsearch.html          Komorebi Wordsearch, Under the Sea (see below)
@@ -24,6 +25,9 @@ css/mystery.css          styling for the Daily Case page
 css/sudoku.css           styling for the Sudoku page
 css/wordsearch.css       styling for the Wordsearch page
 css/strands.css          styling for the Strands page
+css/calendar.css         styling for the Calendar page
+js/calendar/store.js     calendar data shared by the dashboard and the Calendar page: tasks, events, monthly notes
+js/calendar/calendar.js  the Calendar page: month themes, grid, agenda, event form, notes card
 js/config.js             PUZZLE_DESTINATIONS: the four puzzle links
 daily-edit/              The Daily Edit: singapore.html, global.html, archive.html (see below)
 css/daily-edit.css       styling for The Daily Edit pages
@@ -52,12 +56,14 @@ tests/sudoku-tests.html  checks the Sudoku boards and edition dates
 tests/wordsearch-tests.html checks the Wordsearch themes and 500 new boards
 tests/strands-tests.html checks the Strands editions and the Singapore midnight
 tests/daily-edit-tests.html checks the Daily Edit editions, archive filters and dates
+tests/calendar-tests.html checks the calendar data: tasks, migration, events, notes and month grids
 assets/img/              watercolor illustrations, one PNG per piece of art
 assets/img/mystery/      the Daily Case artwork
 assets/img/sudoku/       the Sudoku page border artwork
 assets/img/wordsearch/   the Wordsearch page border artwork
 assets/img/strands/     the Strands page border artwork and the Hint lantern
 assets/img/daily-edit/   The Daily Edit decoration; photos/ holds the news photos
+assets/img/calendar/     the Calendar's twelve month watercolours and four notes cards
 ```
 
 ## Sidebar tabs
@@ -66,7 +72,7 @@ Five small tabs sit under the cat in the sidebar, inside `<nav aria-label="Secti
 
 | Tab | Goes to |
 |---|---|
-| Calendar | `#calendar` |
+| Calendar | `calendar.html`, the full Calendar page on this month with today selected |
 | Mini Games | `#puzzles` |
 | The Daily Edit | `#daily-edit` |
 | Study Notes | `#study-notes` |
@@ -78,7 +84,7 @@ To add or rename a tab, copy one `<li>` in that list. Each icon is a 64px image 
 
 ## After changing CSS or JS
 
-Every stylesheet and script link ends in a version, such as `css/styles.css?v=20261206e`. Browsers keep old copies of these files, so after you change one, update the version in `index.html`, `mystery.html`, `investment.html`, `sudoku.html`, `wordsearch.html`, `strands.html` and the three pages in `daily-edit/` (any new value works, such as today's date). Otherwise visitors may still see the old styling.
+Every stylesheet and script link ends in a version, such as `css/styles.css?v=20261206f`. Browsers keep old copies of these files, so after you change one, update the version in `index.html`, `calendar.html`, `mystery.html`, `investment.html`, `sudoku.html`, `wordsearch.html`, `strands.html` and the three pages in `daily-edit/` (any new value works, such as today's date). Otherwise visitors may still see the old styling.
 
 ## Fitting one screen on a laptop
 
@@ -205,6 +211,54 @@ A path can't use a letter twice, and found letters can't be used again. The lett
 **Alternate routes.** A word with repeated letters can sometimes be traced over its own squares in a different order. Those orders are listed in the path's `alt` and accepted. The checker also searches each grid for every route that spells a word over any other squares, and fails if it finds one, so no word can be found in a way that would block another. Review any edition you hand-edit by running the checker.
 
 **Artwork.** The border is six transparent pieces in `assets/img/strands/`, cut from the Strands mockup: `top.png` (wisteria along the top), `left.png` (hanging wisteria), `blossom.png` (the branch at the upper right), `bridge.png` (the bridge and stone lantern), `pond.png` (the koi pond along the bottom) and `iris.png` (irises and reeds). `lantern.png` is the Hint button's lantern. The cat in the title bar reuses `assets/img/sudoku/cat-branch.png`. The pieces share one scale (`--u` in `css/strands.css`), sit behind the page with `pointer-events: none` and stay clear of the board and controls. The board is sized from the window. At 1366 × 768 and 1280 × 720 everything fits without scrolling. On phones, the clue moves above the board, the progress and Hint go below it, all six columns stay, and the page scrolls.
+
+## Komorebi Calendar
+
+`calendar.html` shows one illustrated month at a time: the month's watercolour, a serif title with Previous month, Today and Next month beside it, a Sunday-first grid built for the real month and year (four, five or six weeks, leap years included), and a torn-paper card for the month's notes.
+
+**Getting there.** The **Calendar** tab under the cat opens this month with today selected. In the dashboard's Calendar panel, **Open Calendar →** opens the month the panel is showing, with the day you picked there (`calendar.html?month=2026-12&date=2026-12-10`); if you haven't picked a day in that month, it passes only the month. The panel's arrows, dates and checklist work as before. **← Dashboard** goes back to the panel (`index.html#calendar`). The page keeps `?month=` and `&date=` in the address as you move around, so any day can be bookmarked or shared; a link with only `?month=` shows that month with nothing selected.
+
+**Days.** Today has a filled date; the selected day has a ring. A day shows its first events (all-day events as filled labels, then times) and "+N more" when they don't fit, plus a small ✓ count of its tasks (done/total). On phones each day shows a dot with the number of events and the task count instead. Choosing a day opens its agenda:
+
+- **Events**: add, edit and delete. A title and a date are required; then either **All day** or a start time, with an optional end time (after the start), location and details. They're listed all-day first, then by start time. Changing an event's date moves it to that day.
+- **Tasks**: add, tick and remove the day's tasks. These are the dashboard checklist's tasks: a task added or ticked here shows on the dashboard, and the other way round.
+
+**Monthly notes.** Write on the card. Each month keeps its own notes (December 2026 and December 2027 are separate) and they save as you type. The card has no visible label; screen readers announce it as, for example, "December 2026 monthly notes".
+
+### Where the data lives
+
+Everything is in this browser's `localStorage`, read and written by `js/calendar/store.js`, which the dashboard and the Calendar page both load:
+
+| Key | Holds |
+|---|---|
+| `komorebi.tasks.v1` | the daily tasks, the dashboard checklist's own key and format: `{ "YYYY-MM-DD": [{ "id", "text", "done" }] }` |
+| `komorebi.events.v1` | events by id: `{ "ev-…": { "id", "date", "title", "allDay", "start", "end", "location", "details", "created", "updated" } }`, times as `"HH:MM"` |
+| `komorebi.monthNotes.v1` | monthly notes: `{ "YYYY-MM": "text" }` |
+
+Dates are local days (`YYYY-MM-DD`) in the browser's own time zone; the site has no time-zone setting. On every load the store tidies the task list without losing anything: a task saved as plain text becomes an unticked task, a task without an id gets one, and every tick is kept. Days whose key isn't a date are left as they are, and running it again changes nothing. The first visit still adds the five example tasks for today, as the dashboard always did. Coming back to the dashboard (the Back button, switching tabs, or a change in another tab) redraws its calendar and checklist from storage.
+
+`tests/calendar-tests.html` checks the store in a browser: the task format, the migration, event rules and ordering, notes, leap years and four-to-six-week months. It puts your saved calendar back as it was when it finishes.
+
+### Month artwork
+
+The twelve watercolours and four cards were taken from the embedded images in `Komorebi_Calendar_Dec2026_Nov2027.pdf` and live in `assets/img/calendar/`: `jan.jpg` … `dec.jpg` (762 × 506) and `card-lily.png`, `card-pin.png`, `card-stars.png`, `card-frame.png` (560 px wide, transparent). Each calendar month keeps its design every year; `THEMES` at the top of `js/calendar/calendar.js` sets its palette, card and layout:
+
+| Month | Artwork | Card | Layout |
+|---|---|---|---|
+| January | slate-blue fish, plum blossom | blue paper, safety pin | grid right, card top left |
+| February | pink lilies | pink paper, lily, paperclip | grid left, card bottom right |
+| March | waterfall, sleeping white cat | gilt frame, butterfly, pin | grid right, card top left |
+| April | wisteria, wind chime, violets | blue paper, safety pin | grid left, card bottom right |
+| May | yellow tulips | kraft paper, stars, clip | grid right, card top left |
+| June | scallop shell, starfish | blue paper, safety pin | grid left, card bottom right |
+| July | koi, lotus | kraft paper, stars, clip | grid right, card top left |
+| August | morning glories | gilt frame, butterfly, pin | grid left, card bottom right |
+| September | fawn in a scarf, ginkgo | gilt frame, butterfly, pin | grid right, card top left |
+| October | puppy in a sweater, lantern | kraft paper, stars, clip | grid right, card top left |
+| November | teddy bear, winter berries | kraft paper, stars, clip | grid right, card top left |
+| December | sleeping puppy, rose ornaments | pink paper, lily, paperclip | grid right, card top left |
+
+The watercolour sits behind the page with `pointer-events: none`; the dates, notes and controls are live HTML on top. On desktop everything is placed in mockup units (`--u`, one pixel of the 1536 × 1024 mockup), so the whole month, card and frame fit the window, and a short window scrolls rather than shrinking the dates. The card's paper edge overlaps the grid's border by a few pixels, never a date. The grid always starts right of the animals in the lower left, and in December it stops above the sleeping puppy (`maxBottom`), so the faces of the fawn, the puppy in a sweater, the teddy bear and the December puppy keep open space around them even in six-week months. `CARDS` sets each card's writing area, clear of its flowers, stars, clips and pins. On phones the page becomes one column (title, all seven days, then the card), with the watercolour's upper-right corner behind the title and its animal below the card.
 
 ## Komorebi Daily Case
 
@@ -458,5 +512,5 @@ When an image file is missing, the page shows a dashed box with the path it expe
 ## Keyboard
 
 - Press **Tab** to move through the controls. Focus is always outlined.
-- In the calendar, the **arrow keys** move between days, **Page Up** and **Page Down** change the month, and **Home** and **End** jump to the start or end of the week.
+- In the calendar (the dashboard's and the Calendar page's), the **arrow keys** move between days, **Page Up** and **Page Down** change the month, and **Home** and **End** jump to the start or end of the week. On the Calendar page, **Shift + Page Up/Down** changes the year, **Enter** or **Space** opens the day's agenda and **Esc** closes it (or leaves the event form first).
 - In the note editor, **Esc** cancels.

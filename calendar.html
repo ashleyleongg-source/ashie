@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calendar · Komorebi</title>
+  <meta name="description" content="Komorebi Calendar: an illustrated month with events, daily tasks and monthly notes.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=20261206f">
+  <link rel="stylesheet" href="css/calendar.css?v=20261206f">
+</head>
+<body class="cal-page">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  </svg>
+  <a class="skip-link" href="#cal-days">Skip to the calendar</a>
+
+  <div class="cal-window">
+    <header class="cal-titlebar">
+      <span class="cal-titlebar__name">Komorebi</span>
+      <a class="cal-back" href="index.html#calendar">← Dashboard</a>
+    </header>
+
+    <main class="cal-body" id="cal-body">
+      <!-- The month's watercolour (assets/img/calendar/<month>.jpg) is this
+           element's background: decoration only, behind everything. -->
+      <div class="cal-art" aria-hidden="true"></div>
+
+      <p class="cal-brand" aria-hidden="true">Komorebi</p>
+      <div class="cal-head">
+        <button type="button" class="cal-arrow" id="cal-prev" aria-label="Previous month"><svg class="icon" aria-hidden="true"><use href="#i-chev-left"/></svg></button>
+        <h1 class="cal-title" id="cal-title" aria-live="polite">Calendar</h1>
+        <button type="button" class="cal-arrow" id="cal-next" aria-label="Next month"><svg class="icon" aria-hidden="true"><use href="#i-chev-right"/></svg></button>
+      </div>
+      <div class="cal-subhead">
+        <span class="cal-rule" aria-hidden="true"></span>
+        <button type="button" class="cal-today" id="cal-today">Today</button>
+      </div>
+
+      <div class="cal-grid" role="group" aria-labelledby="cal-title" aria-describedby="cal-help">
+        <div class="cal-weekdays" aria-hidden="true">
+          <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+        </div>
+        <div class="cal-days" id="cal-days" tabindex="-1"></div>
+      </div>
+      <p id="cal-help" class="visually-hidden">Choose a date to open its agenda. Arrow keys move between dates, Page Up and Page Down change month, Enter or Space opens the agenda.</p>
+
+      <!-- Monthly notes, written on the month's torn-paper card -->
+      <div class="cal-card" id="cal-card">
+        <img class="cal-card__art" id="cal-card-art" alt="" width="560" height="409"><!-- src set per month by calendar.js -->
+        <textarea class="cal-card__notes" id="cal-notes" aria-label="Monthly notes" spellcheck="true"></textarea>
+      </div>
+    </main>
+  </div>
+
+  <!-- Agenda for the selected day, and the event form -->
+  <dialog class="cal-dialog" id="agenda" aria-labelledby="agenda-title">
+    <div class="cal-dialog__head">
+      <h2 class="cal-dialog__title" id="agenda-title">Agenda</h2>
+      <button type="button" class="cal-iconbtn" id="agenda-close" aria-label="Close the agenda"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+
+    <div class="cal-dialog__view" id="agenda-view">
+      <section class="cal-section" aria-labelledby="events-h">
+        <div class="cal-section__head">
+          <h3 id="events-h">Events</h3>
+          <button type="button" class="cal-btn cal-btn--soft" id="add-event"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> Add event</button>
+        </div>
+        <ul class="cal-events" id="event-list"></ul>
+      </section>
+
+      <section class="cal-section" aria-labelledby="tasks-h">
+        <div class="cal-section__head"><h3 id="tasks-h">Tasks</h3><span class="cal-section__note" id="tasks-count"></span></div>
+        <ul class="cal-tasks" id="task-list"></ul>
+        <form class="cal-addtask" id="task-form" autocomplete="off">
+          <input id="task-input" type="text" placeholder="add a task…" maxlength="80" aria-label="New task">
+          <button type="submit" class="cal-btn cal-btn--soft">Add</button>
+        </form>
+      </section>
+    </div>
+
+    <form class="cal-dialog__view cal-form" id="event-form" hidden novalidate>
+      <h3 class="cal-form__title" id="form-title">New event</h3>
+      <p class="cal-form__error" id="form-error" role="alert" hidden></p>
+      <div class="cal-field">
+        <label for="ev-title">Title <span class="cal-req">(required)</span></label>
+        <input id="ev-title" name="title" type="text" maxlength="120" required aria-describedby="ev-title-err">
+        <p class="cal-field__err" id="ev-title-err"></p>
+      </div>
+      <div class="cal-field">
+        <label for="ev-date">Date <span class="cal-req">(required)</span></label>
+        <input id="ev-date" name="date" type="date" required aria-describedby="ev-date-err">
+        <p class="cal-field__err" id="ev-date-err"></p>
+      </div>
+      <div class="cal-field cal-field--check">
+        <input id="ev-allday" name="allDay" type="checkbox">
+        <label for="ev-allday">All day</label>
+      </div>
+      <div class="cal-times" id="ev-times">
+        <div class="cal-field">
+          <label for="ev-start">Starts</label>
+          <input id="ev-start" name="start" type="time" aria-describedby="ev-start-err">
+          <p class="cal-field__err" id="ev-start-err"></p>
+        </div>
+        <div class="cal-field">
+          <label for="ev-end">Ends <span class="cal-req">(optional)</span></label>
+          <input id="ev-end" name="end" type="time" aria-describedby="ev-end-err">
+          <p class="cal-field__err" id="ev-end-err"></p>
+        </div>
+      </div>
+      <div class="cal-field">
+        <label for="ev-location">Location <span class="cal-req">(optional)</span></label>
+        <input id="ev-location" name="location" type="text" maxlength="120">
+      </div>
+      <div class="cal-field">
+        <label for="ev-details">Details <span class="cal-req">(optional)</span></label>
+        <textarea id="ev-details" name="details" rows="3" maxlength="1000"></textarea>
+      </div>
+      <div class="cal-form__actions">
+        <button type="button" class="cal-btn cal-btn--danger" id="ev-delete" hidden>Delete</button>
+        <span class="cal-form__spacer"></span>
+        <button type="button" class="cal-btn" id="ev-cancel">Cancel</button>
+        <button type="submit" class="cal-btn cal-btn--primary" id="ev-save">Save event</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/calendar/store.js?v=20261206f"></script>
+  <script src="js/calendar/calendar.js?v=20261206f"></script>
+</body>
+</html>

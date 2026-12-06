@@ -5,7 +5,6 @@
 (function () {
   "use strict";
 
-  var TASKS_KEY = "komorebi.tasks.v1";   // { "YYYY-MM-DD": [{id, text, done}] }
   var NOTES_KEY = "komorebi.notes.v1";   // { folderId: [{id, title, body, updated}] }
 
   var FOLDERS = [
@@ -74,15 +73,14 @@
   var selected = new Date(today);
   var view = new Date(today.getFullYear(), today.getMonth(), 1);
 
-  var tasks = store.get(TASKS_KEY, null);
-  if (!tasks) {
-    tasks = {};
-    tasks[dateKey(today)] = ["study (2h)", "gym / walk", "update budget", "solve a puzzle", "read"]
-      .map(function (t) { return { id: uid(), text: t, done: false }; });
-    store.set(TASKS_KEY, tasks);
-  }
-  function saveTasks() { store.set(TASKS_KEY, tasks); }
-  function tasksFor(d) { return tasks[dateKey(d)] || []; }
+  // Tasks, events and monthly notes live in js/calendar/store.js, shared
+  // with the full Calendar page (calendar.html).
+  var CS = window.KomorebiCalendarStore;
+  CS.seedIfEmpty();
+  function tasksFor(d) { return CS.tasksFor(dateKey(d)); }
+  // the day the person picked; until then, the widget shows today without
+  // passing a date to the full page
+  var picked = false;
 
   var monthFmt = new Intl.DateTimeFormat(undefined, { month: "short", year: "numeric" });
   var longFmt = new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -91,8 +89,17 @@
   var daysEl = $("#cal-days");
   var monthEl = $("#cal-month");
 
+  var openLink = $("#cal-open");
+  function updateOpenLink() {
+    var y = view.getFullYear(), m = view.getMonth();
+    var q = "?month=" + CS.monthKey(y, m);
+    if (picked && selected.getFullYear() === y && selected.getMonth() === m) q += "&date=" + dateKey(selected);
+    openLink.setAttribute("href", "calendar.html" + q);
+  }
+
   function renderCalendar(focusSelected) {
     monthEl.textContent = monthFmt.format(view);
+    updateOpenLink();
     daysEl.textContent = "";
     var y = view.getFullYear(), m = view.getMonth();
     var offset = new Date(y, m, 1).getDay();
@@ -103,16 +110,19 @@
     var todayInView = today.getFullYear() === y && today.getMonth() === m;
     var tabDay = selInView ? selected.getDate() : todayInView ? today.getDate() : 1;
 
+    var evs = CS.eventsByDay(y, m);
     for (var i = 0; i < total; i++) {
       var dayNum = i - offset + 1;
       if (dayNum < 1 || dayNum > count) { daysEl.appendChild(el("span", { class: "day day--blank", "aria-hidden": "true" })); continue; }
       var d = new Date(y, m, dayNum);
-      var n = tasksFor(d).length;
+      var n = tasksFor(d).length, ne = (evs[dateKey(d)] || []).length;
       var isToday = sameDay(d, today), isSel = sameDay(d, selected);
-      var label = longFmt.format(d) + (isToday ? ", today" : "") + (n ? ", " + n + (n === 1 ? " task" : " tasks") : "");
+      var label = longFmt.format(d) + (isToday ? ", today" : "") +
+        (ne ? ", " + ne + (ne === 1 ? " event" : " events") : "") +
+        (n ? ", " + n + (n === 1 ? " task" : " tasks") : "");
       var btn = el("button", {
         type: "button",
-        class: "day" + (isToday ? " is-today" : "") + (isSel ? " is-selected" : "") + (n ? " has-tasks" : ""),
+        class: "day" + (isToday ? " is-today" : "") + (isSel ? " is-selected" : "") + (n || ne ? " has-tasks" : ""),
         "data-date": dateKey(d),
         "aria-label": label,
         "aria-pressed": isSel ? "true" : "false",
@@ -129,6 +139,7 @@
 
   function selectDate(d, focus) {
     selected = startOfDay(d);
+    picked = true;
     if (selected.getMonth() !== view.getMonth() || selected.getFullYear() !== view.getFullYear()) {
       view = new Date(selected.getFullYear(), selected.getMonth(), 1);
     }
@@ -199,24 +210,17 @@
 
   listEl.addEventListener("change", function (e) {
     if (!e.target.matches('input[type="checkbox"]')) return;
-    var k = dateKey(selected);
-    var t = (tasks[k] || []).find(function (x) { return x.id === e.target.dataset.id; });
-    if (!t) return;
-    t.done = e.target.checked;
-    saveTasks();
-    e.target.closest(".task").classList.toggle("is-done", t.done);
+    if (!CS.setTaskDone(dateKey(selected), e.target.dataset.id, e.target.checked)) { renderTasks(); return; }
+    e.target.closest(".task").classList.toggle("is-done", e.target.checked);
   });
 
   listEl.addEventListener("click", function (e) {
     var btn = e.target.closest("[data-remove]");
     if (!btn) return;
     var k = dateKey(selected);
-    var arr = tasks[k] || [];
-    var idx = arr.findIndex(function (x) { return x.id === btn.dataset.remove; });
-    if (idx < 0) return;
-    arr.splice(idx, 1);
-    if (!arr.length) delete tasks[k];
-    saveTasks();
+    var idx = CS.tasksFor(k).findIndex(function (x) { return x.id === btn.dataset.remove; });
+    if (idx < 0 || !CS.removeTask(k, btn.dataset.remove)) return;
+    var arr = CS.tasksFor(k);
     // keep keyboard focus in a sensible place
     var next = arr[idx] || arr[idx - 1];
     renderTasks(next ? '[data-remove="' + next.id + '"]' : null);
@@ -228,9 +232,7 @@
     e.preventDefault();
     var text = input.value.trim();
     if (!text) { input.focus(); return; }
-    var k = dateKey(selected);
-    (tasks[k] = tasks[k] || []).push({ id: uid(), text: text, done: false });
-    saveTasks();
+    CS.addTask(dateKey(selected), text);
     input.value = "";
     renderTasks();
     renderCalendar(false);
@@ -239,6 +241,17 @@
 
   renderCalendar(false);
   renderTasks();
+
+  // Coming back from the Calendar page (or another tab): show what changed.
+  function refreshCalendar() {
+    var now = startOfDay(new Date());
+    if (!sameDay(now, today)) { if (!picked) { selected = new Date(now); } today = now; }
+    renderCalendar(false);
+    renderTasks();
+  }
+  window.addEventListener("pageshow", function (e) { if (e.persisted) refreshCalendar(); });
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") refreshCalendar(); });
+  window.addEventListener("storage", function (e) { if (!e.key || e.key === CS.KEYS.tasks || e.key === CS.KEYS.events) refreshCalendar(); });
 
   /* =====================================================================
      2. Puzzle Shortcuts

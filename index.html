@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261206e">
+  <link rel="stylesheet" href="css/styles.css?v=20261206f">
 </head>
 <body>
   <!-- Icon sprite (decorative line icons) -->
@@ -76,7 +76,7 @@
           <!-- Compact section tabs beneath the cat -->
           <nav class="side-tabs" aria-label="Sections">
             <ul>
-              <li><a class="side-tab" href="#calendar"><img src="assets/img/nav-calendar.png" alt=""><span>Calendar</span></a></li>
+              <li><a class="side-tab" href="calendar.html"><img src="assets/img/nav-calendar.png" alt=""><span>Calendar</span></a></li>
               <li><a class="side-tab" href="#puzzles"><img src="assets/img/nav-games.png" alt=""><span>Mini Games</span></a></li>
               <li><a class="side-tab" href="#daily-edit"><img src="assets/img/nav-daily.png" alt=""><span>The Daily Edit</span></a></li>
               <li><a class="side-tab" href="#study-notes"><img src="assets/img/nav-notes.png" alt=""><span>Study Notes</span></a></li>
@@ -103,6 +103,7 @@
               <header class="panel__head">
                 <img class="pic panel__icon" src="assets/img/icon-calendar.png" alt="" aria-hidden="true">
                 <h2 id="calendar-title">Calendar</h2>
+                <a class="panel__link" id="cal-open" href="calendar.html">Open Calendar <span aria-hidden="true">→</span></a>
                 <span class="panel__controls" aria-hidden="true"><span class="wc"><svg class="icon"><use href="#i-min"/></svg></span><span class="wc"><svg class="icon"><use href="#i-x"/></svg></span></span>
               </header>
               <div class="panel__body calendar">
@@ -259,9 +260,10 @@
     </form>
   </dialog>
 
-  <script src="js/config.js?v=20261206e"></script>
-  <script src="js/daily-edit/model.js?v=20261206e"></script>
-  <script src="js/daily-edit/editions.js?v=20261206e"></script>
-  <script src="js/app.js?v=20261206e"></script>
+  <script src="js/config.js?v=20261206f"></script>
+  <script src="js/daily-edit/model.js?v=20261206f"></script>
+  <script src="js/daily-edit/editions.js?v=20261206f"></script>
+  <script src="js/calendar/store.js?v=20261206f"></script>
+  <script src="js/app.js?v=20261206f"></script>
 </body>
 </html>

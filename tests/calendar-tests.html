@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calendar · checks</title>
+  <style>
+    body { font: 15px/1.5 Georgia, serif; color: #4a3a2f; background: #fcf7ef; margin: 2rem auto; max-width: 900px; padding: 0 1rem; }
+    h1 { font-weight: 500; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { text-align: left; border-bottom: 1px solid #ddd0c2; padding: .4rem .5rem; vertical-align: top; }
+    .pass { color: #4f7a45; font-weight: 600; }
+    .fail { color: #9b4a44; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>Calendar · checks</h1>
+  <p>The shared calendar data in <code>js/calendar/store.js</code>: tasks (the dashboard checklist's own key), events and monthly notes, and the month grid's arithmetic. The checks put your saved calendar back exactly as it was when they finish.</p>
+  <p id="summary" role="status">Running…</p>
+  <table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table>
+
+  <script src="../js/calendar/store.js"></script>
+  <script>
+    (function () {
+      var S = KomorebiCalendarStore, fails = 0, tbody = document.getElementById("rows");
+      function row(name, ok, detail) {
+        if (!ok) fails++;
+        var tr = document.createElement("tr");
+        tr.innerHTML = "<td></td><td></td>";
+        tr.children[0].textContent = name;
+        tr.children[1].textContent = (ok ? "OK" : "FAIL") + (detail ? " · " + detail : "");
+        tr.children[1].className = ok ? "pass" : "fail";
+        tbody.appendChild(tr);
+      }
+      // keep the person's data aside while the checks run
+      var keys = [S.KEYS.tasks, S.KEYS.events, S.KEYS.notes], saved = keys.map(function (k) { return localStorage.getItem(k); });
+      function restore() { keys.forEach(function (k, i) { if (saved[i] === null) localStorage.removeItem(k); else localStorage.setItem(k, saved[i]); }); }
+      try {
+        keys.forEach(function (k) { localStorage.removeItem(k); });
+
+        // keys
+        row("Tasks use the dashboard's key", S.KEYS.tasks === "komorebi.tasks.v1");
+        row("Events and notes have keys of their own", S.KEYS.events !== S.KEYS.tasks && S.KEYS.notes !== S.KEYS.tasks && S.KEYS.events !== S.KEYS.notes && S.KEYS.notes !== "komorebi.notes.v1");
+
+        // dates
+        row("Date keys are local YYYY-MM-DD", S.dateKey(new Date(2027, 0, 5, 23, 59)) === "2027-01-05" && S.dateKey(new Date(2027, 0, 6, 0, 0)) === "2027-01-06");
+        row("29 February only in leap years", S.isDateKey("2028-02-29") && !S.isDateKey("2027-02-29") && !S.isDateKey("2026-13-01"));
+        function rows(y, m) { return Math.ceil((new Date(y, m, 1).getDay() + new Date(y, m + 1, 0).getDate()) / 7); }
+        row("February 2026 fills four weeks, January 2027 six", rows(2026, 1) === 4 && rows(2027, 0) === 6 && rows(2026, 11) === 5);
+        row("December 2026 starts on a Tuesday, January 2027 on a Friday", new Date(2026, 11, 1).getDay() === 2 && new Date(2027, 0, 1).getDay() === 5);
+
+        // tasks
+        var t = S.addTask("2026-12-10", "  Buy wrapping paper  ");
+        row("A task is added for its day, trimmed", t && S.tasksFor("2026-12-10")[0].text === "Buy wrapping paper" && t.done === false);
+        S.setTaskDone("2026-12-10", t.id, true);
+        var stored = JSON.parse(localStorage.getItem(S.KEYS.tasks));
+        row("Ticking a task saves it in the dashboard's format", stored["2026-12-10"][0].done === true && Object.keys(stored["2026-12-10"][0]).sort().join() === "done,id,text");
+        S.removeTask("2026-12-10", t.id);
+        row("Removing the last task removes the day", !("2026-12-10" in JSON.parse(localStorage.getItem(S.KEYS.tasks))));
+        row("An empty task isn't added", S.addTask("2026-12-10", "   ") === null);
+
+        // migration
+        var legacy = { "2026-12-01": ["water plants", { text: "call bank", done: 1 }, { id: "a1", text: "gym", done: true }], "someday": ["keep me"], "2026-12-02": [{ id: "b2", text: "read", done: false }] };
+        localStorage.setItem(S.KEYS.tasks, JSON.stringify(legacy));
+        var c1 = S.migrate(), once = localStorage.getItem(S.KEYS.tasks), c2 = S.migrate(), twice = localStorage.getItem(S.KEYS.tasks);
+        var m = JSON.parse(once);
+        row("Migration keeps every task and its tick", m["2026-12-01"].length === 3 && m["2026-12-01"].map(function (x) { return x.text + ":" + x.done; }).join() === "water plants:false,call bank:true,gym:true" && m["2026-12-01"][2].id === "a1");
+        row("Migration leaves well-formed days and unknown keys alone", JSON.stringify(m["2026-12-02"]) === JSON.stringify(legacy["2026-12-02"]) && JSON.stringify(m.someday) === '["keep me"]');
+        row("Running the migration again changes nothing", c1 === true && c2 === false && once === twice);
+        localStorage.removeItem(S.KEYS.tasks);
+        S.seedIfEmpty(); var seeded = localStorage.getItem(S.KEYS.tasks); S.seedIfEmpty();
+        row("Example tasks are added only once, on a first visit", seeded && localStorage.getItem(S.KEYS.tasks) === seeded && S.tasksFor(S.todayKey()).length === 5);
+
+        // events
+        var v = S.validateEvent({ title: " ", date: "", allDay: false, start: "" });
+        row("An event needs a title, a date and a start time (or All day)", !v.ok && v.errors.title && v.errors.date && v.errors.start);
+        row("The end must come after the start", !S.validateEvent({ title: "x", date: "2026-12-10", start: "10:30", end: "09:45" }).ok);
+        row("All day needs no times", S.validateEvent({ title: "x", date: "2026-12-10", allDay: true }).ok);
+        var a = S.saveEvent({ title: "Dentist", date: "2026-12-10", start: "10:30", end: "11:15", location: "Orchard Clinic" });
+        S.saveEvent({ title: "Yoga", date: "2026-12-10", start: "08:00" });
+        S.saveEvent({ title: "Mum's birthday", date: "2026-12-10", allDay: true });
+        var day = S.eventsFor("2026-12-10").map(function (e) { return e.title; }).join(" | ");
+        row("Events sort all-day first, then by start time", day === "Mum's birthday | Yoga | Dentist", day);
+        var ed = S.saveEvent({ title: "Dentist check-up", date: "2026-12-11", start: "10:30", end: "11:15", location: "Orchard Clinic, level 3" }, a.event.id);
+        var got = S.getEvent(a.event.id);
+        row("Editing keeps the id and moves the event to its new day", ed.ok && got.title === "Dentist check-up" && got.date === "2026-12-11" && got.created === a.event.created && S.eventsFor("2026-12-10").length === 2);
+        row("A month's events are grouped by day", Object.keys(S.eventsByDay(2026, 11)).sort().join() === "2026-12-10,2026-12-11" && !Object.keys(S.eventsByDay(2027, 0)).length);
+        S.removeEvent(a.event.id);
+        row("Deleting removes only that event", !S.getEvent(a.event.id) && S.eventsFor("2026-12-10").length === 2);
+        row("Events never touch the tasks key", !(JSON.parse(localStorage.getItem(S.KEYS.tasks)) || {})["2026-12-10"]);
+
+        // notes
+        S.setNote("2026-12", "Wrap gifts"); S.setNote("2027-01", "Renew passport");
+        row("Notes are kept per year and month", S.getNote("2026-12") === "Wrap gifts" && S.getNote("2027-01") === "Renew passport" && S.getNote("2027-12") === "");
+        S.setNote("2026-12", "  ");
+        row("Clearing a note removes it", !("2026-12" in JSON.parse(localStorage.getItem(S.KEYS.notes))));
+        row("This browser's time zone", true, Intl.DateTimeFormat().resolvedOptions().timeZone);
+      } catch (e) {
+        row("The checks ran to the end", false, String(e));
+      } finally {
+        restore();
+      }
+      document.getElementById("summary").textContent = fails ? fails + " check(s) failed." : "All checks passed.";
+      document.getElementById("summary").className = fails ? "fail" : "pass";
+    })();
+  </script>
+</body>
+</html>
