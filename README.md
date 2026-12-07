@@ -29,10 +29,12 @@ css/strands.css          styling for the Strands page
 css/calendar.css         styling for the Calendar page
 css/notes.css            styling for the Study Notes page
 css/notes-tools.css      the Study Notes ribbon, its menus and side panel, and what its tools put in a note
+css/fuse-button.css      the fuse button (Delete, then Undo while a fuse burns) used in the ⋯ menus
 js/calendar/store.js     calendar data shared by the dashboard and the Calendar page: tasks, events, monthly notes
 js/calendar/calendar.js  the Calendar page: month themes, grid, agenda, event form, notes card
 js/config.js             PUZZLE_DESTINATIONS: the four puzzle links
 js/notes/units.js        the list of Study Notes units, shared by Home and the Study Notes page
+js/notes/fuse.js         the fuse button: a plain-JS port of React Bits' FuseButton
 js/notes/notes.js        the Study Notes page: sections, pages, the editor core (undo, saving, versions), search
 js/notes/ribbon.js       the editor's ribbon: tabs, tools, tooltips, menus, shortcuts, the side panel
 js/notes/home.js         the ribbon's Home tab (formatting, lists, tags, format painter)
@@ -136,7 +138,7 @@ All artwork is decoration: it sits in layers that ignore the mouse (`pointer-eve
 
 ## After changing CSS or JS
 
-Every stylesheet and script link ends in a version, such as `css/styles.css?v=20261207e`. Browsers keep old copies of these files, so after you change one, update the version in `index.html`, `calendar.html`, `notes.html`, `mystery.html`, `investment.html`, `sudoku.html`, `wordsearch.html`, `strands.html` and the three pages in `daily-edit/` (any new value works, such as today's date). Otherwise visitors may still see the old styling.
+Every stylesheet and script link ends in a version, such as `css/styles.css?v=20261207f`. Browsers keep old copies of these files, so after you change one, update the version in `index.html`, `calendar.html`, `notes.html`, `mystery.html`, `investment.html`, `sudoku.html`, `wordsearch.html`, `strands.html` and the three pages in `daily-edit/` (any new value works, such as today's date). Otherwise visitors may still see the old styling.
 
 ## Fitting one screen on a laptop
 
@@ -268,7 +270,7 @@ A path can't use a letter twice, and found letters can't be used again. The lett
 
 `notes.html` is a notebook in three levels, laid out from the Study Notes mockup. **← Home** and the italic *Study Notes* title sit on the left of the header, **Search notes** on the right. Beneath them the editor's ribbon runs across the whole page, and under it one row lists the **Units** (Math, CS / Programming, Finance, 日本語, Reading Notes, Resources); the open unit is bold with a muted sage underline. Two narrow sidebars follow: **Sections** for the open unit (the open section on pale sage) and **Pages** for the open section (the open page on pale blush). The editor takes the rest of the width: the page title, then the note.
 
-**Getting around.** Choosing a unit opens the section and page you last had open there. **+** beside Sections or Pages adds one; the + in the Units row adds a unit. Each section and page has a **⋯** menu with Rename and Delete (both ask first); double-clicking a section renames it too, and a page is renamed through its title. The open unit has a **⋯** beside its name with the same Rename and Delete (double-clicking a unit renames it too). Deleting a unit works even when it has sections and pages: it asks first, naming how many sections and pages go with it, then deletes them along with their pictures, attachments, drawings and saved versions. The last remaining unit can't be deleted. An empty unit also shows **New section** and **Remove this unit**; an empty section shows **New page**. `notes.html?unit=cs` opens a unit directly (Home's folders use this).
+**Getting around.** Choosing a unit opens the section and page you last had open there. **+** beside Sections or Pages adds one; the + in the Units row adds a unit. Each section and page has a **⋯** menu with Rename and Delete; double-clicking a section renames it too, and a page is renamed through its title. The open unit has a **⋯** beside its name with the same Rename and Delete (double-clicking a unit renames it too). Delete is a fuse button (ported from React Bits' FuseButton): pressing it turns it into **Undo** while an amber fuse burns round the pill for 4 seconds, the row is struck through, and a line says what goes with it (for a unit, how many sections and pages). Undo or Esc keeps everything; when the fuse burns out it is deleted, with its pictures, attachments, drawings and saved versions. The menu stays open while the fuse burns, and leaving the button and resting the mouse back on it pauses the fuse. Deleting a unit works even when it has sections and pages. The last remaining unit can't be deleted. An empty unit also shows **New section** and **Remove this unit** (which opens the same menu); an empty section shows **New page**. `notes.html?unit=cs` opens a unit directly (Home's folders use this).
 
 **The ribbon.** A compact band across the top of the page, between the header and the Units row, in the style of OneNote: a row of tabs (about 30px) and a row of tools for the open tab (about 44px). Tools are small line icons; hover or focus one for its name and keyboard shortcut. Related tools are split by thin dividers, a ▾ beside a tool opens its choices, and when the editor is too narrow the least-used tools move into the **⋯** (More) menu at the end of the row. The ˄ at the right of the tab row collapses the ribbon to its tabs (⌘/Ctrl + F1); clicking a tab opens it again. The autosave status (**Saving…**, **Saved**) sits beside it. The ribbon stays put while the note scrolls. Buttons reflect the text under the caret (bold lights up in bold text, the font menu shows its font), and choosing from a menu keeps the selection. Shortcuts use ⌘ on a Mac and Ctrl elsewhere; the open tab and the ribbon's state are remembered.
 

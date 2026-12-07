@@ -8,9 +8,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261207e">
-  <link rel="stylesheet" href="css/notes.css?v=20261207e">
-  <link rel="stylesheet" href="css/notes-tools.css?v=20261207e">
+  <link rel="stylesheet" href="css/styles.css?v=20261207f">
+  <link rel="stylesheet" href="css/notes.css?v=20261207f">
+  <link rel="stylesheet" href="css/notes-tools.css?v=20261207f">
+  <link rel="stylesheet" href="css/fuse-button.css?v=20261207f">
 </head>
 <body class="nb-app">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -161,17 +162,19 @@
 
   <ul class="nb-menu nb-menu--row" id="nb-row-menu" role="menu" aria-label="Options" hidden>
     <li role="none"><button type="button" role="menuitem" data-row-act="rename">Rename</button></li>
-    <li role="none"><button type="button" role="menuitem" data-row-act="delete">Delete</button></li>
+    <li role="none" class="nb-menu__fuse" id="nb-row-delete"></li>
+    <li role="none" class="nb-menu__note" id="nb-row-note" hidden></li>
   </ul>
 
-  <script src="js/notes/units.js?v=20261207e"></script>
-  <script src="js/notes/notes.js?v=20261207e"></script>
-  <script src="js/notes/ribbon.js?v=20261207e"></script>
-  <script src="js/notes/home.js?v=20261207e"></script>
-  <script src="js/notes/insert.js?v=20261207e"></script>
-  <script src="js/notes/ink.js?v=20261207e"></script>
-  <script src="js/notes/view.js?v=20261207e"></script>
-  <script src="js/notes/review.js?v=20261207e"></script>
-  <script src="js/notes/study.js?v=20261207e"></script>
+  <script src="js/notes/units.js?v=20261207f"></script>
+  <script src="js/notes/fuse.js?v=20261207f"></script>
+  <script src="js/notes/notes.js?v=20261207f"></script>
+  <script src="js/notes/ribbon.js?v=20261207f"></script>
+  <script src="js/notes/home.js?v=20261207f"></script>
+  <script src="js/notes/insert.js?v=20261207f"></script>
+  <script src="js/notes/ink.js?v=20261207f"></script>
+  <script src="js/notes/view.js?v=20261207f"></script>
+  <script src="js/notes/review.js?v=20261207f"></script>
+  <script src="js/notes/study.js?v=20261207f"></script>
 </body>
 </html>

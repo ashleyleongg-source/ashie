@@ -439,6 +439,7 @@
     renderSections();
     renderPages();
     renderFold();
+    if (deleting) markDeleting();
     // a name field that has just appeared takes the focus
     var field = document.querySelector(".nb-row-form input, .nb-unit-form input");
     if (field && document.activeElement !== field) { field.focus(); field.select(); }
@@ -595,7 +596,6 @@
   function removePage(id) {
     var hit = locate(id);
     if (!hit) return;
-    if (!window.confirm('Delete the page "' + (hit.page.title || "Untitled page") + '"? This cannot be undone.')) return;
     if (cur.page === id) { dirty = null; clearTimeout(saveTimer); loaded = null; }
     var i = hit.section.pages.indexOf(hit.page);
     hit.section.pages.splice(i, 1);
@@ -609,8 +609,6 @@
   function removeSection(id) {
     var secs = sectionsOf(cur.unit), sec = findSection(id, cur.unit);
     if (!sec) return;
-    var n = sec.pages.length;
-    if (!window.confirm('Delete the section "' + sec.name + '"' + (n ? " and its " + n + (n === 1 ? " page" : " pages") : "") + "? This cannot be undone.")) return;
     if (cur.section === id) { dirty = null; clearTimeout(saveTimer); loaded = null; }
     var i = secs.indexOf(sec);
     secs.splice(i, 1);
@@ -621,14 +619,28 @@
     } else render();
   }
 
+  function plural(n, one) { return n + " " + one + (n === 1 ? "" : "s"); }
+  // the line under the fuse button while it burns: what the delete takes with it
+  function deleteNote(kind, id) {
+    if (kind === "page") {
+      var hit = locate(id);
+      return hit ? 'Deleting "' + (hit.page.title || "Untitled page") + '"' : "";
+    }
+    if (kind === "section") {
+      var sec = findSection(id, cur.unit);
+      if (!sec) return "";
+      return 'Deleting "' + sec.name + '"' + (sec.pages.length ? " and " + plural(sec.pages.length, "page") : "");
+    }
+    var u = units.filter(function (x) { return x.id === id; })[0];
+    if (!u) return "";
+    var secs = sectionsOf(id), nPages = secs.reduce(function (n, s) { return n + s.pages.length; }, 0);
+    return 'Deleting "' + u.name + '"' + (secs.length ? " with " + plural(secs.length, "section") + (nPages ? " and " + plural(nPages, "page") : "") : "");
+  }
+
   function removeUnit(id) {
     var u = units.filter(function (x) { return x.id === id; })[0];
     if (!u) return;
     if (units.length < 2) { toast("This is the only unit. Add another unit before deleting this one."); return; }
-    var secs = sectionsOf(id), nPages = secs.reduce(function (n, s) { return n + s.pages.length; }, 0);
-    var what = !secs.length ? "" : " and everything in it: " + secs.length + (secs.length === 1 ? " section" : " sections") +
-      (nPages ? " and " + nPages + (nPages === 1 ? " page" : " pages") + ", with their pictures, attachments and drawings" : "");
-    if (!window.confirm('Delete the unit "' + u.name + '"' + what + "? This cannot be undone.")) return;
     if (cur.unit === id) { dirty = null; clearTimeout(saveTimer); loaded = null; }
     var i = units.indexOf(u);
     units.splice(i, 1);
@@ -659,7 +671,7 @@
       if (kind === "section") openFold("sections", true);
       render();
     } else if ((t = e.target.closest("[data-remove-unit]"))) {
-      removeUnit(t.dataset.removeUnit);
+      openRowMenu("unit", t.dataset.removeUnit, t);
     }
   });
   $("#nb-add-section").setAttribute("data-add", "section");
@@ -682,15 +694,58 @@
     closeFoldsOnPhone();
   });
 
-  /* ---------- a row's ⋯ menu: Rename, Delete ---------- */
-  var rowMenu = $("#nb-row-menu"), rowTarget = null;
-  document.addEventListener("click", function (e) {
-    var t = e.target.closest("[data-more]");
-    if (!t) return;
-    e.stopPropagation();
-    if (rowTarget && rowTarget.btn === t && !rowMenu.hidden) { closeMenus(); return; }
+  /* ---------- a row's ⋯ menu: Rename, and Delete as a fuse button ----------
+     Delete turns into Undo while a fuse burns round it; the unit, section or
+     page is deleted only once the fuse burns out. Undo or Escape keeps it. */
+  var rowMenu = $("#nb-row-menu"), rowTarget = null, rowNote = $("#nb-row-note"), deleting = null;
+  function markDeleting() {
+    $$(".is-deleting").forEach(function (li) { li.classList.toggle("is-deleting", false); });
+    if (!deleting) return;
+    var b = document.querySelector('[data-' + deleting.kind + '="' + deleting.id + '"]');
+    if (b && b.parentNode) b.parentNode.classList.add("is-deleting");
+  }
+  function stopDeleting() {
+    deleting = null;
+    rowNote.hidden = true;
+    rowNote.textContent = "";
+    markDeleting();
+  }
+  var rowFuse = window.FuseButton({
+    label: "Delete", undoLabel: "Undo", doneLabel: "Deleted", icon: "trash",
+    color: "#faf8f3", background: "#4a3a2f", fuseColor: "#f5a524",
+    size: "sm", radius: 18, undoWindow: 4000, fuse: "outline", fuseThickness: 1.5,
+    commitOn: "fuseEnd", pauseOnHover: true, settle: "reset", className: "nb-fuse",
+    beforeArm: function () {
+      if (!rowTarget) return false;
+      if (rowTarget.kind === "unit" && units.length < 2) {
+        toast("This is the only unit. Add another unit before deleting this one.");
+        return false;
+      }
+      deleting = { kind: rowTarget.kind, id: rowTarget.id };
+      rowNote.textContent = deleteNote(deleting.kind, deleting.id);
+      rowNote.hidden = !rowNote.textContent;
+      markDeleting();
+    },
+    onUndo: stopDeleting,
+    onCommit: function () {
+      var t = deleting;
+      stopDeleting();
+      closeMenus(false, true);
+      if (!t) return;
+      if (t.kind === "unit") removeUnit(t.id);
+      else if (t.kind === "section") removeSection(t.id);
+      else removePage(t.id);
+    }
+  });
+  rowFuse.idleButton.setAttribute("role", "menuitem");
+  $("#nb-row-delete").appendChild(rowFuse.el);
+
+  function openRowMenu(kind, id, t) {
     closeMenus();
-    rowTarget = { kind: t.dataset.more, id: t.dataset.id, btn: t };
+    if (openMenu) return;   // a delete is still burning
+    rowTarget = { kind: kind, id: id, btn: t };
+    rowFuse.reset();
+    rowNote.hidden = true;
     var r = t.getBoundingClientRect();
     rowMenu.hidden = false;
     rowMenu.style.left = Math.min(r.left, window.innerWidth - rowMenu.offsetWidth - 8) + "px";
@@ -698,23 +753,25 @@
     t.setAttribute("aria-expanded", "true");
     openMenu = { menu: rowMenu, btn: t };
     rowMenu.querySelector("button").focus();
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-more]");
+    if (!t) return;
+    e.stopPropagation();
+    if (rowTarget && rowTarget.btn === t && !rowMenu.hidden) { closeMenus(); return; }
+    openRowMenu(t.dataset.more, t.dataset.id, t);
   }, true);
   rowMenu.addEventListener("click", function (e) {
     var b = e.target.closest("[data-row-act]");
     if (!b || !rowTarget) return;
-    var act = b.dataset.rowAct, target = rowTarget;
+    var target = rowTarget;
     closeMenus(true);
-    if (target.kind === "unit") {
-      if (act === "rename") { adding = null; renaming = { kind: "unit", id: target.id }; render(); }
-      else removeUnit(target.id);
-    } else if (target.kind === "section") {
-      if (act === "rename") { renaming = { kind: "section", id: target.id }; render(); }
-      else removeSection(target.id);
-    } else {
-      if (act === "rename") {
-        var go = target.id === cur.page ? Promise.resolve() : openPage(target.id);
-        go.then(function () { titleEl.focus(); titleEl.select(); });
-      } else removePage(target.id);
+    if (openMenu) return;
+    if (target.kind === "unit") { adding = null; renaming = { kind: "unit", id: target.id }; render(); }
+    else if (target.kind === "section") { renaming = { kind: "section", id: target.id }; render(); }
+    else {
+      var go = target.id === cur.page ? Promise.resolve() : openPage(target.id);
+      go.then(function () { titleEl.focus(); titleEl.select(); });
     }
   });
 
@@ -1279,8 +1336,10 @@
 
   /* ---------- the row menu (Rename, Delete) ---------- */
   var openMenu = null;
-  function closeMenus(focusBack) {
+  function closeMenus(focusBack, force) {
     if (!openMenu) return;
+    // while a delete burns, the menu stays open with its Undo
+    if (!force && openMenu.menu === rowMenu && rowFuse.phase() === "armed") return;
     openMenu.menu.hidden = true;
     openMenu.btn.setAttribute("aria-expanded", "false");
     if (focusBack) openMenu.btn.focus();
@@ -1293,7 +1352,7 @@
   });
   document.addEventListener("keydown", function (e) {
     if (!openMenu) return;
-    var items = $$("button", openMenu.menu), i = items.indexOf(document.activeElement);
+    var items = $$("button", openMenu.menu).filter(function (b) { return !b.closest("[inert]"); }), i = items.indexOf(document.activeElement);
     if (e.key === "Escape") { e.preventDefault(); var wasRow = openMenu.menu === rowMenu; closeMenus(true); if (!wasRow) restore(); }
     else if (e.key === "ArrowDown") { e.preventDefault(); items[(i + 1) % items.length].focus(); }
     else if (e.key === "ArrowUp") { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }

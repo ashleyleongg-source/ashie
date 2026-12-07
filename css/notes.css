@@ -252,7 +252,17 @@
 .nb-menu button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 10px; font-size: 13.5px; text-align: left; white-space: nowrap; background: none; border: 0; border-radius: 6px; cursor: pointer; }
 .nb-menu button:hover, .nb-menu button:focus { background: var(--blush-soft); outline: none; }
 .nb-menu button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-.nb-menu [data-row-act="delete"] { color: var(--nb-err); }
+/* Delete in a row's ⋯ menu is a fuse button (css/fuse-button.css) */
+.nb-menu__fuse { padding: 4px 2px 2px; }
+.nb-menu .nb-fuse { display: grid; width: 100%; min-width: 132px; font-family: var(--serif); }
+.nb-menu .nb-fuse .fuse-button__face { width: 100%; padding: 0 var(--fb-px); font-size: var(--fb-fs); border-radius: 0; }
+.nb-menu .nb-fuse .fuse-button__face:focus { background: none; }
+@media (hover: hover) and (pointer: fine) {
+  .nb-menu .nb-fuse .fuse-button__idle:not(:disabled):hover,
+  .nb-menu .nb-fuse .fuse-button__undo:hover { background: color-mix(in srgb, var(--fb-ink) 9%, transparent); }
+}
+.nb-menu__note { max-width: 220px; padding: 6px 8px 3px; font-size: 12px; line-height: 1.35; color: var(--ink-soft); white-space: normal; }
+.is-deleting > .nb-row, .is-deleting > .nb-unit { opacity: .45; text-decoration: line-through; text-decoration-color: var(--nb-err); }
 
 /* the page: title, then the note */
 .nb-page { position: relative; max-width: 900px; padding: 16px 8px 0 2px; }
