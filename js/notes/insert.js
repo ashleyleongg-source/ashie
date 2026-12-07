@@ -180,7 +180,7 @@
   }, true);
 
   /* =====================================================================
-     Pictures: insert, size, align, wrap, resize by dragging
+     Pictures: insert, size, align, wrap, resize, move and crop by dragging
      ===================================================================== */
   function chooseImage() { NB.restore(); $("#nb-image-file").click(); }
   function imageFromClipboard() {
@@ -298,7 +298,7 @@
       hd.style.left = (c[1] === "w" ? left : left + w) - 6 + "px";
     });
   }
-  window.addEventListener("resize", function () { var f = figSelected(); if (f) fitHandles(f); });
+  window.addEventListener("resize", function () { var f = figSelected(); if (f) fitHandles(f); fitCrop(); });
   function widthPct(f) {
     var w = f.style.width;
     if (/%$/.test(w)) return Math.round(parseFloat(w));
@@ -365,9 +365,255 @@
   // Delete or Backspace removes the selected picture
   doc.addEventListener("keydown", function (e) {
     var f = figSelected();
-    if (!f || (e.key !== "Delete" && e.key !== "Backspace") || NB.closestIn(NB.selNode(), "figcaption")) return;
+    if (crop || !f || (e.key !== "Delete" && e.key !== "Backspace") || NB.closestIn(NB.selNode(), "figcaption")) return;
     if (window.getSelection().isCollapsed) { e.preventDefault(); removeFig(f); }
   });
+
+  /* ---------- moving a picture: drag it to another place in the note ----------
+     With a mouse, drag the picture itself; on a touch screen, tap it first and
+     then drag. A line shows where it will land: between the note's blocks. */
+  var dropLine = el("div", { class: "nb-drop-line", "aria-hidden": "true" });
+  function dropSpot(y, f) {
+    var blocks = Array.prototype.filter.call(doc.children, function (n) { return n !== f && !n.hasAttribute("data-live"); });
+    var spot = null;
+    for (var i = 0; i < blocks.length; i++) {
+      var r = blocks[i].getBoundingClientRect();
+      if (!r.height && !r.width) continue;
+      if (y < r.top + r.height / 2) return { ref: blocks[i], before: true, y: r.top };
+      spot = { ref: blocks[i], before: false, y: r.bottom };
+    }
+    return spot;
+  }
+  function unchanged(f, spot) {
+    if (f.parentNode !== doc) return false;
+    return spot.before ? spot.ref.previousElementSibling === f : spot.ref.nextElementSibling === f;
+  }
+  doc.addEventListener("pointerdown", function (e) {
+    if (e.button > 0 || crop || e.target.tagName !== "IMG") return;
+    var f = e.target.closest("figure.note-figure");
+    if (!f || !NB.inDoc(f) || f.closest(".note-drawing")) return;
+    if (e.pointerType !== "mouse" && !f.classList.contains("is-selected")) return;
+    e.preventDefault();   // no browser image drag, no text selection
+    var sx = e.clientX, sy = e.clientY, moving = false, spot = null, scroller = NB.scrollEl;
+    function move(ev) {
+      if (!moving) {
+        if (Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) < 6) return;
+        moving = true;
+        f.classList.add("is-moving");
+        document.body.classList.add("nb-moving-pic");
+        document.body.appendChild(dropLine);
+      }
+      // near the top or bottom edge, the note scrolls
+      var sr = scroller.getBoundingClientRect();
+      if (ev.clientY < sr.top + 40) scroller.scrollTop -= 14;
+      else if (ev.clientY > sr.bottom - 40) scroller.scrollTop += 14;
+      spot = dropSpot(ev.clientY, f);
+      dropLine.hidden = !spot || unchanged(f, spot);
+      if (spot) {
+        var dr = doc.getBoundingClientRect();
+        dropLine.style.top = Math.round(spot.y - 2) + "px";
+        dropLine.style.left = Math.round(dr.left) + "px";
+        dropLine.style.width = Math.round(dr.width) + "px";
+      }
+    }
+    function done(drop) {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", cancel);
+      dropLine.remove();
+      f.classList.remove("is-moving");
+      document.body.classList.remove("nb-moving-pic");
+      if (!drop || !moving || !spot || unchanged(f, spot)) return;
+      NB.checkpoint();
+      if (spot.before) doc.insertBefore(f, spot.ref); else spot.ref.after(f);
+      f.classList.add("is-selected");
+      NB.markDirty();
+      placeHandle();
+      ui.refresh();
+    }
+    function up() { done(true); }
+    function cancel() { done(false); }
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", cancel);
+  });
+  // the same, a block at a time, from the Picture tab
+  function nudgeFig(dir) {
+    figEdit(function (f) {
+      var top = f;
+      while (top.parentNode && top.parentNode !== doc) top = top.parentNode;
+      if (top !== f) { if (dir < 0) doc.insertBefore(f, top); else top.after(f); }
+      else {
+        var s = dir < 0 ? f.previousElementSibling : f.nextElementSibling;
+        if (!s) return;
+        if (dir < 0) s.before(f); else s.after(f);
+      }
+      f.scrollIntoView({ block: "nearest" });
+    });
+  }
+  ui.tool("picture", "arrange", { id: "picUp", label: "Move picture up", icon: "moveUp", prio: 2, hint: "Or drag the picture", run: function () { nudgeFig(-1); } });
+  ui.tool("picture", "arrange", { id: "picDown", label: "Move picture down", icon: "moveDown", prio: 2, hint: "Or drag the picture", run: function () { nudgeFig(1); } });
+
+  /* ---------- cropping ----------
+     Crop puts a frame on the picture: drag its edges and corners, or drag it
+     to move it. Crop (or Enter) keeps what is inside the frame as a new
+     picture; Cancel (or Esc) leaves it. Undo brings the whole picture back. */
+  var crop = null;
+  var CROP_HANDLES = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function fitCrop() {
+    if (!crop) return;
+    var img = crop.img;
+    crop.ui.style.top = img.offsetTop + "px";
+    crop.ui.style.left = img.offsetLeft + "px";
+    crop.ui.style.width = img.offsetWidth + "px";
+    crop.ui.style.height = img.offsetHeight + "px";
+    crop.bar.style.top = img.offsetTop + img.offsetHeight + 8 + "px";
+    crop.bar.style.left = img.offsetLeft + "px";
+    crop.bar.style.width = img.offsetWidth + "px";
+  }
+  function paintCrop() {
+    var r = crop.r, b = crop.box.style;
+    b.left = r.l * 100 + "%";
+    b.top = r.t * 100 + "%";
+    b.width = (r.r - r.l) * 100 + "%";
+    b.height = (r.b - r.t) * 100 + "%";
+    var img = crop.img;
+    crop.size.textContent = Math.round((r.r - r.l) * img.naturalWidth) + " × " + Math.round((r.b - r.t) * img.naturalHeight);
+  }
+  function startCrop() {
+    var f = figSelected(), img = f && f.querySelector("img");
+    if (!img || crop) return;
+    if (!img.naturalWidth || img.classList.contains("is-missing")) { NB.toast("This picture can't be cropped."); return; }
+    var box = el("div", { class: "note-crop__box" }, CROP_HANDLES.map(function (h) {
+      return el("span", { class: "note-crop__h note-crop__h--" + h, "data-h": h });
+    }));
+    var ui2 = el("div", { class: "note-crop", "data-live": "", contenteditable: "false" }, [box]);
+    var size = el("span", { class: "note-crop__size" });
+    var bar = el("div", { class: "note-crop__bar", "data-live": "", contenteditable: "false" }, [
+      size,
+      el("button", { type: "button", class: "note-crop__btn", "data-crop": "reset", text: "Reset" }),
+      el("button", { type: "button", class: "note-crop__btn", "data-crop": "cancel", text: "Cancel" }),
+      el("button", { type: "button", class: "note-crop__btn note-crop__btn--ok", "data-crop": "apply", text: "Crop" })
+    ]);
+    f.appendChild(ui2);
+    f.appendChild(bar);
+    f.classList.add("is-cropping");
+    crop = { f: f, img: img, ui: ui2, box: box, bar: bar, size: size, r: { l: 0, t: 0, r: 1, b: 1 } };
+    ui2.addEventListener("pointerdown", dragCrop);
+    bar.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+    bar.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-crop]");
+      if (!b) return;
+      e.stopPropagation();
+      var act = b.getAttribute("data-crop");
+      if (act === "apply") applyCrop();
+      else if (act === "cancel") endCrop();
+      else { crop.r = { l: 0, t: 0, r: 1, b: 1 }; paintCrop(); }
+    });
+    fitCrop();
+    paintCrop();
+    placeHandle();
+    ui.refresh();
+  }
+  function endCrop() {
+    if (!crop) return;
+    var c = crop;
+    crop = null;
+    c.ui.remove();
+    c.bar.remove();
+    c.f.classList.remove("is-cropping");
+    placeHandle();
+    ui.refresh();
+  }
+  function dragCrop(e) {
+    if (!crop || e.button > 0) return;
+    var h = e.target.getAttribute && e.target.getAttribute("data-h");
+    if (!h && e.target !== crop.box) return;
+    e.preventDefault();
+    e.stopPropagation();
+    try { e.target.setPointerCapture(e.pointerId); } catch (err) { /* a pointer the browser no longer tracks */ }
+    var rect = crop.img.getBoundingClientRect(), sx = e.clientX, sy = e.clientY, s = crop.r, MIN = 0.04;
+    var t = e.target;
+    function move(ev) {
+      var dx = (ev.clientX - sx) / rect.width, dy = (ev.clientY - sy) / rect.height;
+      var r = { l: s.l, t: s.t, r: s.r, b: s.b };
+      if (!h) {
+        var w = s.r - s.l, hh = s.b - s.t;
+        r.l = clamp(s.l + dx, 0, 1 - w); r.r = r.l + w;
+        r.t = clamp(s.t + dy, 0, 1 - hh); r.b = r.t + hh;
+      } else {
+        if (/w/.test(h)) r.l = clamp(s.l + dx, 0, s.r - MIN);
+        if (/e/.test(h)) r.r = clamp(s.r + dx, s.l + MIN, 1);
+        if (/n/.test(h)) r.t = clamp(s.t + dy, 0, s.b - MIN);
+        if (/s/.test(h)) r.b = clamp(s.b + dy, s.t + MIN, 1);
+      }
+      crop.r = r;
+      paintCrop();
+    }
+    function up() {
+      t.removeEventListener("pointermove", move);
+      t.removeEventListener("pointerup", up);
+      t.removeEventListener("pointercancel", up);
+    }
+    t.addEventListener("pointermove", move);
+    t.addEventListener("pointerup", up);
+    t.addEventListener("pointercancel", up);
+  }
+  function applyCrop() {
+    if (!crop) return;
+    var c = crop, r = c.r, img = c.img, f = c.f, page = NB.cur.page;
+    var fw = r.r - r.l, fh = r.b - r.t;
+    endCrop();
+    if (fw > 0.995 && fh > 0.995) return;   // nothing trimmed
+    var nw = img.naturalWidth, nh = img.naturalHeight;
+    var sw = Math.max(1, Math.round(fw * nw)), sh = Math.max(1, Math.round(fh * nh));
+    var cv = document.createElement("canvas");
+    cv.width = sw;
+    cv.height = sh;
+    cv.getContext("2d").drawImage(img, Math.round(r.l * nw), Math.round(r.t * nh), sw, sh, 0, 0, sw, sh);
+    fetch(img.currentSrc || img.src).then(function (res) { return res.blob(); }).catch(function () { return null; }).then(function (orig) {
+      var type = orig && /^image\/(jpeg|webp)$/.test(orig.type) ? orig.type : "image/png";
+      return new Promise(function (resolve, reject) {
+        cv.toBlob(function (b) { if (b) resolve(b); else reject(new Error("the picture couldn't be redrawn")); }, type, 0.92);
+      });
+    }).then(function (blob) {
+      var ext = blob.type === "image/jpeg" ? "jpg" : blob.type.split("/")[1];
+      return NB.storeFile(new File([blob], "Cropped picture." + ext, { type: blob.type }));
+    }).then(function (rec) {
+      if (NB.cur.page !== page || !NB.inDoc(f)) return;
+      NB.checkpoint();
+      return NB.fileURL(rec.id).then(function (url) {
+        var w = parseFloat(img.getAttribute("width")), h = parseFloat(img.getAttribute("height"));
+        img.setAttribute("data-file", rec.id);
+        img.src = url;
+        if (w && h) { img.setAttribute("width", String(Math.max(1, Math.round(w * fw)))); img.setAttribute("height", String(Math.max(1, Math.round(h * fh)))); }
+        else { img.removeAttribute("width"); img.removeAttribute("height"); }
+        // a picture with a set width keeps its scale: it loses the part that was cut
+        if (/%$/.test(f.style.width)) f.style.width = Math.max(8, Math.round(parseFloat(f.style.width) * fw)) + "%";
+        f.classList.add("is-selected");
+        NB.markDirty();
+        img.addEventListener("load", function () { placeHandle(); }, { once: true });
+        ui.refresh();
+      });
+    }).catch(function (err) {
+      NB.toast("Couldn't crop the picture: " + NB.errText(err));
+    });
+  }
+  ui.tool("picture", "edit", {
+    id: "picCrop", label: "Crop", icon: "crop", type: "toggle", prio: 1, hint: "Drag the frame's edges, then Crop or Enter",
+    run: function () { if (crop) applyCrop(); else startCrop(); },
+    pressed: function () { return !!crop; }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!crop) return;
+    if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); applyCrop(); }
+    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); endCrop(); }
+  }, true);
+  window.addEventListener("resize", fitCrop);
+  // choosing something else, or another page, ends the crop without changing anything
+  NB.on("selection", function () { if (crop && (!NB.inDoc(crop.f) || figSelected() !== crop.f)) endCrop(); });
+  NB.on("load", function () { if (crop) endCrop(); });
 
   /* =====================================================================
      PDF previews, audio and video

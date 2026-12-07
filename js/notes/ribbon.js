@@ -62,6 +62,7 @@
     alignJustify: g('<path d="M4 6h16M4 10h16M4 14h16M4 18h16"/>'),
     indent: g('<path d="M10 6h10M10 10h10M10 14h10M4 18h16"/><path d="M4 8l3 2.5L4 13"/>'),
     outdent: g('<path d="M10 6h10M10 10h10M10 14h10M4 18h16"/><path d="M7 8l-3 2.5L7 13"/>'),
+    crop: g('<path d="M7 3v12.5a1.5 1.5 0 0 0 1.5 1.5H21"/><path d="M3 7h12.5A1.5 1.5 0 0 1 17 8.5V21"/>'),
     moveUp: g('<path d="M12 19V5M6.5 10.5L12 5l5.5 5.5"/>'),
     moveDown: g('<path d="M12 5v14M6.5 13.5L12 19l5.5-5.5"/>'),
     sortAZ: g('<path d="M7 5v14M4 16l3 3 3-3"/>') + txt("A", 'x="16" y="10" font-size="8"') + txt("Z", 'x="16" y="20" font-size="8"'),

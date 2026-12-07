@@ -880,8 +880,8 @@
       if (/^(IMG|AUDIO|VIDEO)$/.test(n.tagName)) n.removeAttribute("src");
       else if (n.tagName === "A") n.removeAttribute("href");
     });
-    $$(".is-selected, .is-missing, .is-revealed, .is-picked, .is-current, .is-resizing", clone).forEach(function (n) {
-      n.classList.remove("is-selected", "is-missing", "is-revealed", "is-picked", "is-current", "is-resizing");
+    $$(".is-selected, .is-missing, .is-revealed, .is-picked, .is-current, .is-resizing, .is-cropping, .is-moving", clone).forEach(function (n) {
+      n.classList.remove("is-selected", "is-missing", "is-revealed", "is-picked", "is-current", "is-resizing", "is-cropping", "is-moving");
       if (!n.className) n.removeAttribute("class");
     });
     captureHooks.forEach(function (fn) { fn(clone); });
@@ -1724,14 +1724,46 @@
     if (/^#note:/.test(href)) { e.preventDefault(); if (e.metaKey || e.ctrlKey) goToPage(href.slice(6)); return; }
     if (e.metaKey || e.ctrlKey) { e.preventDefault(); window.open(a.href, "_blank", "noopener"); }
   });
+  // a double-click, or a double-tap on a touch screen, opens a link
+  var lastTap = null, lastOpen = 0;
+  function openLink(a) {
+    var now = Date.now();
+    if (now - lastOpen < 700) return;   // a double-tap can also send a dblclick
+    lastOpen = now;
+    var href = a.getAttribute("href") || "";
+    if (/^#note:/.test(href)) goToPage(href.slice(6));
+    else window.open(a.href, "_blank", "noopener");
+  }
+  function linkAt(e) {
+    var a = e.target.closest && e.target.closest("a[href]:not(.note-file)");
+    return a && inDoc(a) ? a : null;
+  }
+  doc.addEventListener("dblclick", function (e) {
+    var a = linkAt(e);
+    if (!a) return;
+    e.preventDefault();
+    openLink(a);
+  });
+  doc.addEventListener("pointerup", function (e) {
+    if (e.pointerType === "mouse") return;
+    var a = linkAt(e), now = Date.now();
+    if (!a) { lastTap = null; return; }
+    if (lastTap && lastTap.a === a && now - lastTap.t < 450 && Math.abs(e.clientX - lastTap.x) + Math.abs(e.clientY - lastTap.y) < 40) {
+      lastTap = null;
+      e.preventDefault();
+      openLink(a);
+      return;
+    }
+    lastTap = { a: a, t: now, x: e.clientX, y: e.clientY };
+  });
   doc.addEventListener("mouseover", function (e) {
     var a = e.target.closest && e.target.closest("a[href]:not(.note-file)");
     if (!a) return;
     var href = a.getAttribute("href") || "", key = /Mac/.test(navigator.platform) ? "⌘" : "Ctrl";
     if (/^#note:/.test(href)) {
       var hit = locate(href.slice(6));
-      a.title = (hit ? "Page: " + (hit.page.title || "Untitled page") + " in " + hit.section.name : "This page no longer exists") + " (" + key + "-click to open)";
-    } else if (!a.title) a.title = a.href + " (" + key + "-click to open)";
+      a.title = (hit ? "Page: " + (hit.page.title || "Untitled page") + " in " + hit.section.name : "This page no longer exists") + " (double-click or " + key + "-click to open)";
+    } else if (!a.title) a.title = a.href + " (double-click or " + key + "-click to open)";
   });
   // opens any page of the notebook
   function goToPage(id) {
