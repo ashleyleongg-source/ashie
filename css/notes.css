@@ -121,6 +121,11 @@
 .nb-unit[aria-current]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2.5px; border-radius: 2px; background: var(--sage-line); }
 .nb-unit:focus-visible { outline: 2px solid var(--focus); outline-offset: -3px; }
 .nb-unit-add { align-self: center; margin-left: 6px; }
+/* the open unit's ⋯ menu (Rename, Delete), tucked against its name */
+.nb-units__list > li.is-open .nb-unit { padding-right: 6px; }
+.nb-units__list > li.is-open .nb-unit[aria-current]::after { right: 0; }
+.nb-units__list .nb-unit__more { position: static; align-self: center; margin-right: 8px; opacity: .55; }
+.nb-units__list .nb-unit__more:hover, .nb-units__list .nb-unit__more:focus-visible, .nb-units__list .nb-unit__more[aria-expanded="true"] { opacity: 1; background: rgba(228, 233, 214, .6); }
 .nb-unit-form { display: flex; align-items: center; gap: 4px; padding: 0 8px; }
 .nb-unit-form input { width: 140px; height: 28px; padding: 0 8px; font-size: 14px; background: var(--paper-2); border: 1px solid var(--nb-rule-strong); border-radius: 7px; }
 

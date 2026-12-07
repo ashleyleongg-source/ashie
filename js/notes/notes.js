@@ -322,11 +322,11 @@
   var pageWrap = $("#nb-page"), emptyEl = $("#nb-empty"), toolbar = $("#nb-ribbon");
   var titleEl = $("#nb-page-title"), doc = $("#nb-doc"), editorEl = $("#nb-editor"), scrollEl = $("#nb-scroll");
   var adding = null;      // "unit" | "section" while naming a new one
-  var renaming = null;    // { kind: "section", id }
+  var renaming = null;    // { kind: "section" | "unit", id }
 
   function rowForm(kind, value, label) {
     var input = el("input", { type: "text", maxlength: "60", value: value || "", "aria-label": label, autocomplete: "off" });
-    var form = el("form", { class: kind === "unit" ? "nb-unit-form" : "nb-row-form" }, [input]);
+    var form = el("form", { class: kind === "unit" || kind === "rename-unit" ? "nb-unit-form" : "nb-row-form" }, [input]);
     var done = false;
     function finish(commit) {
       if (done) return;
@@ -344,9 +344,16 @@
   function renderUnits() {
     unitsEl.textContent = "";
     units.forEach(function (u) {
-      unitsEl.appendChild(el("li", null, [el("button", {
-        type: "button", class: "nb-unit", "data-unit": u.id, "aria-current": u.id === cur.unit ? "true" : null, text: u.name
-      })]));
+      if (renaming && renaming.kind === "unit" && renaming.id === u.id) {
+        unitsEl.appendChild(el("li", null, [rowForm("rename-unit", u.name, "Unit name")]));
+        return;
+      }
+      var on = u.id === cur.unit;
+      unitsEl.appendChild(el("li", { class: on ? "is-open" : null }, [
+        el("button", { type: "button", class: "nb-unit", "data-unit": u.id, "aria-current": on ? "true" : null, text: u.name }),
+        // the open unit has a ⋯ menu: Rename, Delete (even with sections and pages in it)
+        on ? el("button", { type: "button", class: "nb-row__more nb-unit__more", "data-more": "unit", "data-id": u.id, "aria-label": "Options for the unit " + u.name, "aria-haspopup": "menu", "aria-expanded": "false" }, [icon("more")]) : null
+      ]));
     });
     unitsEl.appendChild(el("li", null, [adding === "unit" ? rowForm("unit", "", "New unit name")
       : el("button", { type: "button", class: "nb-add nb-unit-add", "data-add": "unit", "aria-label": "New unit", title: "New unit" }, [icon("plus")])]));
@@ -517,6 +524,15 @@
         var b = sectionList.querySelector('[data-section="' + s.id + '"]');
         if (b) b.focus();
       });
+    } else if (kind === "rename-unit") {
+      var unit = units.filter(function (x) { return x.id === renaming.id; })[0];
+      if (unit) unit.name = name;
+      var uid2 = renaming.id;
+      renaming = null;
+      saveTree();
+      render();
+      var tab = unitsEl.querySelector('[data-unit="' + uid2 + '"]');
+      if (tab) tab.focus();
     } else if (kind === "rename-section") {
       var sec = findSection(renaming.id, cur.unit);
       if (sec) sec.name = name;
@@ -607,8 +623,13 @@
 
   function removeUnit(id) {
     var u = units.filter(function (x) { return x.id === id; })[0];
-    if (!u || units.length < 2) return;
-    if (!window.confirm('Remove the unit "' + u.name + '"? This cannot be undone.')) return;
+    if (!u) return;
+    if (units.length < 2) { toast("This is the only unit. Add another unit before deleting this one."); return; }
+    var secs = sectionsOf(id), nPages = secs.reduce(function (n, s) { return n + s.pages.length; }, 0);
+    var what = !secs.length ? "" : " and everything in it: " + secs.length + (secs.length === 1 ? " section" : " sections") +
+      (nPages ? " and " + nPages + (nPages === 1 ? " page" : " pages") + ", with their pictures, attachments and drawings" : "");
+    if (!window.confirm('Delete the unit "' + u.name + '"' + what + "? This cannot be undone.")) return;
+    if (cur.unit === id) { dirty = null; clearTimeout(saveTimer); loaded = null; }
     var i = units.indexOf(u);
     units.splice(i, 1);
     var pageIds = [];
@@ -622,6 +643,10 @@
   unitsEl.addEventListener("click", function (e) {
     var t = e.target.closest("[data-unit]");
     if (t && t.dataset.unit !== cur.unit) selectUnit(t.dataset.unit);
+  });
+  unitsEl.addEventListener("dblclick", function (e) {
+    var t = e.target.closest("[data-unit]");
+    if (t) { adding = null; renaming = { kind: "unit", id: t.dataset.unit }; render(); }
   });
   document.addEventListener("click", function (e) {
     var t;
@@ -679,7 +704,10 @@
     if (!b || !rowTarget) return;
     var act = b.dataset.rowAct, target = rowTarget;
     closeMenus(true);
-    if (target.kind === "section") {
+    if (target.kind === "unit") {
+      if (act === "rename") { adding = null; renaming = { kind: "unit", id: target.id }; render(); }
+      else removeUnit(target.id);
+    } else if (target.kind === "section") {
       if (act === "rename") { renaming = { kind: "section", id: target.id }; render(); }
       else removeSection(target.id);
     } else {
