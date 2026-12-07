@@ -8,8 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261207b">
-  <link rel="stylesheet" href="css/notes.css?v=20261207b">
+  <link rel="stylesheet" href="css/styles.css?v=20261207c">
+  <link rel="stylesheet" href="css/notes.css?v=20261207c">
+  <link rel="stylesheet" href="css/notes-tools.css?v=20261207c">
 </head>
 <body class="nb-app">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -79,69 +80,28 @@
       </aside>
 
       <main class="nb-editor" id="nb-editor" aria-label="Note">
-        <div class="nb-toolbar" id="nb-toolbar" role="toolbar" aria-label="Formatting" aria-controls="nb-doc">
-          <div class="nb-tb-group">
-            <label class="visually-hidden" for="tb-font">Font</label>
-            <span class="nb-select"><select id="tb-font" data-keep>
-              <option value="serif">Serif</option>
-              <option value="display">Garamond</option>
-              <option value="sans">Sans</option>
-              <option value="mono">Mono</option>
-            </select></span>
-            <label class="visually-hidden" for="tb-size">Font size</label>
-            <span class="nb-select nb-select--size"><select id="tb-size" data-keep>
-              <option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>18</option><option>20</option><option>24</option><option>28</option><option>32</option>
-            </select></span>
-            <label class="visually-hidden" for="tb-block">Text style</label>
-            <span class="nb-select nb-select--block"><select id="tb-block" data-keep>
-              <option value="p">Body</option>
-              <option value="h2">Heading</option>
-              <option value="h3">Subheading</option>
-              <option value="blockquote">Quote</option>
-            </select></span>
+        <!-- the ribbon: tabs, then the open tab's tools (built by js/notes/ribbon.js) -->
+        <div class="nb-ribbon is-off" id="nb-ribbon">
+          <div class="nb-ribbon__bar">
+            <div class="nb-ribbon__tabs" id="nb-tabs" role="tablist" aria-label="Editor tools"></div>
+            <p class="nb-status" id="nb-status" role="status" aria-live="polite"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span id="nb-status-text">Saved</span></p>
+            <button type="button" class="nb-ribbon__fold" id="nb-ribbon-fold" aria-expanded="true" aria-controls="nb-tools" aria-label="Collapse the ribbon"><svg class="icon" aria-hidden="true"><use href="#i-caret"/></svg></button>
           </div>
-          <div class="nb-tb-group">
-            <button type="button" class="nb-tb" data-cmd="bold" aria-pressed="false" aria-label="Bold" title="Bold (⌘B)"><b aria-hidden="true">B</b></button>
-            <button type="button" class="nb-tb" data-cmd="italic" aria-pressed="false" aria-label="Italic" title="Italic (⌘I)"><i aria-hidden="true">I</i></button>
-            <button type="button" class="nb-tb" data-cmd="underline" aria-pressed="false" aria-label="Underline" title="Underline (⌘U)"><u aria-hidden="true">U</u></button>
-          </div>
-          <div class="nb-tb-group">
-            <span class="nb-split">
-              <button type="button" class="nb-tb" id="tb-hl" aria-label="Highlight" title="Highlight"><svg class="icon" aria-hidden="true"><use href="#i-highlight"/></svg><span class="nb-swatch" id="tb-hl-swatch"></span></button>
-              <button type="button" class="nb-tb nb-tb--caret" id="tb-hl-menu" aria-label="Highlight colour" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-hl"><svg class="icon" aria-hidden="true"><use href="#i-caret"/></svg></button>
-              <ul class="nb-menu" id="menu-hl" role="menu" aria-label="Highlight colour" hidden>
-                <li role="none"><button type="button" role="menuitem" data-hl="#f8e7a2"><span class="nb-swatch" style="background:#f8e7a2"></span>Yellow</button></li>
-                <li role="none"><button type="button" role="menuitem" data-hl="#f6d5cf"><span class="nb-swatch" style="background:#f6d5cf"></span>Blush</button></li>
-                <li role="none"><button type="button" role="menuitem" data-hl="#dfe6cf"><span class="nb-swatch" style="background:#dfe6cf"></span>Sage</button></li>
-                <li role="none"><button type="button" role="menuitem" data-hl="#d8e4ef"><span class="nb-swatch" style="background:#d8e4ef"></span>Blue</button></li>
-                <li role="none"><button type="button" role="menuitem" data-hl="none"><span class="nb-swatch nb-swatch--none"></span>No highlight</button></li>
-              </ul>
-            </span>
-            <span class="nb-split">
-              <button type="button" class="nb-tb" id="tb-ul" aria-pressed="false" aria-label="Bulleted list" title="Bulleted list"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></button>
-              <button type="button" class="nb-tb nb-tb--caret" id="tb-list-menu" aria-label="List type" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-list"><svg class="icon" aria-hidden="true"><use href="#i-caret"/></svg></button>
-              <ul class="nb-menu" id="menu-list" role="menu" aria-label="List type" hidden>
-                <li role="none"><button type="button" role="menuitem" data-list="ul">• Bulleted list</button></li>
-                <li role="none"><button type="button" role="menuitem" data-list="ol">1. Numbered list</button></li>
-              </ul>
-            </span>
-            <button type="button" class="nb-tb" id="tb-check" aria-pressed="false" aria-label="Checklist" title="Checklist"><svg class="icon" aria-hidden="true"><use href="#i-checkbox"/></svg></button>
-            <button type="button" class="nb-tb" id="tb-link" aria-label="Link" title="Link (⌘K)"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button>
-          </div>
-          <div class="nb-tb-group">
-            <button type="button" class="nb-tb nb-tb--text" id="tb-image" title="Insert an image"><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg>Image</button>
-            <button type="button" class="nb-tb nb-tb--text" id="tb-attach" title="Attach a PDF or other file"><svg class="icon" aria-hidden="true"><use href="#i-clip"/></svg>Attach</button>
-          </div>
-          <p class="nb-status" id="nb-status" role="status" aria-live="polite"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span id="nb-status-text">Saved</span></p>
+          <div class="nb-ribbon__tools" id="nb-tools" role="toolbar" aria-label="Tools" aria-controls="nb-doc"></div>
         </div>
 
-        <div class="nb-page" id="nb-page">
-          <label class="visually-hidden" for="nb-page-title">Page title</label>
-          <textarea class="nb-page__title" id="nb-page-title" rows="1" maxlength="160" placeholder="Untitled page" spellcheck="true"></textarea>
-          <div class="nb-doc" id="nb-doc" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note body" spellcheck="true" tabindex="0"></div>
+        <div class="nb-work">
+          <div class="nb-scroll" id="nb-scroll">
+            <div class="nb-page" id="nb-page">
+              <label class="visually-hidden" for="nb-page-title">Page title</label>
+              <textarea class="nb-page__title" id="nb-page-title" rows="1" maxlength="160" placeholder="Untitled page" spellcheck="true"></textarea>
+              <div class="nb-doc" id="nb-doc" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note body" spellcheck="true" tabindex="0"></div>
+            </div>
+            <div class="nb-empty" id="nb-empty" hidden></div>
+          </div>
+          <!-- Find, Comments, Version history and the study tools open here -->
+          <aside class="nb-side" id="nb-side" aria-labelledby="nb-side-h" hidden></aside>
         </div>
-
-        <div class="nb-empty" id="nb-empty" hidden></div>
       </main>
     </div>
   </div>
@@ -150,6 +110,8 @@
 
   <input type="file" id="nb-image-file" accept="image/*" hidden>
   <input type="file" id="nb-attach-file" hidden>
+  <input type="file" id="nb-pdf-file" accept="application/pdf,.pdf" hidden>
+  <input type="file" id="nb-media-file" accept="audio/*,video/*" hidden>
 
   <!-- an image's alt text and caption, when inserting or editing it -->
   <dialog class="nb-dialog" id="nb-image-dialog" aria-labelledby="nb-image-dialog-h">
@@ -174,8 +136,19 @@
       <h2 class="nb-dialog__title" id="nb-link-dialog-h">Link</h2>
       <label for="nb-link-text">Text</label>
       <input id="nb-link-text" type="text" maxlength="200">
-      <label for="nb-link-url">Address</label>
-      <input id="nb-link-url" type="text" inputmode="url" placeholder="https://" aria-describedby="nb-link-err">
+      <fieldset class="nb-seg">
+        <legend class="visually-hidden">Link to</legend>
+        <label><input type="radio" name="nb-link-kind" value="web" checked> Web address</label>
+        <label><input type="radio" name="nb-link-kind" value="note"> A page in your notes</label>
+      </fieldset>
+      <div class="nb-dialog__field" id="nb-link-web">
+        <label for="nb-link-url">Address</label>
+        <input id="nb-link-url" type="text" inputmode="url" placeholder="https://" aria-describedby="nb-link-err">
+      </div>
+      <div class="nb-dialog__field" id="nb-link-note" hidden>
+        <label for="nb-link-page">Page</label>
+        <select id="nb-link-page"></select>
+      </div>
       <p class="nb-dialog__err" id="nb-link-err" role="alert"></p>
       <div class="nb-dialog__actions">
         <button type="button" class="btn btn--danger" id="nb-link-remove" hidden>Remove link</button>
@@ -191,7 +164,14 @@
     <li role="none"><button type="button" role="menuitem" data-row-act="delete">Delete</button></li>
   </ul>
 
-  <script src="js/notes/units.js?v=20261207b"></script>
-  <script src="js/notes/notes.js?v=20261207b"></script>
+  <script src="js/notes/units.js?v=20261207c"></script>
+  <script src="js/notes/notes.js?v=20261207c"></script>
+  <script src="js/notes/ribbon.js?v=20261207c"></script>
+  <script src="js/notes/home.js?v=20261207c"></script>
+  <script src="js/notes/insert.js?v=20261207c"></script>
+  <script src="js/notes/ink.js?v=20261207c"></script>
+  <script src="js/notes/view.js?v=20261207c"></script>
+  <script src="js/notes/review.js?v=20261207c"></script>
+  <script src="js/notes/study.js?v=20261207c"></script>
 </body>
 </html>

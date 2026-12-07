@@ -28,11 +28,19 @@ css/wordsearch.css       styling for the Wordsearch page
 css/strands.css          styling for the Strands page
 css/calendar.css         styling for the Calendar page
 css/notes.css            styling for the Study Notes page
+css/notes-tools.css      the Study Notes ribbon, its menus and side panel, and what its tools put in a note
 js/calendar/store.js     calendar data shared by the dashboard and the Calendar page: tasks, events, monthly notes
 js/calendar/calendar.js  the Calendar page: month themes, grid, agenda, event form, notes card
 js/config.js             PUZZLE_DESTINATIONS: the four puzzle links
 js/notes/units.js        the list of Study Notes units, shared by Home and the Study Notes page
-js/notes/notes.js        the Study Notes page: sections, pages, editor, images, attachments, search, saving
+js/notes/notes.js        the Study Notes page: sections, pages, the editor core (undo, saving, versions), search
+js/notes/ribbon.js       the editor's ribbon: tabs, tools, tooltips, menus, shortcuts, the side panel
+js/notes/home.js         the ribbon's Home tab (formatting, lists, tags, format painter)
+js/notes/insert.js       the Insert tab, with the Table and Picture tabs
+js/notes/ink.js          the Draw tab and the drawing layer over each page
+js/notes/view.js         the View tab
+js/notes/review.js       the Review tab
+js/notes/study.js        the Study Tools tab
 daily-edit/              The Daily Edit: singapore.html, global.html, archive.html (see below)
 css/daily-edit.css       styling for The Daily Edit pages
 content/daily-edit/      The Daily Edit editions: published/, drafts/, samples/, sources.json
@@ -128,7 +136,7 @@ All artwork is decoration: it sits in layers that ignore the mouse (`pointer-eve
 
 ## After changing CSS or JS
 
-Every stylesheet and script link ends in a version, such as `css/styles.css?v=20261207b`. Browsers keep old copies of these files, so after you change one, update the version in `index.html`, `calendar.html`, `notes.html`, `mystery.html`, `investment.html`, `sudoku.html`, `wordsearch.html`, `strands.html` and the three pages in `daily-edit/` (any new value works, such as today's date). Otherwise visitors may still see the old styling.
+Every stylesheet and script link ends in a version, such as `css/styles.css?v=20261207c`. Browsers keep old copies of these files, so after you change one, update the version in `index.html`, `calendar.html`, `notes.html`, `mystery.html`, `investment.html`, `sudoku.html`, `wordsearch.html`, `strands.html` and the three pages in `daily-edit/` (any new value works, such as today's date). Otherwise visitors may still see the old styling.
 
 ## Fitting one screen on a laptop
 
@@ -258,32 +266,37 @@ A path can't use a letter twice, and found letters can't be used again. The lett
 
 ## Komorebi Study Notes
 
-`notes.html` is a notebook in three levels, laid out from the Study Notes mockup. **← Home** and the italic *Study Notes* title sit on the left of the header, **Search notes** on the right. Beneath them one row lists the **Units** (Math, CS / Programming, Finance, 日本語, Reading Notes, Resources); the open unit is bold with a muted sage underline. Two narrow sidebars follow: **Sections** for the open unit (the open section on pale sage) and **Pages** for the open section (the open page on pale blush). The editor takes the rest of the width: a compact toolbar, the page title, then the note.
+`notes.html` is a notebook in three levels, laid out from the Study Notes mockup. **← Home** and the italic *Study Notes* title sit on the left of the header, **Search notes** on the right. Beneath them one row lists the **Units** (Math, CS / Programming, Finance, 日本語, Reading Notes, Resources); the open unit is bold with a muted sage underline. Two narrow sidebars follow: **Sections** for the open unit (the open section on pale sage) and **Pages** for the open section (the open page on pale blush). The editor takes the rest of the width: a compact ribbon, the page title, then the note.
 
 **Getting around.** Choosing a unit opens the section and page you last had open there. **+** beside Sections or Pages adds one; the + in the Units row adds a unit. Each section and page has a **⋯** menu with Rename and Delete (both ask first); double-clicking a section renames it too, and a page is renamed through its title. An empty unit shows **New section** and **Remove this unit**; an empty section shows **New page**. `notes.html?unit=cs` opens a unit directly (Home's folders use this).
 
-**The editor.**
-- Font (Serif, Garamond, Sans, Mono), size (12–32px) and text style (Body, Heading, Subheading, Quote). Subheadings are the pale-sage labels of the mockup ("Base case"). With text selected, a choice changes that text; with only a caret, it applies to what you type next. Choosing from a menu keeps the selection.
-- **B**, *I*, U, and a highlighter (yellow by default; ▾ picks blush, sage, blue or none).
-- Bulleted and numbered lists (▾), and checklists: click an item's box, or press ⌘/Ctrl + Enter, to tick it. Tab and Shift + Tab nest list items.
-- Links (⌘/Ctrl + K): text and an address; plain words become `https://` and email addresses `mailto:`. ⌘/Ctrl-click a link to open it.
-- **Image**: choose a file, paste one, or drop one in. It goes in at the caret at its own proportions (at most 640px wide), with alt text (prefilled from the file name) and an optional caption. Double-click an image to change either or remove it. Images can be up to 15 MB.
-- **Attach**: any file, such as a PDF, up to 25 MB. It appears as a named chip with its size; clicking it opens PDFs, images and text in a new tab and downloads anything else. Pasting or dropping a non-image file attaches it.
-- A file that can't be used (not an image, empty, too large, or not saved) shows a message at the bottom of the page and nothing is inserted.
+**The ribbon.** A compact strip above the note, in the style of OneNote: a row of tabs (about 30px) and a row of tools for the open tab (about 44px). Tools are small line icons; hover or focus one for its name and keyboard shortcut. Related tools are split by thin dividers, a ▾ beside a tool opens its choices, and when the editor is too narrow the least-used tools move into the **⋯** (More) menu at the end of the row. The ˄ at the right of the tab row collapses the ribbon to its tabs (⌘/Ctrl + F1); clicking a tab opens it again. The autosave status (**Saving…**, **Saved**) sits beside it. The ribbon stays above the note while the note scrolls. Buttons reflect the text under the caret (bold lights up in bold text, the font menu shows its font), and choosing from a menu keeps the selection. Shortcuts use ⌘ on a Mac and Ctrl elsewhere; the open tab and the ribbon's state are remembered.
 
-**Saving.** There is no server. Each change is saved about 0.6 seconds after you stop typing, and the toolbar shows **Saving…**, then **Saved**. If a save fails it says so, with a **Retry** button. Switching page, section or unit, searching, or leaving the page saves straight away, and each save is tied to the page it came from, so a late save can never land on another note. If the browser blocks storage (some private windows), the page says notes will last only until the tab closes.
+- **Home**: undo and redo (⌘Z, ⇧⌘Z or ⌘Y); paste (▾ for plain text), cut and copy; font and size (type a size, or ⇧⌘. and ⇧⌘, to step it); bold, italic, underline, strikethrough (⇧⌘X), superscript (⇧⌘=) and subscript (⌘=); font colour and highlight (⌥⌘H), each with a palette and a custom colour; styles (Normal, Heading 1–3, Quote; ⌥⌘0–3); bullets (⇧⌘8) and numbering (⇧⌘7) with list styles, and checklists (⇧⌘9; click a box, or ⌘Enter, to tick it); alignment (⇧⌘L/E/R/J); indent and outdent (⌘] and ⌘[); line spacing; clear formatting (⌘\\); the format painter (⇧⌘C; double-click to keep it on); and tags (To Do, Important, Question, Remember for later, Definition, Idea). A To Do tag is a box you can tick.
+- **Insert**: tables (pick a size; Tab and ⇧Tab move between cells), which bring a **Table** tab for adding and deleting rows and columns, a header row and cell shading; pictures from a file or the clipboard (pasting or dropping one works too), which bring a **Picture** tab for size, alignment, text wrap, alt text, annotating and removing; drag a selected picture's corner to resize it; file attachments; PDFs with a preview in the page; audio and video files, or a voice recording; links to a web address or to another page in the notebook (⌘K; ⌘-click a page link to open it); equations in LaTeX, shown with KaTeX (⌥=; double-click one to edit it); symbols; code blocks with syntax highlighting (Enter and Tab work inside; ⌘Enter leaves the block); text boxes; callouts (Info, Tip, Warning, Important); dividers; shapes and diagrams; a blank drawing canvas; and the date or time (⌥⇧D, ⌥⇧T, ⌥⇧F).
+- **Draw**: type (back to the cursor; Esc), select and lasso (drag to move what you pick; Delete removes it; double-click a label to change it), three pens and a highlighter (▾ sets each one's colour and thickness), the eraser (or clear the page's drawings), lines, arrows, rectangles, ellipses and text labels, a ruler (drag it, turn it with its knob or the scroll wheel; strokes that start near its edge follow it), and whether touch draws or scrolls. Ink works with a mouse, a finger or a stylus, with pressure where the stylus has it, and ignores touches for a few seconds after a stylus is used, so a resting palm doesn't draw. Drawings sit on the page, over its text, pictures and PDFs.
+- **View**: full screen and focus mode (only the ribbon and page; Esc leaves it), show or hide the Sections and Pages sidebars, the page's colour and paper (blank, lined, narrow lines, squared, dotted), zoom (⌥⌘− and ⌥⌘=, ⌥⌘0 for 100%) and fit to width, back and forward through the pages you've opened (⌥⌘[ and ⌥⌘]) and a list of recent pages, and dark mode.
+- **Review**: spelling and grammar (sent to LanguageTool when you ask; click a suggestion to apply it), the browser's own spell-check underline, find (⌘F) and replace (⌥⌘F), a dictionary and thesaurus for the selected word (⇧F7), translation of the selection or page, read aloud (the browser's voices, with the spoken word highlighted), comments on selected text (⌥⌘M; edit, resolve or delete them in the Comments panel) and version history (preview or restore an earlier copy of the page).
+- **Study Tools**: summarise the selection or page; explain a selected term (from your notes first, then Wikipedia); generate flashcards, multiple-choice questions, short-answer questions, revision notes (as a new page), a comparison table and a mind map; extract key definitions and learning objectives; and active recall, which blurs key terms or whole lines until you click them. These work in the browser from what is on the page (definitions, headings, bold terms and tables), with no AI service, so they are as good as the notes they read. Results open in a panel on the right, from which they can be inserted, made into a page or copied.
+
+Tools that need a connection say so in their panel: LanguageTool (spelling and grammar), dictionaryapi.dev and Datamuse (dictionary and thesaurus), MyMemory (translation), Wikipedia (Explain), and jsDelivr for KaTeX and highlight.js, which load the first time an equation or code block needs them. Only the text being checked, looked up or translated is sent.
+
+- Images can be up to 15 MB, attachments up to 25 MB, and audio and video up to 100 MB. A file that can't be used (wrong type, empty, too large, or not saved) shows a message at the bottom of the page and nothing is inserted.
+
+**Saving.** There is no server. Each change is saved about 0.6 seconds after you stop typing, and the ribbon shows **Saving…**, then **Saved**. Text, formatting, pictures, attachments, drawings, comments, the page's colour and paper are all saved with the page. Undo and redo cover every change, drawings included, and last until you open another page. If a save fails it says so, with a **Retry** button. Switching page, section or unit, searching, or leaving the page saves straight away, and each save is tied to the page it came from, so a late save can never land on another note. If the browser blocks storage (some private windows), the page says notes will last only until the tab closes.
 
 **Search.** Searches every unit's page titles and text, image captions and attachment names. Each result shows its unit › section and a snippet. Choosing one (click, or arrows and Enter) opens that unit, section and page with both sidebars updated, and selects the first match.
 
-**Small screens.** Below 900px the Units row scrolls sideways, the Sections and Pages sidebars fold behind two buttons that show the current choice, the editor is full width and the toolbar wraps.
+**Small screens.** Below 900px the Units row scrolls sideways, the Sections and Pages sidebars fold behind two buttons that show the current choice, the editor is full width, the ribbon stays at the top as you scroll (its tools scroll sideways), and side panels open from the bottom.
 
 ### Where the data lives
 
 - `komorebi.folders.v1` (`localStorage`): the units, `[{ "id", "name", "opened", "count" }]`. `opened` is when the unit was last opened here (Home sorts by it); `count` is its number of pages. Shared through `js/notes/units.js`.
 - `komorebi.notes.view.v1` (`localStorage`): the last unit, and the last section and page in each unit.
-- IndexedDB database `komorebi-notes`, three stores: `meta` (one record, `tree`: each unit's sections and their pages' ids and titles), `pages` (`{ id, unit, section, title, html, text, updated }`) and `files` (`{ id, page, name, type, size, blob }`). A page refers to its files with `data-file="<id>"`; their addresses are made when the page opens and are not saved. Deleting a page or section deletes its files.
+- `komorebi.notes.prefs.v1` (`localStorage`): the ribbon's settings: the open tab, whether it is collapsed, the last colours, pens and code language, the sidebars, zoom, dark mode, recent pages and the read-aloud voice.
+- IndexedDB database `komorebi-notes` (version 2), four stores: `meta` (one record, `tree`: each unit's sections and their pages' ids and titles), `pages` (`{ id, unit, section, title, html, text, updated, meta }`, where `meta` holds the page's drawing as SVG, its colour, paper and comments), `files` (`{ id, page, name, type, size, blob }`) and `versions` (`{ id, page, title, html, text, meta, at }`, indexed by page: a copy when you start changing a page, then every ten minutes while you work, the last 40 kept). A page refers to its files with `data-file="<id>"`; their addresses are made when the page opens and are not saved. Deleting a page or section deletes its files and versions.
 - The first visit fills Math with the mockup's example (Proof Techniques: Proof by induction, Direct proof, Proof by contradiction; and empty Sets & Relations, Combinatorics and Revision sections) and moves any notes written in the dashboard's earlier folders (`komorebi.notes.v1`) into a **Saved notes** section of their unit. The old key is left in place.
-- Pasted HTML is cleaned: scripts, styles, frames and outside images are removed, and only basic formatting is kept.
+- Pasted HTML is cleaned: scripts, styles, frames and outside images are removed, and only basic formatting is kept. Equations are saved as their LaTeX and code blocks as plain text; both are drawn again when the page opens.
 
 **Artwork.** `assets/img/notes/puppy-meadow.png` (360 × 259, the drawing's own bounds on a transparent background): the brown curly puppy with its pink bone and meadow, at the foot of the Sections sidebar at 138px. The section list scrolls above it, so extra sections never cover it.
 
@@ -532,4 +545,4 @@ When an image file is missing, the page shows a dashed box with the path it expe
 
 - Press **Tab** to move through the controls. Focus is always outlined.
 - In the calendar (the dashboard's and the Calendar page's), the **arrow keys** move between days, **Page Up** and **Page Down** change the month, and **Home** and **End** jump to the start or end of the week. On the Calendar page, **Shift + Page Up/Down** changes the year, **Enter** or **Space** opens the day's agenda and **Esc** closes it (or leaves the event form first).
-- In the note editor, **Esc** cancels.
+- In the note editor, **Esc** cancels. The Study Notes ribbon's shortcuts are listed under Komorebi Study Notes; the arrow keys move between ribbon tabs and through open menus.
