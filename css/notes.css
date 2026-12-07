@@ -134,9 +134,11 @@
   flex: 1 1 auto;
   min-height: 0;
   display: grid;
-  grid-template-columns: 162px 196px minmax(0, 1fr);
+  grid-template-columns: var(--nb-sec-w, 162px) var(--nb-pg-w, 196px) minmax(0, 1fr);
 }
 .nb-col {
+  position: relative;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -144,6 +146,33 @@
   border-right: 1px solid var(--nb-rule);
 }
 .nb-pages { padding-left: 12px; }
+/* the dividers between the columns can be dragged (js/notes/columns.js) */
+.nb-split {
+  position: absolute;
+  top: 0;
+  right: -5px;
+  bottom: 0;
+  z-index: 3;
+  width: 9px;
+  cursor: col-resize;
+  touch-action: none;
+}
+.nb-split::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 3px;
+  border-radius: 2px;
+  background: transparent;
+  transition: background-color .15s ease;
+}
+.nb-split:hover::after, .nb-split.is-dragging::after { background: var(--blush-deep); }
+.nb-split:focus-visible { outline: none; }
+.nb-split:focus-visible::after { background: var(--focus); }
+body.nb-resizing { cursor: col-resize; user-select: none; -webkit-user-select: none; }
+body.nb-resizing iframe { pointer-events: none; }
 .nb-col__head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 34px; margin-bottom: 8px; padding-left: 6px; }
 .nb-col__head h2 { margin: 0; font-family: var(--serif); font-size: 18px; font-weight: 500; }
 .nb-add {
@@ -313,6 +342,9 @@
 .nb-doc .note-indent { padding-left: 1.6em; }
 .nb-doc blockquote { margin: .6em 0; padding: 2px 0 2px 14px; color: var(--ink-soft); border-left: 3px solid var(--blush-deep); }
 .nb-doc ul, .nb-doc ol { margin: 0 0 .65em; padding-left: 1.6em; }
+/* numbers sit outside the text: leave room for "10." and "100." so the divider doesn't cut them */
+.nb-doc ol { padding-left: 2.3em; }
+.nb-doc ol:has(> li:nth-child(100)) { padding-left: 2.9em; }
 .nb-doc li { margin: .15em 0; }
 .nb-doc a { color: #7a4c42; text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgba(122, 76, 66, .45); }
 .nb-doc code, .nb-doc pre { font-family: Menlo, Consolas, monospace; font-size: .9em; background: #f4ede4; border-radius: 4px; }
@@ -476,6 +508,7 @@
   .nb-fold__btn[aria-expanded="true"] .icon { transform: rotate(180deg); }
 
   .nb-body { display: block; }
+  .nb-split { display: none; }
   .nb-col { display: none; margin-top: 8px; padding: 8px 10px 4px; background: var(--paper-2); border: 1px solid var(--nb-rule); border-radius: 10px; }
   .nb-col.is-open { display: flex; }
   .nb-col__scroll { max-height: 46vh; }
