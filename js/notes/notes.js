@@ -795,8 +795,8 @@
       if (/^(IMG|AUDIO|VIDEO)$/.test(n.tagName)) n.removeAttribute("src");
       else if (n.tagName === "A") n.removeAttribute("href");
     });
-    $$(".is-selected, .is-missing, .is-revealed, .is-picked, .is-current", clone).forEach(function (n) {
-      n.classList.remove("is-selected", "is-missing", "is-revealed", "is-picked", "is-current");
+    $$(".is-selected, .is-missing, .is-revealed, .is-picked, .is-current, .is-resizing", clone).forEach(function (n) {
+      n.classList.remove("is-selected", "is-missing", "is-revealed", "is-picked", "is-current", "is-resizing");
       if (!n.className) n.removeAttribute("class");
     });
     captureHooks.forEach(function (fn) { fn(clone); });
@@ -1185,8 +1185,9 @@
       else li.removeAttribute("data-checked");
     });
   }
-  function setList(kind) {
-    checkpoint();
+  // quiet: the caller already took the undo snapshot (typing "- " that turns into a list)
+  function setList(kind, quiet) {
+    if (!quiet) checkpoint();
     var r = restore();
     var sc = r.startContainer, so = r.startOffset, ec = r.endContainer, eo = r.endOffset;
     var items = selectedItems(r);
@@ -1721,7 +1722,7 @@
   var DROP = /^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|META|LINK|TITLE|HEAD|TEMPLATE|NOSCRIPT|FORM|INPUT|BUTTON|SELECT|TEXTAREA|CANVAS|DIALOG|SOURCE|TRACK)$/;
   var RENAME = { H1: "H2", H5: "H4", H6: "H4", STRIKE: "S", DEL: "S" };
   var STYLE_TRUSTED = ["font-family", "font-size", "font-weight", "font-style", "text-decoration", "text-decoration-line", "text-decoration-color", "background-color", "color",
-    "text-align", "margin-left", "line-height", "width", "vertical-align", "list-style-type"];
+    "text-align", "margin-left", "margin-top", "margin-bottom", "line-height", "width", "vertical-align", "list-style-type"];
   var STYLE_PASTE = ["font-weight", "font-style", "text-decoration", "text-decoration-line", "text-align", "vertical-align"];
   // drawings: plain shapes and text only, and only in the notebook's own pages
   var SVG_NS = "http://www.w3.org/2000/svg";
@@ -1773,6 +1774,7 @@
         var name = a.name, v = a.value, keep = false;
         if (name === "href" && tag === "A") keep = /^#note:[\w-]+$/.test(v) || (!!safeUrl(v) && !/^\s*javascript:/i.test(v));
         else if (/^(colspan|rowspan)$/.test(name)) keep = /^(TD|TH)$/.test(tag) && /^\d{1,2}$/.test(v);
+        else if (name === "start") keep = tag === "OL" && /^-?\d{1,4}$/.test(v);   // a numbered list that starts at another number
         else if (name === "style") {
           var allow = trusted ? STYLE_TRUSTED : STYLE_PASTE, out = [];
           allow.forEach(function (p) { var val = n.style.getPropertyValue(p); if (val && !/url\(|expression/i.test(val)) out.push(p + ": " + val); });

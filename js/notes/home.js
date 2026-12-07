@@ -327,6 +327,163 @@
     run: function () { NB.setList("check"); }, pressed: function () { return listKind() === "check"; }
   });
 
+  /* ---------- automatic lists: "- " or "* " starts bullets, "1. " numbering, "[] " a checklist ---------- */
+  var AUTO = [
+    [/^[-*•\u2013]$/, "ul", null],
+    [/^\[ ?\]$/, "check", null],
+    [/^(\d{1,3})[.)]$/, "ol", "decimal"],
+    [/^a[.)]$/, "ol", "lower-alpha"],
+    [/^A[.)]$/, "ol", "upper-alpha"],
+    [/^i[.)]$/, "ol", "lower-roman"],
+    [/^I[.)]$/, "ol", "upper-roman"]
+  ];
+  doc.addEventListener("input", function (e) {
+    if (e.inputType !== "insertText" || (e.data !== " " && e.data !== "\u00a0") || NB.prefs.autoLists === false) return;
+    var s = window.getSelection();
+    if (!s.rangeCount || !s.isCollapsed) return;
+    var r = s.getRangeAt(0), node = r.startContainer;
+    if (node.nodeType !== 3) return;
+    // only at the start of a plain paragraph (also inside a table cell, text box or callout)
+    var block = NB.closestIn(node, "p, li, h2, h3, h4, blockquote, pre, figcaption");
+    if (!block || block.nodeName !== "P" || NB.closestIn(block, "li, pre, figure")) return;
+    var before = document.createRange();
+    before.setStart(block, 0);
+    before.setEnd(r.startContainer, r.startOffset);
+    var typed = before.toString();
+    if (!/^\S{1,4}[ \u00a0]$/.test(typed)) return;
+    var mark = typed.slice(0, -1), rule = AUTO.filter(function (x) { return x[0].test(mark); })[0];
+    if (!rule) return;
+    NB.checkpoint();                       // undo brings back the "- " as typed
+    before.deleteContents();
+    if (!block.textContent && !block.querySelector("img, br")) block.appendChild(document.createElement("br"));
+    var nr = document.createRange();
+    nr.setStart(block, 0);
+    nr.collapse(true);
+    s.removeAllRanges();
+    s.addRange(nr);
+    NB.setList(rule[1], true);
+    var li = NB.closestIn(window.getSelection().anchorNode, "li");
+    if (li && rule[2]) {
+      var list = li.parentNode;
+      if (rule[2] !== "decimal") list.style.listStyleType = rule[2];
+      var n = parseInt(mark, 10);
+      if (rule[2] === "decimal" && n > 1 && list.firstElementChild === li) list.setAttribute("start", String(n));
+    }
+    NB.afterEdit();
+    ui.refresh();
+  });
+
+  /* ---------- the List tab: shows while the caret is in a list ---------- */
+  function curLi() { return NB.closestIn(caretEl(), "li"); }
+  function curList() { var li = curLi(); return li ? li.parentNode : null; }
+  function keepCaret(fn) {
+    var r = NB.restore(), sc = r.startContainer, so = r.startOffset;
+    NB.checkpoint();
+    fn();
+    if (doc.contains(sc)) { var nr = document.createRange(); nr.setStart(sc, Math.min(so, sc.nodeType === 3 ? sc.length : sc.childNodes.length)); nr.collapse(true); var s = window.getSelection(); s.removeAllRanges(); s.addRange(nr); }
+    NB.afterEdit();
+    ui.refresh();
+  }
+  ui.tab("list", "List", { when: function () { return !!NB.loaded && !!curLi(); }, parent: "home" });
+  ui.tool("list", "kind", { id: "listBullets", label: "Bullets", icon: "bullets", type: "toggle", prio: 1, run: function () { if (listKind() !== "ul") NB.setList("ul"); }, pressed: function () { return listKind() === "ul"; } });
+  ui.tool("list", "kind", { id: "listNumbers", label: "Numbering", icon: "numbered", type: "toggle", prio: 1, run: function () { if (listKind() !== "ol") NB.setList("ol"); }, pressed: function () { return listKind() === "ol"; } });
+  ui.tool("list", "kind", { id: "listCheck", label: "Checklist", icon: "checklist", type: "toggle", prio: 1, run: function () { if (listKind() !== "check") NB.setList("check"); }, pressed: function () { return listKind() === "check"; } });
+  ui.tool("list", "kind", {
+    id: "listStyle", label: "List style", icon: "styles", type: "menu", prio: 1,
+    menu: function () {
+      var k = listKind();
+      if (k === "check") return [{ note: "Checklists use tick boxes. Switch to bullets or numbering for other styles." }];
+      var styles = k === "ol" ? [["decimal", "1. 2. 3."], ["decimal-leading-zero", "01. 02. 03."], ["lower-alpha", "a. b. c."], ["upper-alpha", "A. B. C."], ["lower-roman", "i. ii. iii."], ["upper-roman", "I. II. III."]]
+        : [["disc", "● Filled"], ["circle", "○ Hollow"], ["square", "■ Square"]];
+      var cur = curList() && (curList().style.listStyleType || styles[0][0]);
+      return styles.map(function (x) { return { label: x[1], checked: cur === x[0], run: function () { listStyle(x[0]); } }; });
+    }
+  });
+  ui.tool("list", "level", { id: "listOut", label: "Decrease list level", icon: "outdent", keys: "Shift+Tab", noShortcut: true, prio: 1, run: function () { NB.exec("outdent"); } });
+  ui.tool("list", "level", { id: "listIn", label: "Increase list level", icon: "indent", keys: "Tab", noShortcut: true, prio: 1, run: function () { NB.exec("indent"); } });
+  function moveItem(dir) {
+    var li = curLi();
+    if (!li) return;
+    var other = dir < 0 ? li.previousElementSibling : li.nextElementSibling;
+    if (!other) return;
+    keepCaret(function () { if (dir < 0) other.before(li); else other.after(li); });
+  }
+  ui.tool("list", "order", { id: "listUp", label: "Move item up", icon: "moveUp", keys: "Alt+Shift+ArrowUp", prio: 2, run: function () { moveItem(-1); }, disabled: function () { var li = curLi(); return !li || !li.previousElementSibling; } });
+  ui.tool("list", "order", { id: "listDown", label: "Move item down", icon: "moveDown", keys: "Alt+Shift+ArrowDown", prio: 2, run: function () { moveItem(1); }, disabled: function () { var li = curLi(); return !li || !li.nextElementSibling; } });
+  ui.tool("list", "order", {
+    id: "listSort", label: "Sort items", icon: "sortAZ", type: "menu", prio: 3,
+    menu: function () {
+      function sort(dir) {
+        var list = curList();
+        if (!list) return;
+        keepCaret(function () {
+          Array.prototype.slice.call(list.children)
+            .sort(function (a, b) { return dir * a.textContent.trim().localeCompare(b.textContent.trim(), undefined, { numeric: true, sensitivity: "base" }); })
+            .forEach(function (li) { list.appendChild(li); });
+        });
+      }
+      return [{ label: "A to Z", run: function () { sort(1); } }, { label: "Z to A", run: function () { sort(-1); } }];
+    }
+  });
+  // numbering: start again at 1, carry on from the list above, or start at any number
+  function prevOl(list) { var p = list.previousElementSibling; while (p && !p.textContent.trim() && p.nodeName === "P") p = p.previousElementSibling; return p && p.nodeName === "OL" && !p.classList.contains("checklist") ? p : null; }
+  function splitAt(li) {
+    var list = li.parentNode;
+    if (list.firstElementChild === li) return list;
+    var rest = list.cloneNode(false);
+    rest.removeAttribute("start");
+    while (li.nextSibling) rest.appendChild(li.nextSibling);
+    rest.insertBefore(li, rest.firstChild);
+    list.after(rest);
+    return rest;
+  }
+  ui.tool("list", "numbering", {
+    id: "listNumbering", label: "Numbering value", icon: "restart", type: "menu", prio: 2,
+    disabled: function () { return listKind() !== "ol"; },
+    menu: function () {
+      var li = curLi(), list = curList();
+      var input = el("input", { type: "number", min: "0", max: "9999", class: "nb-num-start__in", value: list && list.getAttribute("start") || "1", "aria-label": "Start at" });
+      var set = el("button", { type: "button", class: "btn", text: "Set" });
+      function setStart() {
+        var n = parseInt(input.value, 10);
+        if (!isFinite(n)) return;
+        ui.closePopover();
+        keepCaret(function () { var l = splitAt(curLi()); if (n === 1) l.removeAttribute("start"); else l.setAttribute("start", String(n)); });
+      }
+      set.addEventListener("click", setStart);
+      input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); setStart(); } });
+      return [
+        { label: "Restart at 1", disabled: !li, run: function () { keepCaret(function () { splitAt(curLi()).removeAttribute("start"); }); } },
+        {
+          label: "Continue numbering", disabled: !list || !prevOl(list) || list.firstElementChild !== li, hint: list && prevOl(list) ? "from the list above" : "",
+          run: function () {
+            keepCaret(function () {
+              var l = curList(), above = prevOl(l), between = above.nextElementSibling;
+              while (between && between !== l) { var nx = between.nextElementSibling; if (!between.textContent.trim()) between.remove(); between = nx; }
+              while (l.firstChild) above.appendChild(l.firstChild);
+              l.remove();
+            });
+          }
+        },
+        { sep: true },
+        { header: "Start at" },
+        { node: el("div", { class: "nb-num-start" }, [input, set]) }
+      ];
+    }
+  });
+  ui.tool("list", "checks", {
+    id: "listCheckAll", label: "Tick or untick all", icon: "checkAll", type: "menu", prio: 3,
+    disabled: function () { return listKind() !== "check"; },
+    menu: function () {
+      function all(v) { var list = curList(); if (list) keepCaret(function () { Array.prototype.forEach.call(list.children, function (li) { li.setAttribute("data-checked", v); }); }); }
+      return [{ label: "Tick all", run: function () { all("true"); } }, { label: "Untick all", run: function () { all("false"); } }];
+    }
+  });
+  ui.tool("list", "remove", {
+    id: "listRemove", label: "Turn into paragraphs", icon: "unlist", prio: 2,
+    run: function () { var k = listKind(); if (k) NB.setList(k); }
+  });
+
   /* ---------- alignment, indentation, line spacing ---------- */
   var ALIGN = [["left", "Align left", "alignLeft", "Mod+Shift+L", "justifyLeft"], ["center", "Centre", "alignCenter", "Mod+Shift+E", "justifyCenter"],
     ["right", "Align right", "alignRight", "Mod+Shift+R", "justifyRight"], ["justify", "Justify", "alignJustify", "Mod+Shift+J", "justifyFull"]];
@@ -384,6 +541,36 @@
     }
   });
 
+  /* ---------- paragraph spacing: room above and below each paragraph ---------- */
+  var PARA = [["0pt", "None"], ["6pt", "6 pt"], ["12pt", "12 pt"], ["18pt", "18 pt"], ["24pt", "24 pt"]];
+  function paraTarget(b) { return b && b.nodeType === 1 && b !== doc ? b : null; }
+  function curPara(side) { var b = paraTarget(blockAt()); return b ? b.style[side === "top" ? "marginTop" : "marginBottom"] : ""; }
+  function setPara(side, value) {
+    NB.checkpoint();
+    var prop = side === "top" ? "margin-top" : "margin-bottom";
+    NB.selectedItems(NB.restore()).forEach(function (b) {
+      if (!paraTarget(b)) return;
+      if (value) b.style.setProperty(prop, value); else b.style.removeProperty(prop);
+      if (!b.getAttribute("style")) b.removeAttribute("style");
+    });
+    NB.afterEdit();
+  }
+  ui.tool("home", "paragraph", {
+    id: "paraSpacing", label: "Paragraph spacing", icon: "paraSpacing", type: "menu", prio: 2, hint: "Space before and after the paragraph",
+    menu: function () {
+      var top = curPara("top"), bottom = curPara("bottom");
+      var items = [{ header: "Space before" }];
+      PARA.forEach(function (p) { items.push({ label: p[1], checked: top === p[0], run: function () { setPara("top", p[0]); } }); });
+      items.push({ sep: true }, { header: "Space after" });
+      PARA.forEach(function (p) { items.push({ label: p[1], checked: bottom === p[0], run: function () { setPara("bottom", p[0]); } }); });
+      items.push({ sep: true }, {
+        label: "Default spacing", checked: !top && !bottom,
+        run: function () { setPara("top", ""); setPara("bottom", ""); }
+      });
+      return items;
+    }
+  });
+
   /* ---------- clear formatting ---------- */
   function clearFormatting() {
     var r = NB.restore();
@@ -397,7 +584,7 @@
     var blocks = NB.selectedItems(window.getSelection().getRangeAt(0));
     blocks.forEach(function (b) {
       if (b.nodeType !== 1) return;
-      ["text-align", "line-height", "margin-left"].forEach(function (p) { b.style.removeProperty(p); });
+      ["text-align", "line-height", "margin-left", "margin-top", "margin-bottom"].forEach(function (p) { b.style.removeProperty(p); });
       if (!b.getAttribute("style")) b.removeAttribute("style");
     });
     if (blocks.some(function (b) { return /^(H2|H3|H4|BLOCKQUOTE)$/.test(b.nodeName); })) document.execCommand("formatBlock", false, "<p>");

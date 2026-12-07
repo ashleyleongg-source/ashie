@@ -62,6 +62,13 @@
     alignJustify: g('<path d="M4 6h16M4 10h16M4 14h16M4 18h16"/>'),
     indent: g('<path d="M10 6h10M10 10h10M10 14h10M4 18h16"/><path d="M4 8l3 2.5L4 13"/>'),
     outdent: g('<path d="M10 6h10M10 10h10M10 14h10M4 18h16"/><path d="M7 8l-3 2.5L7 13"/>'),
+    moveUp: g('<path d="M12 19V5M6.5 10.5L12 5l5.5 5.5"/>'),
+    moveDown: g('<path d="M12 5v14M6.5 13.5L12 19l5.5-5.5"/>'),
+    sortAZ: g('<path d="M7 5v14M4 16l3 3 3-3"/>') + txt("A", 'x="16" y="10" font-size="8"') + txt("Z", 'x="16" y="20" font-size="8"'),
+    restart: g('<path d="M5 12a7 7 0 1 0 2.1-5"/><path d="M5 4.5V8h3.5"/>') + txt("1", 'font-size="8" y="15"'),
+    unlist: g('<path d="M9.5 7h10M9.5 12h10M9.5 17h10"/><path d="M3.5 5l4 4M7.5 5l-4 4"/>'),
+    checkAll: g('<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8 12.3l2.8 2.8L16.3 9"/>'),
+    paraSpacing: g('<path d="M4 4h16M4 20h16M7 9.5h10M7 14.5h10"/><path d="M12 5.5v1.5M12 17v1.5" stroke-dasharray="1.2 1.2"/>'),
     spacing: g('<path d="M10 6h10M10 12h10M10 18h10"/><path d="M5.5 4v16M3.5 6l2-2 2 2M3.5 18l2 2 2-2"/>'),
     clear: g('<path d="M8 5h11M13.5 5L10 19"/><path d="M4 14l6 6M10 14l-6 6"/>'),
     tag: g('<path d="M4 4.5h7.5l8 8-7 7-8-8z"/><circle cx="8.3" cy="8.8" r="1.3"/>'),
@@ -160,11 +167,11 @@
   /* ---------- keyboard shortcuts: ⌘ on a Mac, Ctrl elsewhere ---------- */
   function keyText(k) {
     if (!k) return "";
-    var parts = k.split("+");
+    var parts = k.split("+").map(function (p) { return { ArrowUp: "↑", ArrowDown: "↓" }[p] || p; });
     if (MAC) return parts.map(function (p) { return { Mod: "⌘", Shift: "⇧", Alt: "⌥" }[p] || p; }).join("");
     return parts.map(function (p) { return p === "Mod" ? "Ctrl" : p; }).join("+");
   }
-  var CODES = { Equal: "=", Minus: "-", BracketLeft: "[", BracketRight: "]", Backslash: "\\", Period: ".", Comma: ",", Slash: "/", Semicolon: ";", Quote: "'", Backquote: "`", Enter: "Enter", Space: "Space", Escape: "Esc" };
+  var CODES = { Equal: "=", Minus: "-", BracketLeft: "[", BracketRight: "]", Backslash: "\\", Period: ".", Comma: ",", Slash: "/", Semicolon: ";", Quote: "'", Backquote: "`", Enter: "Enter", Space: "Space", Escape: "Esc", ArrowUp: "ArrowUp", ArrowDown: "ArrowDown" };
   function comboOf(e) {
     var key = /^Key[A-Z]$/.test(e.code) ? e.code.slice(3) : /^Digit\d$/.test(e.code) ? e.code.slice(5) : /^F\d+$/.test(e.code) ? e.code : CODES[e.code];
     if (!key) return null;

@@ -5,18 +5,17 @@
    the drawing layer, paper, and the View modes.
    ===================================================================== */
 
-/* ---------- the ribbon ---------- */
+/* ---------- the ribbon: across the whole page, between the header and the units ---------- */
 .nb-ribbon {
   flex: none;
   position: relative;
   z-index: 5;
-  margin-right: 14px;
-  background: var(--paper-2);
-  border: 1px solid var(--nb-rule);
-  border-radius: 10px;
+  margin: 0 -22px;               /* edge to edge, past .nb's side padding */
   font-family: var(--serif);
+  border-bottom: 1px solid var(--nb-rule-strong);
 }
-.nb-ribbon__bar { display: flex; align-items: center; gap: 4px; height: 30px; padding: 0 4px 0 6px; border-bottom: 1px solid var(--nb-rule); }
+.nb-ribbon__bar { display: flex; align-items: flex-end; gap: 4px; height: 30px; padding: 0 18px 0 16px; border-bottom: 1px solid var(--nb-rule); }
+.nb-ribbon__bar > .nb-status, .nb-ribbon__bar > .nb-ribbon__fold { align-self: center; }
 .nb-ribbon.is-collapsed .nb-ribbon__bar { border-bottom: 0; }
 .nb-ribbon__tabs { display: flex; align-items: stretch; gap: 2px; height: 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .nb-ribbon__tabs::-webkit-scrollbar { display: none; }
@@ -45,7 +44,7 @@
 .nb-ribbon__fold:hover { background: var(--blush-2); }
 .nb-ribbon__fold .icon { width: 14px; height: 14px; transform: rotate(180deg); transition: transform .15s ease; }
 .nb-ribbon.is-collapsed .nb-ribbon__fold .icon { transform: none; }
-.nb-ribbon__tools { display: flex; align-items: center; gap: 2px; height: 44px; padding: 0 6px; overflow: hidden; white-space: nowrap; }
+.nb-ribbon__tools { display: flex; align-items: center; gap: 2px; height: 44px; padding: 0 16px; overflow: hidden; white-space: nowrap; background: var(--paper-2); }
 .nb-ribbon.is-collapsed .nb-ribbon__tools { display: none; }
 .nb-ribbon.is-off .nb-ribbon__tools { opacity: .75; }
 
@@ -225,7 +224,7 @@
 .nb-anchor { position: fixed; width: 1px; height: 1px; pointer-events: none; }
 
 /* ---------- the work area: page + side panel ---------- */
-.nb-work { flex: 1 1 auto; display: flex; min-height: 0; margin-top: 8px; }
+.nb-work { flex: 1 1 auto; display: flex; min-height: 0; }
 .nb-scroll { flex: 1 1 auto; min-width: 0; overflow: auto; padding-right: 14px; border-radius: 10px 10px 0 0; scroll-padding-top: 20px; }
 .nb-scroll[data-bg] { padding-left: 18px; }
 .nb-side {
@@ -401,19 +400,40 @@
 .nb-doc .note-figure--wrap-right { float: right; margin: .2em 0 .6em 1.1em; max-width: 60%; }
 .nb-doc .note-figure[style*="width"] img, .nb-doc .note-drawing[style*="width"] svg { width: 100%; }
 .nb-doc::after { content: ""; display: table; clear: both; }
+/* resizing a picture: a handle on each corner (placed by insert.js) and the width while dragging */
 .note-handle {
   position: absolute;
-  right: -5px;
-  bottom: -5px;
+  z-index: 2;
   width: 12px;
   height: 12px;
   background: #fff;
   border: 2px solid var(--sage-line);
   border-radius: 3px;
-  cursor: nwse-resize;
+  box-shadow: 0 1px 3px rgba(74, 58, 47, .2);
   touch-action: none;
 }
-.note-figure--right > .note-handle, .note-figure--wrap-right > .note-handle { right: auto; left: -5px; cursor: nesw-resize; }
+.note-handle--nw, .note-handle--se { cursor: nwse-resize; }
+.note-handle--ne, .note-handle--sw { cursor: nesw-resize; }
+.note-handle:hover { background: var(--sage-pale); transform: scale(1.15); }
+@media (pointer: coarse) { .note-handle { width: 20px; height: 20px; margin: -4px 0 0 -4px; } }
+.note-size {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  z-index: 2;
+  padding: 1px 8px;
+  font: 12px ui-monospace, Menlo, monospace;
+  color: #fff;
+  background: rgba(63, 56, 54, .82);
+  border-radius: 999px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.nb-doc .note-figure.is-resizing, .nb-doc .note-figure.is-resizing * { cursor: ew-resize; user-select: none; -webkit-user-select: none; }
+.nb-doc .note-figure img:hover { outline: 1px dashed var(--sage-line); outline-offset: 2px; }
+.nb-rpct { padding-right: 6px; }
+.nb-rpct .nb-rsize__in--pct { width: 42px; -moz-appearance: textfield; }
+.nb-rpct__unit { font-size: 12px; color: var(--ink-soft); }
 .nb-doc .note-pdf { width: 100%; max-width: 100%; }
 .nb-doc .note-pdf iframe { display: block; width: 100%; height: 520px; margin-top: 6px; background: #fff; border: 1px solid var(--nb-rule); border-radius: 6px; }
 .nb-doc .note-media { width: fit-content; max-width: 100%; margin: .7em 0; }
@@ -626,7 +646,9 @@ body.nb-dark .nb-ruler { background-color: rgba(80, 70, 62, .88); }
 
 /* ---------- small screens ---------- */
 @media (max-width: 900px) {
-  .nb-ribbon { position: sticky; top: 0; margin-right: 0; }
+  .nb-ribbon { position: sticky; top: 0; z-index: 20; margin: 0 -14px; background: var(--ivory); }
+  .nb-ribbon__bar { padding: 0 10px 0 8px; }
+  .nb-ribbon__tools { padding: 0 8px; }
   .nb-ribbon__tools { overflow-x: auto; scrollbar-width: none; }
   .nb-ribbon__tools::-webkit-scrollbar { display: none; }
   .nb-ribbon .nb-status span { display: none; }
@@ -651,3 +673,8 @@ body.nb-dark .nb-ruler { background-color: rgba(80, 70, 62, .88); }
 @media (prefers-reduced-motion: reduce) {
   .nb-rec__dot, .nb-comment.is-flash, .nb-doc .is-current { animation: none !important; }
 }
+
+/* the List tab's "Start at" box */
+.nb-num-start { display: flex; gap: 6px; padding: 2px 8px 6px; }
+.nb-num-start__in { width: 70px; height: 28px; padding: 0 8px; font-size: 13px; background: #fff; border: 1px solid var(--nb-rule-strong); border-radius: 6px; }
+body.nb-dark .nb-num-start__in { background: #26221f; color: var(--ink); }

@@ -268,38 +268,99 @@
   }
   ui.tool("picture", "edit", { id: "picRemove", label: "Remove picture", icon: "trash", prio: 2, run: function () { var f = figSelected(); if (f) removeFig(f); } });
 
-  // the corner handle of the selected picture (on screen only)
-  var handle = el("span", { class: "note-handle", "data-live": "", contenteditable: "false", "aria-hidden": "true", title: "Drag to resize" });
+  // four corner handles and a size badge on the selected picture (on screen only, never saved)
+  var CORNERS = ["nw", "ne", "sw", "se"];
+  var handles = CORNERS.map(function (c) {
+    return el("span", { class: "note-handle note-handle--" + c, "data-live": "", "data-corner": c, contenteditable: "false", "aria-hidden": "true", title: "Drag to resize" });
+  });
+  var badge = el("span", { class: "note-size", "data-live": "", contenteditable: "false", "aria-hidden": "true" });
   function placeHandle() {
     var f = figSelected();
-    if (f && f.querySelector("img")) { if (handle.parentNode !== f) f.appendChild(handle); }
-    else if (handle.parentNode) handle.remove();
+    if (f && f.querySelector("img")) {
+      handles.forEach(function (h) { if (h.parentNode !== f) f.appendChild(h); });
+      fitHandles(f);
+    } else {
+      handles.forEach(function (h) { if (h.parentNode) h.remove(); });
+      if (badge.parentNode) badge.remove();
+    }
   }
   NB.on("selection", placeHandle);
   NB.on("load", placeHandle);
   doc.addEventListener("click", function () { setTimeout(function () { placeHandle(); ui.refresh(); }, 0); });
-  handle.addEventListener("pointerdown", function (e) {
-    var f = handle.parentNode;
-    if (!f) return;
-    e.preventDefault();
-    e.stopPropagation();
-    try { handle.setPointerCapture(e.pointerId); } catch (err) { /* a pointer the browser no longer tracks */ }
-    NB.checkpoint();
-    var startX = e.clientX, startW = f.getBoundingClientRect().width, full = doc.getBoundingClientRect().width;
-    var dir = /--(right|wrap-right)\b/.test(f.className) ? -1 : 1, k = f.classList.contains("note-figure--center") ? 2 : 1;
-    function move(ev) {
-      var w = startW + (ev.clientX - startX) * dir * k;
-      f.style.width = Math.round(Math.max(8, Math.min(100, w / full * 100))) + "%";
+  // the handles sit on the picture's corners, above any caption
+  function fitHandles(f) {
+    var img = f.querySelector("img");
+    if (!img) return;
+    var top = img.offsetTop, left = img.offsetLeft, w = img.offsetWidth, h = img.offsetHeight;
+    handles.forEach(function (hd) {
+      var c = hd.getAttribute("data-corner");
+      hd.style.top = (c[0] === "n" ? top : top + h) - 6 + "px";
+      hd.style.left = (c[1] === "w" ? left : left + w) - 6 + "px";
+    });
+  }
+  window.addEventListener("resize", function () { var f = figSelected(); if (f) fitHandles(f); });
+  function widthPct(f) {
+    var w = f.style.width;
+    if (/%$/.test(w)) return Math.round(parseFloat(w));
+    return Math.round(f.getBoundingClientRect().width / doc.getBoundingClientRect().width * 100);
+  }
+  handles.forEach(function (handle) {
+    handle.addEventListener("pointerdown", function (e) {
+      var f = handle.parentNode;
+      if (!f || e.button > 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      try { handle.setPointerCapture(e.pointerId); } catch (err) { /* a pointer the browser no longer tracks */ }
+      NB.checkpoint();
+      var startX = e.clientX, startW = f.getBoundingClientRect().width, full = doc.getBoundingClientRect().width;
+      // a left-hand corner grows the picture as it moves left; a centred picture grows on both sides
+      var dir = /w$/.test(handle.getAttribute("data-corner")) ? -1 : 1, k = f.classList.contains("note-figure--center") ? 2 : 1;
+      f.classList.add("is-resizing");
+      f.appendChild(badge);
+      function move(ev) {
+        var w = startW + (ev.clientX - startX) * dir * k;
+        var pct = Math.round(Math.max(8, Math.min(100, w / full * 100)));
+        f.style.width = pct + "%";
+        badge.textContent = pct + "%";
+        fitHandles(f);
+      }
+      move(e);
+      function up() {
+        handle.removeEventListener("pointermove", move);
+        handle.removeEventListener("pointerup", up);
+        handle.removeEventListener("pointercancel", up);
+        f.classList.remove("is-resizing");
+        if (badge.parentNode) badge.remove();
+        NB.markDirty();
+        ui.refresh();
+      }
+      handle.addEventListener("pointermove", move);
+      handle.addEventListener("pointerup", up);
+      handle.addEventListener("pointercancel", up);
+    });
+  });
+  // an exact width, as a share of the page
+  ui.tool("picture", "size", {
+    id: "picWidth", label: "Width (% of the page)", type: "custom", prio: 1,
+    render: function () {
+      var input = el("input", { type: "number", class: "nb-rsize__in nb-rsize__in--pct", min: "8", max: "100", step: "5", "aria-label": "Picture width, percent of the page" });
+      var wrap = el("label", { class: "nb-rsize nb-rpct", "data-tip": "Width (% of the page)", "data-hint": "Or drag a corner of the picture" }, [input, el("span", { class: "nb-rpct__unit", text: "%" })]);
+      function commit() {
+        var v = Math.round(parseFloat(input.value));
+        if (!isFinite(v)) return;
+        v = Math.max(8, Math.min(100, v));
+        figEdit(function (f) { f.style.width = v + "%"; });
+      }
+      input.addEventListener("change", commit);
+      input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); commit(); NB.restore(); } });
+      wrap._input = input;
+      return wrap;
+    },
+    update: function (node, off) {
+      var f = figSelected();
+      node._input.disabled = off || !f;
+      if (document.activeElement !== node._input) node._input.value = f ? widthPct(f) : "";
     }
-    function up() {
-      handle.removeEventListener("pointermove", move);
-      handle.removeEventListener("pointerup", up);
-      handle.removeEventListener("pointercancel", up);
-      NB.markDirty();
-    }
-    handle.addEventListener("pointermove", move);
-    handle.addEventListener("pointerup", up);
-    handle.addEventListener("pointercancel", up);
   });
   // Delete or Backspace removes the selected picture
   doc.addEventListener("keydown", function (e) {
