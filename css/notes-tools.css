@@ -773,8 +773,8 @@ body.nb-dark .nb-selbar__b.is-on { color: #f0b7ad; }
 .nb-selbar__menu {
   position: absolute;
   top: calc(100% + 6px);
-  min-width: 130px;
-  max-height: 240px;
+  min-width: 170px;
+  max-height: min(340px, 60vh);
   overflow: auto;
   padding: 4px;
   background: var(--paper-2, #fdf8f0);
@@ -800,7 +800,34 @@ body.nb-dark .nb-selbar__b.is-on { color: #f0b7ad; }
   cursor: pointer;
 }
 .nb-selbar__mi:hover { background: var(--blush-soft); }
+.nb-selbar__head { padding: 6px 8px 3px; font-size: 11.5px; font-weight: 600; letter-spacing: .02em; color: var(--ink-soft); }
+.nb-selbar__head:not(:first-child) { margin-top: 4px; border-top: 1px solid var(--nb-rule, rgba(156, 125, 102, .3)); padding-top: 8px; }
 .nb-selbar__tick { display: inline-flex; width: 14px; }
 .nb-selbar__tick svg { width: 14px; height: 14px; }
 @media (pointer: coarse) { .nb-selbar__b { min-width: 36px; height: 36px; } }
 @media print { .nb-selbar { display: none !important; } }
+
+/* ---------- Export as PDF (js/notes/export.js) ---------- */
+.nb-print { display: none; }
+@media print {
+  @page { margin: 15mm; }
+  body.nb-printing { background: #fff !important; color: #3b3331; }
+  body.nb-printing > :not(#nb-print) { display: none !important; }
+  body.nb-printing #nb-print { display: block; zoom: var(--nb-print-zoom, 1); }
+  .nb-pp {
+    position: relative;
+    width: var(--nb-print-w, 680px);
+    padding: 0 8px 0 2px;
+    break-after: page;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .nb-pp:last-child { break-after: auto; }
+  .nb-pp__title { margin: 16px 0 0; padding: 0 0 10px; font-family: var(--serif); font-size: 24px; font-weight: 600; line-height: 1.3; color: #514b49; border-bottom: 1px solid #e2d6c9; }
+  .nb-pp__doc { min-height: 0; padding: 14px 0 0; }
+  .nb-pp__doc figure, .nb-pp__doc img, .nb-pp__doc table, .nb-pp__doc pre { break-inside: avoid; }
+  .nb-pp__doc h2, .nb-pp__doc h3, .nb-pp__doc h4 { break-after: avoid; }
+  .nb-pp__ink { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .nb-pp__unit { margin: 0 0 4px; font-family: var(--serif-display); font-size: 30px; font-weight: 600; color: #4a3a2f; }
+  .nb-pp__section { margin: 0 0 -8px; font-family: var(--serif); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #8a7c72; }
+}

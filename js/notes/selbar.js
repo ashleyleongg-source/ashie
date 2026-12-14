@@ -11,7 +11,7 @@
   if (!NB || !NB.ui || !window.WarmTooltip) return;
   var ui = NB.ui, el = NB.el, doc = NB.doc, prefs = NB.prefs;
   var COARSE = window.matchMedia && matchMedia("(pointer: coarse)").matches;
-  var FONT_LABELS = { serif: "Lora", display: "Garamond", georgia: "Georgia", sans: "Helvetica", verdana: "Verdana", mono: "Mono" };
+  var FONT_LABELS = NB.FONT_LABELS;
   var SIZES = [10, 12, 13, 14, 15, 16, 18, 20, 24, 28, 32, 40, 48];
 
   var tips = WarmTooltip.group({ delay: 400, warmWindow: 300, travel: 320, lean: 0 });
@@ -63,9 +63,14 @@
     label: "Font", cls: "nb-selbar__font", text: "Lora",
     menu: function () {
       var k = curFont();
-      return Object.keys(NB.FONTS).map(function (key) {
-        return { label: FONT_LABELS[key] || key, font: NB.FONTS[key], checked: key === k, run: function () { NB.applyFont(key); } };
+      var items = [];
+      NB.FONT_GROUPS.forEach(function (g) {
+        items.push({ header: g[0] });
+        g[1].forEach(function (key) {
+          items.push({ label: FONT_LABELS[key] || key, font: NB.FONTS[key], checked: key === k, run: function () { NB.applyFont(key); } });
+        });
       });
+      return items;
     }
   });
   sep();
@@ -99,6 +104,7 @@
     tips.reset();
     menu.textContent = "";
     items().forEach(function (it) {
+      if (it.header) { menu.appendChild(el("div", { class: "nb-selbar__head", role: "presentation", text: it.header })); return; }
       var m = el("button", { type: "button", role: "menuitemradio", class: "nb-selbar__mi" + (it.checked ? " is-on" : ""), "aria-checked": it.checked ? "true" : "false", tabindex: "-1" }, [
         el("span", { class: "nb-selbar__tick", "aria-hidden": "true" }, it.checked ? [ui.icon("check")] : []),
         el("span", { text: it.label, style: it.font ? "font-family:" + it.font : null })

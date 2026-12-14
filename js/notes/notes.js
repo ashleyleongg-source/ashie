@@ -32,13 +32,34 @@
   var VERSIONS_KEPT = 40;
 
   var FONTS = {
-    serif:   "Lora, Georgia, serif",
-    display: "'Cormorant Garamond', Garamond, serif",
-    georgia: "Georgia, 'Times New Roman', serif",
-    sans:    "'Helvetica Neue', Arial, sans-serif",
-    verdana: "Verdana, Geneva, sans-serif",
-    mono:    "Menlo, Consolas, monospace"
+    serif:    "Lora, Georgia, serif",
+    display:  "'Cormorant Garamond', Garamond, serif",
+    georgia:  "Georgia, 'Times New Roman', serif",
+    sans:     "'Helvetica Neue', Arial, sans-serif",
+    verdana:  "Verdana, Geneva, sans-serif",
+    mono:     "Menlo, Consolas, monospace",
+    arial:    "Arial, 'Helvetica Neue', Helvetica, sans-serif",
+    arialBlack: "'Arial Black', 'Arial Bold', Gadget, sans-serif",
+    calibri:  "Calibri, Carlito, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif",
+    calibriLight: "'Calibri Light', Calibri, Carlito, 'Segoe UI Light', 'Helvetica Neue', sans-serif",
+    comic:    "'Comic Sans MS', 'Comic Sans', 'Chalkboard SE', cursive",
+    courier:  "'Courier New', Courier, monospace",
+    rockwell: "Rockwell, 'Rockwell Nova', 'Roboto Slab', 'Courier New', serif",
+    tahoma:   "Tahoma, Verdana, Geneva, sans-serif",
+    times:    "Times, 'Times New Roman', serif",
+    timesNew: "'Times New Roman', Times, serif",
+    trebuchet: "'Trebuchet MS', 'Lucida Grande', 'Lucida Sans Unicode', sans-serif"
   };
+  // the names the font lists show, and how they are grouped
+  var FONT_LABELS = {
+    serif: "Lora", display: "Garamond", georgia: "Georgia", sans: "Helvetica", verdana: "Verdana", mono: "Mono",
+    arial: "Arial", arialBlack: "Arial Black", calibri: "Calibri", calibriLight: "Calibri Light", comic: "Comic Sans MS",
+    courier: "Courier New", rockwell: "Rockwell", tahoma: "Tahoma", times: "Times", timesNew: "Times New Roman", trebuchet: "Trebuchet MS"
+  };
+  var FONT_GROUPS = [
+    ["All Fonts", ["arial", "arialBlack", "calibri", "calibriLight", "comic", "courier", "georgia", "rockwell", "tahoma", "times", "timesNew", "trebuchet", "verdana"]],
+    ["Notebook fonts", ["serif", "display", "sans", "mono"]]
+  ];
 
   /* ---------- helpers ---------- */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -1929,7 +1950,7 @@
   }
   window.NB = {
     $: $, $$: $$, el: el, uid: uid, fmtSize: fmtSize, errText: errText, toast: toast, htmlText: htmlText,
-    FONTS: FONTS, MAX_IMAGE: MAX_IMAGE, MAX_FILE: MAX_FILE, MAX_MEDIA: MAX_MEDIA,
+    FONTS: FONTS, FONT_LABELS: FONT_LABELS, FONT_GROUPS: FONT_GROUPS, MAX_IMAGE: MAX_IMAGE, MAX_FILE: MAX_FILE, MAX_MEDIA: MAX_MEDIA,
     doc: doc, titleEl: titleEl, pageWrap: pageWrap, scrollEl: scrollEl, editorEl: editorEl, ribbonEl: toolbar,
     on: on, emit: emit, queueToolbar: queueToolbar,
     get loaded() { return loaded; },

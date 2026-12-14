@@ -167,7 +167,7 @@
   });
 
   /* ---------- font and size ---------- */
-  var FONT_LABELS = { serif: "Lora", display: "Garamond", georgia: "Georgia", sans: "Helvetica", verdana: "Verdana", mono: "Mono" };
+  var FONT_LABELS = NB.FONT_LABELS;
   ui.tool("home", "font", {
     id: "font", label: "Font", type: "select", width: 104, prio: 2,
     value: function () {
@@ -177,9 +177,14 @@
     valueStyle: function () { return { fontFamily: getComputedStyle(caretEl()).fontFamily }; },
     menu: function () {
       var curKey = NB.familyKey(getComputedStyle(caretEl()).fontFamily);
-      return Object.keys(NB.FONTS).map(function (k) {
-        return { label: FONT_LABELS[k], font: NB.FONTS[k], checked: k === curKey, run: function () { NB.applyFont(k); } };
+      var items = [];
+      NB.FONT_GROUPS.forEach(function (g) {
+        items.push({ header: g[0] });
+        g[1].forEach(function (k) {
+          items.push({ label: FONT_LABELS[k], font: NB.FONTS[k], checked: k === curKey, run: function () { NB.applyFont(k); } });
+        });
       });
+      return items;
     }
   });
   var SIZES = [10, 12, 13, 14, 15, 16, 18, 20, 24, 28, 32, 40, 48];
